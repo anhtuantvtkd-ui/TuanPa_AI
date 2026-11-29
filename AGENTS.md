@@ -37,7 +37,7 @@ Quy trình duy nhất của repo này: WORKFLOW.md, revision TUANPA-ENG-1.
 ## Bàn giao
 - Ghi actor/model thật, base_commit, changed files, lệnh và kết quả kiểm tra, finding còn mở, giới hạn và next action.
 - Không bịa review, log, SHA hay phản hồi AI. Reviewer độc lập với người triển khai cho task rủi ro cao; nếu thiếu thì BLOCKED.
-- **Thư mục bàn giao bắt buộc**: Cả Gemini và Codex khi bàn giao bản cài đặt thương phẩm phải đưa vào thư mục `OUTPUT/` với tên đánh số thứ tự tuần tự: `1. TVXD.BG V1`, `2. TVXD.BG V2`, `3. TVXD.BG V3`, `4. TVXD.BG V4`, `5. TVXD.BG V5`... Thư mục này nằm trên ổ D tại `D:\TuanPa_AI\OUTPUT\`.
+- **Thư mục bàn giao bắt buộc**: Cả Gemini và Codex khi bàn giao bản cài đặt thương phẩm chỉ xuất vào duy nhất thư mục `D:\OneDrive\TuanPa_AI\OUTPUT\` với tên đánh số thứ tự tuần tự: `1. TVXD.BG V1`, `2. TVXD.BG V2`, `3. TVXD.BG V3`, `4. TVXD.BG V4`, `5. TVXD.BG V5`... (không xuất trùng ra `D:\TuanPa_AI\OUTPUT\`).
 - Xem ROLES.md, TASK.template.json, REVIEW.template.json, RELEASE.template.json, WORKFLOW.md.
 
 

@@ -1,9 +1,8 @@
 $src = "D:\TuanPa_AI\products\meps\release\TVXD.BG_V4"
-$out25 = "D:\TuanPa_AI\OUTPUT\25. TVXD.BG V25"
-$outOneDrive25 = "D:\OneDrive\TuanPa_AI\OUTPUT\25. TVXD.BG V25"
+$out25 = "D:\OneDrive\TuanPa_AI\OUTPUT\25. TVXD.BG V25"
 $appDataDir = "$env:LOCALAPPDATA\TVXD\MEPS060"
 
-# Deploy base payload to OUTPUT\25. TVXD.BG V25
+# Deploy base payload to the single official OUTPUT directory on OneDrive
 if (!(Test-Path $out25)) { New-Item -ItemType Directory -Force -Path $out25 | Out-Null }
 Copy-Item -Path "$src\*" -Destination $out25 -Recurse -Force -ErrorAction Stop
 
@@ -15,13 +14,15 @@ if (Test-Path (Join-Path $out25 "MEPS060\LOGS_0_6")) {
 
 # Copy extra LISP/Excel tools into $out25 before generating SHA256SUMS.json
 if (Test-Path "D:\TuanPa_AI\products\meps\src\bkl_cap.lsp") {
-    Copy-Item "D:\TuanPa_AI\products\meps\src\bkl_cap.lsp" "$out25\bkl_cap.lsp" -Force
+    Copy-Item "D:\TuanPa_AI\products\meps\src\bkl_cap.lsp" "$out25\bkl_cap.lsp" -Force -ErrorAction Stop
 }
-if (Test-Path "D:\TuanPa_AI\OUTPUT\24. TVXD.BG V24\bkl_ttll.lsp") {
-    Copy-Item "D:\TuanPa_AI\OUTPUT\24. TVXD.BG V24\bkl_ttll.lsp" "$out25\bkl_ttll.lsp" -Force
+if (Test-Path "D:\OneDrive\TuanPa_AI\OUTPUT\24. TVXD.BG V24\bkl_ttll.lsp") {
+    Copy-Item "D:\OneDrive\TuanPa_AI\OUTPUT\24. TVXD.BG V24\bkl_ttll.lsp" "$out25\bkl_ttll.lsp" -Force -ErrorAction Stop
+} elseif (Test-Path "D:\TuanPa_AI\OUTPUT\24. TVXD.BG V24\bkl_ttll.lsp") {
+    Copy-Item "D:\TuanPa_AI\OUTPUT\24. TVXD.BG V24\bkl_ttll.lsp" "$out25\bkl_ttll.lsp" -Force -ErrorAction Stop
 }
 if (Test-Path "D:\TuanPa_AI\INPUT\BKL CAP DIEN\BKL_CAP_DIEN.xlsx") {
-    Copy-Item "D:\TuanPa_AI\INPUT\BKL CAP DIEN\BKL_CAP_DIEN.xlsx" "$out25\BKL_CAP_DIEN.xlsx" -Force
+    Copy-Item "D:\TuanPa_AI\INPUT\BKL CAP DIEN\BKL_CAP_DIEN.xlsx" "$out25\BKL_CAP_DIEN.xlsx" -Force -ErrorAction Stop
 }
 
 # Generate SHA256SUMS.json from the final $out25 package
@@ -37,13 +38,9 @@ $json = ConvertTo-Json -InputObject @($entries) -Compress
 [System.IO.File]::WriteAllText((Join-Path $out25 "SHA256SUMS.json"), $json, (New-Object System.Text.UTF8Encoding($false)))
 [System.IO.File]::WriteAllText((Join-Path $src "SHA256SUMS.json"), $json, (New-Object System.Text.UTF8Encoding($false)))
 
-# Sync to OneDrive & LocalAppData
-if (Test-Path "D:\OneDrive\TuanPa_AI\OUTPUT") {
-    if (!(Test-Path $outOneDrive25)) { New-Item -ItemType Directory -Force -Path $outOneDrive25 | Out-Null }
-    Copy-Item -Path "$out25\*" -Destination $outOneDrive25 -Recurse -Force -ErrorAction SilentlyContinue
-}
+# Sync MEPS060 runtime to LocalAppData
 if (Test-Path $appDataDir) {
-    Copy-Item -Path "$src\MEPS060\*" -Destination $appDataDir -Recurse -Force
+    Copy-Item -Path "$src\MEPS060\*" -Destination $appDataDir -Recurse -Force -ErrorAction Stop
     Write-Host "Synced MEPS060 to $appDataDir"
 }
 

@@ -49,7 +49,7 @@ Mã tính toán/CAD không được tự phát hành qua pipeline Cloudflare dà
 
 ### Quy chuẩn lưu trữ & Thư mục bàn giao cục bộ (Bắt buộc cho cả 2 AI):
 - **Thư mục làm việc duy nhất**: Toàn bộ mã nguồn, công cụ và phát hành của 2 AI (Gemini & Codex) tập trung tại duy nhất: `D:\TuanPa_AI\`. Tuyệt đối không lưu rải rác vào `%LocalAppData%`, thư mục tạm `scratch/` hay ổ C.
-- **Thư mục OUTPUT bàn giao**: Mọi phiên bản phát hành thương phẩm bàn giao cho chủ sở hữu bắt buộc đặt trong `D:\TuanPa_AI\OUTPUT\` và đánh số thứ tự tuần tự theo đúng mẫu:
+- **Thư mục OUTPUT bàn giao**: Mọi phiên bản phát hành thương phẩm bàn giao cho chủ sở hữu bắt buộc chỉ xuất vào duy nhất `D:\OneDrive\TuanPa_AI\OUTPUT\` (không xuất thêm bản sao vào `D:\TuanPa_AI\OUTPUT\`) và đánh số thứ tự tuần tự theo đúng mẫu:
   * `1. TVXD.BG V1`
   * `2. TVXD.BG V2`
   * `3. TVXD.BG V3`

@@ -5,7 +5,7 @@
   1. Chốt phân tích nghiệp vụ MEPS/CAD và đặc tả kỹ thuật (công thức, điều kiện biên, tiêu chí PASS/FAIL).
   2. Chia việc rõ ràng thành **Task Packet** ($\le 16\text{ KB}$ diff / phạm vi file hẹp), điều phối đúng model theo độ khó.
   3. Kiểm soát cổng chất lượng (chặn build/đóng gói khi thiếu bằng chứng test hoặc chưa có review độc lập).
-  4. Chỉ chốt đóng gói thương phẩm vào `D:\TuanPa_AI\OUTPUT\N. TVXD.BG VN` khi đã đạt duyệt.
+  4. Chỉ chốt đóng gói thương phẩm vào duy nhất `D:\OneDrive\TuanPa_AI\OUTPUT\N. TVXD.BG VN` khi đã đạt duyệt.
 - **Kỷ luật giữ sạch context:** `Extra High` không tự đọc log dài, không tự viết code boilerplate hay chỉnh hồ sơ lặp lại; đẩy việc thực thi xuống đội `Hydrogen High/Medium/Low` và đội `Codex`.
 
 | Vai | Phụ trách đề xuất | Đầu vào | Đầu ra |
