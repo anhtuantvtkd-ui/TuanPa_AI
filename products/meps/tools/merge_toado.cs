@@ -130,6 +130,7 @@ class MergeMeps {
         int patchedHtktKnown = 0;
         int patchedWireEnsure = 0;
         int patchedWireCheck = 0;
+        int patchedWireStyle = 0;
 
         using (var reader = new StreamReader(mepsOrigPath, Encoding.UTF8))
         using (var writer = new StreamWriter(mepsFinalPath, false, Encoding.UTF8)) {
@@ -145,6 +146,7 @@ class MergeMeps {
             bool insideHtktKnown = false;
             bool insideEnsureType = false;
             bool insideWireCheckSettings = false;
+            bool insideWireCatalogStyle = false;
 
             while ((line = reader.ReadLine()) != null) {
                 // Fix nan and inf
@@ -296,6 +298,43 @@ class MergeMeps {
                     if (line.Contains("} // end of method WireModel010::CheckSettings")) insideWireCheckSettings = false;
                 }
 
+                // 4. Patch WireCatalog061::Style to sync units/globalScale/settings for DIEN_SS_* custom linetypes
+                if (patchedWireStyle == 0 && line.Contains("Style(class Tvxd.Meps.WireChoice061 w,")) insideWireCatalogStyle = true;
+                if (insideWireCatalogStyle) {
+                    if (line.Contains("IL_0286:  ldloc.0")) {
+                        writer.WriteLine("    IL_0286:  nop");
+                        writer.WriteLine("    ldloc.0");
+                        writer.WriteLine("    ldfld      string Tvxd.Meps.WireStyle010::linetype");
+                        writer.WriteLine("    call       bool Tvxd.Meps.HtktWireFix027::IsCustomLinetype(string)");
+                        writer.WriteLine("    brfalse.s  IL_0286_SKIP_CUSTOM");
+                        writer.WriteLine("    ldloc.0");
+                        writer.WriteLine("    ldarg.2");
+                        writer.WriteLine("    stfld      int32 Tvxd.Meps.WireStyle010::units");
+                        writer.WriteLine("    ldloc.0");
+                        writer.WriteLine("    ldarg.3");
+                        writer.WriteLine("    stfld      float64 Tvxd.Meps.WireStyle010::globalScale");
+                        writer.WriteLine("    ldarg.s    settings");
+                        writer.WriteLine("    brfalse.s  IL_0286_SKIP_CUSTOM");
+                        writer.WriteLine("    ldloc.0");
+                        writer.WriteLine("    ldarg.s    settings");
+                        writer.WriteLine("    ldfld      int32 Tvxd.Meps.WireSettings010::msltscale");
+                        writer.WriteLine("    stfld      int32 Tvxd.Meps.WireStyle010::msltscale");
+                        writer.WriteLine("    ldloc.0");
+                        writer.WriteLine("    ldarg.s    settings");
+                        writer.WriteLine("    ldfld      float64 Tvxd.Meps.WireSettings010::annoScale");
+                        writer.WriteLine("    stfld      float64 Tvxd.Meps.WireStyle010::annoScale");
+                        writer.WriteLine("    ldloc.0");
+                        writer.WriteLine("    ldarg.s    settings");
+                        writer.WriteLine("    ldfld      string Tvxd.Meps.WireSettings010::annoName");
+                        writer.WriteLine("    stfld      string Tvxd.Meps.WireStyle010::annoName");
+                        writer.WriteLine("    IL_0286_SKIP_CUSTOM: ldloc.0");
+                        patchedWireStyle++;
+                        insideWireCatalogStyle = false;
+                        continue;
+                    }
+                    if (line.Contains("} // end of method WireCatalog061::Style")) insideWireCatalogStyle = false;
+                }
+
                 // Inject ModernThemeEngine & HtktWireFix027 before disassembly completion marker
                 if (line.StartsWith("// *********** DISASSEMBLY COMPLETE")) {
                     if (newHtktWireSection.Length > 0) {
@@ -389,9 +428,9 @@ class MergeMeps {
             }
         }
 
-        Console.WriteLine(string.Format("Done! Replaced Toado ({0}), Vietchu ({1}), TagSeq ({2}), Injected ModernTheme ({3}), Hooked ArrangeActions ({4}), Height ({5}), Titles ({6}), Buttons ({7}), Fixed nan ({8}), inf ({9}), RouteStats076 ({10}), HtktLayer ({11}), HtktKnown ({12}), WireEnsure ({13}), WireCheck ({14}).",
-            replacedToado, replacedVietchu, replacedTagSeq, injectedModernTheme, hookedArrangeActions, replacedSectionHeight, replacedTitles, replacedButtons, nanCount, infCount, patchedRouteStatsCommands, patchedHtktLayer, patchedHtktKnown, patchedWireEnsure, patchedWireCheck));
-        if (patchedHtktLayer != 1 || patchedHtktKnown != 1 || patchedWireEnsure != 1 || patchedWireCheck != 1) {
+        Console.WriteLine(string.Format("Done! Replaced Toado ({0}), Vietchu ({1}), TagSeq ({2}), Injected ModernTheme ({3}), Hooked ArrangeActions ({4}), Height ({5}), Titles ({6}), Buttons ({7}), Fixed nan ({8}), inf ({9}), RouteStats076 ({10}), HtktLayer ({11}), HtktKnown ({12}), WireEnsure ({13}), WireCheck ({14}), WireStyle ({15}).",
+            replacedToado, replacedVietchu, replacedTagSeq, injectedModernTheme, hookedArrangeActions, replacedSectionHeight, replacedTitles, replacedButtons, nanCount, infCount, patchedRouteStatsCommands, patchedHtktLayer, patchedHtktKnown, patchedWireEnsure, patchedWireCheck, patchedWireStyle));
+        if (patchedHtktLayer != 1 || patchedHtktKnown != 1 || patchedWireEnsure != 1 || patchedWireCheck != 1 || patchedWireStyle != 1) {
             throw new Exception("Missing required Task-0027 IL hook!");
         }
     }
