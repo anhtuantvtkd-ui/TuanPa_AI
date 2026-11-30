@@ -16,10 +16,8 @@ if (Test-Path (Join-Path $out25 "MEPS060\LOGS_0_6")) {
 if (Test-Path "D:\TuanPa_AI\products\meps\src\bkl_cap.lsp") {
     Copy-Item "D:\TuanPa_AI\products\meps\src\bkl_cap.lsp" "$out25\bkl_cap.lsp" -Force -ErrorAction Stop
 }
-if (Test-Path "D:\OneDrive\TuanPa_AI\OUTPUT\24. TVXD.BG V24\bkl_ttll.lsp") {
-    Copy-Item "D:\OneDrive\TuanPa_AI\OUTPUT\24. TVXD.BG V24\bkl_ttll.lsp" "$out25\bkl_ttll.lsp" -Force -ErrorAction Stop
-} elseif (Test-Path "D:\TuanPa_AI\OUTPUT\24. TVXD.BG V24\bkl_ttll.lsp") {
-    Copy-Item "D:\TuanPa_AI\OUTPUT\24. TVXD.BG V24\bkl_ttll.lsp" "$out25\bkl_ttll.lsp" -Force -ErrorAction Stop
+if (Test-Path "D:\TuanPa_AI\products\meps\src\bkl_ttll.lsp") {
+    Copy-Item "D:\TuanPa_AI\products\meps\src\bkl_ttll.lsp" "$out25\bkl_ttll.lsp" -Force -ErrorAction Stop
 }
 if (Test-Path "D:\TuanPa_AI\INPUT\BKL CAP DIEN\BKL_CAP_DIEN.xlsx") {
     Copy-Item "D:\TuanPa_AI\INPUT\BKL CAP DIEN\BKL_CAP_DIEN.xlsx" "$out25\BKL_CAP_DIEN.xlsx" -Force -ErrorAction Stop
