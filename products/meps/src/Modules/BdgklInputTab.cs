@@ -169,6 +169,22 @@ namespace Tvxd.Meps
             "TVXD_WIRE_PVC_2P5", "TVXD_WIRE_PVC_1P5"
         };
 
+        public static void AttachToFloorsForm(Form form)
+        {
+            if (form == null) return;
+            AttachToTabControl(FindFirstTabControl(form));
+        }
+
+        private static TabControl FindFirstTabControl(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                var tabs = child as TabControl ?? FindFirstTabControl(child);
+                if (tabs != null) return tabs;
+            }
+            return null;
+        }
+
         public static void AttachToTabControl(TabControl tabs)
         {
             if (tabs == null || tabs.TabPages.Cast<TabPage>().Any(page =>

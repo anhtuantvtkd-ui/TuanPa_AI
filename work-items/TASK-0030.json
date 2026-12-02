@@ -122,6 +122,30 @@
     ],
     "next_action": "Gemini kiểm thử trên bản sao DWG: gán hai lộ cùng preset khác cỡ, lưu và mở lại, kiểm tra cách ly với DWG thứ hai, chạy MEPSBDGKL trong Core Console và xác minh cột U, công thức, định dạng, vùng in trên Excel desktop.",
     "implementation_head": "fbd20b2b243350f6fc9ae736f021cb617ad3538f",
+    "floors_ui_hook": {
+      "actor": "Codex (GPT-6)",
+      "head_before_edit": "1dc89ed0e85e8fe2610bc3e2c298cddacfd2b410",
+      "independent_review": "Codex GPT-6.2 Astra static working-tree review found no blocking IL stack or branch findings. Native placement of the first descendant TabControl remains unverified. No reviewed result commit.",
+      "files": [
+        "products/meps/src/Modules/BdgklInputTab.cs",
+        "products/meps/tools/merge_toado.cs",
+        "products/meps/release/TVXD.BG_V4/MEPS060/TVXD.Meps.dll",
+        "products/meps/release/TVXD.BG_V4/MEPS060/RELEASE.json",
+        "products/meps/release/TVXD.BG_V4/PHIEN_BAN.json",
+        "products/meps/release/TVXD.BG_V4/SHA256SUMS.json",
+        "work-items/TASK-0030.json",
+        "KNOWLEDGE.md"
+      ],
+      "decision": "Owner identified FloorsUi054 as the INPUT BKL form. Preserve the Report034 hook and check both hook counts.",
+      "checks": [
+        "build_v4.cmd exit 0. FloorsUi054 hooks: 1. Report034 hooks: 1. SHA256: 8ccdbc02c55d1fad3258d85998dfc8f1e461bfc2448b63651e81b515fdd7150b.",
+        "ILDasm /item:Tvxd.Meps.FloorsUi054::.ctor found exactly one AttachToFloorsForm call at IL_0717, between ldarg.0 and ret. The Report034 constructor separately retains exactly one AttachToTabControl call.",
+        "npm.cmd run type-check exit 0. npm.cmd test: 19 unit tests passed, workflow validation failed on existing TASK-0018, TASK-0019, TASK-0020, TASK-0028 and TASK-0029."
+      ],
+      "retrospective": "The first assemble failed because buffering ret globally wrote instructions from classes already replaced by the merger. Restrict buffering to FloorsUi054 and verify both constructors in the rebuilt DLL.",
+      "limits": "Git metadata is read-only. Build checksum update warned about absent bkl_cap.lsp, BKL_CAP_DIEN.xlsx and bkl_ttll.lsp. Native desktop acceptance and deployment are pending.",
+      "next_action": "Verify the tab in AutoCAD INPUT BKL and DWG persistence on a synthetic drawing."
+    },
     "bdgkl_tab_integration": {
       "actor": "Codex (GPT-6), independent static review by Codex GPT-6.2 Astra",
       "files": [

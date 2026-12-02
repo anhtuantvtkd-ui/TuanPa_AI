@@ -144,6 +144,7 @@ class MergeMeps {
         int patchedWireCheck = 0;
         int patchedWireStyle = 0;
         int patchedBdgklTab = 0;
+        int patchedFloorsUiTab = 0;
 
         using (var reader = new StreamReader(mepsOrigPath, Encoding.UTF8))
         using (var writer = new StreamWriter(mepsFinalPath, false, Encoding.UTF8)) {
@@ -162,7 +163,32 @@ class MergeMeps {
             bool insideWireCatalogStyle = false;
 
             bool previousLoadsPipeTab = false;
+            // The method-end marker identifies the return at the end of the target constructor.
+            string pendingReturn = null;
+            bool insideFloorsUi = false;
             while ((line = reader.ReadLine()) != null) {
+                if (pendingReturn != null) {
+                    if (line.Trim() == "} // end of method FloorsUi054::.ctor") {
+                        // Preserve the branch target on the first injected instruction.
+                        writer.WriteLine(pendingReturn.Substring(0, pendingReturn.IndexOf(':') + 1) + "  ldarg.0");
+                        writer.WriteLine("    call void Tvxd.Meps.BdgklInputTab::AttachToFloorsForm(class [System.Windows.Forms]System.Windows.Forms.Form)");
+                        writer.WriteLine("    ret");
+                        patchedFloorsUiTab++;
+                    } else {
+                        writer.WriteLine(pendingReturn);
+                    }
+                    pendingReturn = null;
+                }
+                if (line.StartsWith(".class ", StringComparison.Ordinal) &&
+                    line.EndsWith(" Tvxd.Meps.FloorsUi054", StringComparison.Ordinal)) insideFloorsUi = true;
+                if (line == "} // end of class Tvxd.Meps.FloorsUi054") insideFloorsUi = false;
+                if (insideFloorsUi && line.TrimStart().StartsWith("IL_", StringComparison.Ordinal) &&
+                    line.EndsWith(":  ret", StringComparison.Ordinal)) {
+                    pendingReturn = line;
+                    previousLoadsPipeTab = false;
+                    continue;
+                }
+
                 if (previousLoadsPipeTab && line.TrimStart().StartsWith("IL_0a7b:") &&
                     line.Contains("TabControl/TabPageCollection::Add(")) {
                     writer.WriteLine(line);
@@ -470,6 +496,10 @@ class MergeMeps {
         Console.WriteLine(string.Format("Done! Replaced Toado ({0}), Vietchu ({1}), TagSeq ({2}), Injected ModernTheme ({3}), Hooked ArrangeActions ({4}), Height ({5}), Titles ({6}), Buttons ({7}), Fixed nan ({8}), inf ({9}), RouteStats076 ({10}), HtktLayer ({11}), HtktKnown ({12}), WireEnsure ({13}), WireCheck ({14}), WireStyle ({15}).",
             replacedToado, replacedVietchu, replacedTagSeq, injectedModernTheme, hookedArrangeActions, replacedSectionHeight, replacedTitles, replacedButtons, nanCount, infCount, patchedRouteStatsCommands, patchedHtktLayer, patchedHtktKnown, patchedWireEnsure, patchedWireCheck, patchedWireStyle));
         Console.WriteLine("BDGKL INPUT BKL hooks: " + patchedBdgklTab);
+        Console.WriteLine("BDGKL FloorsUi054 hooks: " + patchedFloorsUiTab);
+        if (patchedFloorsUiTab != 1) {
+            throw new InvalidDataException("Expected one BDGKL FloorsUi054 IL hook, found " + patchedFloorsUiTab + ".");
+        }
         if (patchedBdgklTab != 1) {
             throw new InvalidDataException("Expected one BDGKL INPUT BKL IL hook, found " + patchedBdgklTab + ".");
         }

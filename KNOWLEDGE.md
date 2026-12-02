@@ -37,3 +37,4 @@
 
 - **Bằng chứng** TASK-0030, nền triển khai `fbd20b2b243350f6fc9ae736f021cb617ad3538f`. ILDasm xác nhận `BdgklReport034::.ctor` gọi `AttachToTabControl(Tabs)` đúng một lần ngay sau khi thêm `PipeTab` trong DLL SHA256 `9dc946c24db60631b9151da0f404c5ff8b65a05b41375c4c63432c6008176816`.
 - **Kiểm tra hồi quy** Build phải dừng khi số hook khác một. Khi kiểm bản DLL, đối chiếu vị trí gọi trong constructor. Kiểm giao diện và lưu DWG trong AutoCAD vẫn đang chờ.
+- **TASK-0030 (HEAD 1dc89ed0e85e8fe2610bc3e2c298cddacfd2b410)** Scope return buffering to the target IL class. Global buffering leaked returns from replaced classes into the merged IL and broke ILAsm. V4 rebuilt successfully after scoping to FloorsUi054. ILDasm confirms one call at IL_0717 before ret and one retained call in BdgklReport034. See work-items/TASK-0030.json for the DLL hash.
