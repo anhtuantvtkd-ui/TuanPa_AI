@@ -1,0 +1,105 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0030",
+  "title": "Tích hợp BDGKL / INPUT BKL vào TVXD.BG V4",
+  "status": "IMPLEMENTING",
+  "module": "cad",
+  "risk": "medium",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex (GPT-6)",
+  "reviewer": "Gemini (pending)",
+  "base_commit": "29cf7888ac8856dbfee0de4b91e8183685c0f9ef",
+  "branch": "task/TASK-0030-bdgkl-input-bkl",
+  "scope": [
+    "products/meps/src/Modules/BdgklInputTab.cs",
+    "products/meps/tools/build_v4.cmd",
+    "products/meps/tools/merge_toado.cs",
+    "products/meps/tools/update_v4.cs",
+    "products/meps/release/TVXD.BG_V4"
+  ],
+  "out_of_scope": [
+    "Chỉnh DWG gốc, nghiệm thu chuyên môn, đóng gói thương phẩm"
+  ],
+  "sources": [
+    "MEPS_INPUT_BKL_A1_TRIAL",
+    "MEPS_A1_BOC_KHOI_LUONG_20261201"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Lưu quy cách theo DWG và ưu tiên ghi đè theo BDGKL_ROW.",
+    "LISP và bộ xuất Excel dùng cùng TSV và sửa U ở dòng có cỡ thực tế khác.",
+    "Build V4 thành công và Gemini kiểm tra native độc lập."
+  ],
+  "required_checks": [
+    "build_v4",
+    "native"
+  ],
+  "evidence": [
+    {
+      "check": "build_v4",
+      "status": "PASS",
+      "commit": null,
+      "reference": "products/meps/tools/build_v4.cmd exited 0, BUILD V4 COMPLETED SUCCESSFULLY. DLL SHA256 00426542438ab7f32f41faac3fa524fa64b5f7f2c8d98148954494dcac786e05 (working tree)."
+    },
+    {
+      "check": "payload",
+      "status": "PASS",
+      "commit": null,
+      "reference": "ILDasm confirms CommandMethod on BdgklInputTab.ShowInput. DLL and three BDGKL assets match SHA256SUMS.json. Catalog TSV SHA256 matches trial source."
+    },
+    {
+      "check": "type-check",
+      "status": "PASS",
+      "commit": null,
+      "reference": "npm.cmd run type-check exited 0."
+    },
+    {
+      "check": "npm test",
+      "status": "FAIL",
+      "commit": null,
+      "reference": "19 unit tests passed. Existing workflow records TASK-0018, TASK-0019, TASK-0020, TASK-0028 and TASK-0029 fail validation."
+    },
+    {
+      "check": "excel_com",
+      "status": "BLOCKED",
+      "commit": null,
+      "reference": "Synthetic fixture setup stopped at Excel.Application activation, HRESULT 0x80070520."
+    },
+    {
+      "check": "source_syntax",
+      "status": "PASS",
+      "commit": null,
+      "reference": "PowerShell script parsed in Windows PowerShell. AutoLISP parentheses and strings balanced."
+    }
+  ],
+  "review": null,
+  "approval": null,
+  "release": null,
+  "classification": "Vừa",
+  "checkpoint": {
+    "files": [
+      "products/meps/src/Modules/BdgklInputTab.cs",
+      "products/meps/tools/build_v4.cmd",
+      "products/meps/tools/merge_toado.cs",
+      "products/meps/tools/update_v4.cs",
+      "products/meps/release/TVXD.BG_V4/MEPS060/BDGKL_DANH_MUC_PVC.tsv",
+      "products/meps/release/TVXD.BG_V4/MEPS060/MEPSA1SCAN.lsp",
+      "products/meps/release/TVXD.BG_V4/MEPS060/Export-BdgklTemplate.ps1",
+      "products/meps/release/TVXD.BG_V4/MEPS060/TVXD.Meps.dll",
+      "products/meps/release/TVXD.BG_V4/MEPS060/RELEASE.json",
+      "products/meps/release/TVXD.BG_V4/PHIEN_BAN.json",
+      "products/meps/release/TVXD.BG_V4/SHA256SUMS.json",
+      "work-items/TASK-0030.json"
+    ],
+    "decisions": [
+      "Mã lộ là BDGKL_ROW. Gán theo lộ ưu tiên hơn mặc định theo DWG rồi tới quy cách theo preset CAD. Xrecord dùng bộ ba DXF text gồm lộ, preset và khóa TSV.",
+      "Mã dây O theo preset hoặc mẫu BDGKL. Cỡ ống U theo danh mục và ghi trực tiếp khi khác công thức."
+    ],
+    "limitations": [
+      "Chờ native review. Các cột tổng ống trong mẫu A1 chỉ có D16/D20/D25/D32. Lisp gắn CHECK_TEMPLATE_DUCT_COLUMNS khi gặp cỡ khác.",
+      "Bộ cập nhật checksum đã bỏ năm mục cũ thiếu file trong checkout ở lần build đầu.",
+      "DWG gốc trong INPUT không được mở. Sandbox chỉ cho đọc .git."
+    ],
+    "next_action": "Gemini kiểm thử trên bản sao DWG: gán hai lộ cùng preset khác cỡ, lưu và mở lại, kiểm tra cách ly với DWG thứ hai, chạy MEPSBDGKL trong Core Console và xác minh cột U, công thức, định dạng, vùng in trên Excel desktop."
+  }
+}

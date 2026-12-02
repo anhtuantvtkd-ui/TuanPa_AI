@@ -101,6 +101,18 @@ class MergeMeps {
             }
         }
 
+        var bdgklLines = File.ReadAllLines(Path.Combine(baseDir, "BdgklInputTab.il"));
+        int bdgklClass = Array.FindIndex(bdgklLines, line => line.StartsWith(".class "));
+        int bdgklAssembly = Array.FindIndex(bdgklLines, line => line.StartsWith(".assembly BdgklInputTab"));
+        if (bdgklClass < 0 || bdgklAssembly < 0)
+            throw new InvalidDataException("BDGKL IL assembly or classes missing.");
+        int bdgklAttribute = Array.FindIndex(bdgklLines, bdgklAssembly, line => line.Contains("CommandClassAttribute"));
+        if (bdgklAttribute < 0 || bdgklAttribute >= bdgklClass)
+            throw new InvalidDataException("BDGKL command registration missing.");
+        int bdgklAttributeEnd = bdgklAttribute;
+        while (!bdgklLines[bdgklAttributeEnd].Split(new[] { "//" }, StringSplitOptions.None)[0].Contains(" )"))
+            bdgklAttributeEnd++;
+
         // Byte replacements for Palette uppercase title and button name
         // 1. "Triển khai và thống kê" -> "TRIỂN KHAI VÀ THỐNG KÊ"
         string origTitle1 = "54 00 72 00 69 00 C3 1E 6E 00 20 00 6B 00 68 00";
@@ -335,8 +347,20 @@ class MergeMeps {
                     if (line.Contains("} // end of method WireCatalog061::Style")) insideWireCatalogStyle = false;
                 }
 
-                // Inject ModernThemeEngine & HtktWireFix027 before disassembly completion marker
+                if (line.StartsWith(".assembly TVXD.Meps")) {
+                    writer.WriteLine(line);
+                    writer.WriteLine(reader.ReadLine());
+                    for (int i = bdgklAttribute; i <= bdgklAttributeEnd; i++)
+                        writer.WriteLine(bdgklLines[i]);
+                    continue;
+                }
+
+                // Inject added classes before disassembly completion marker
                 if (line.StartsWith("// *********** DISASSEMBLY COMPLETE")) {
+                    for (int i = bdgklClass; i < bdgklLines.Length; i++) {
+                        if (bdgklLines[i].StartsWith("// *********** DISASSEMBLY COMPLETE")) break;
+                        writer.WriteLine(bdgklLines[i]);
+                    }
                     if (newHtktWireSection.Length > 0) {
                         writer.Write(newHtktWireSection.ToString());
                     }
