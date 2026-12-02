@@ -2,12 +2,12 @@
   "schema_version": "TUANPA-ENG-1",
   "task_id": "TASK-0030",
   "title": "Tích hợp BDGKL / INPUT BKL vào TVXD.BG V4",
-  "status": "IMPLEMENTING",
+  "status": "BLOCKED",
   "module": "cad",
   "risk": "medium",
   "owner": "Phùng Anh Tuấn",
   "writer": "Codex (GPT-6)",
-  "reviewer": "Gemini (pending)",
+  "reviewer": "Codex GPT-6.2 Astra",
   "base_commit": "29cf7888ac8856dbfee0de4b91e8183685c0f9ef",
   "branch": "task/TASK-0030-bdgkl-input-bkl",
   "scope": [
@@ -32,32 +32,16 @@
   ],
   "required_checks": [
     "build_v4",
-    "native"
+    "native",
+    "bdgkl_ctor_il",
+    "deploy_v26"
   ],
   "evidence": [
-    {
-      "check": "build_v4",
-      "status": "PASS",
-      "commit": null,
-      "reference": "products/meps/tools/build_v4.cmd exited 0, BUILD V4 COMPLETED SUCCESSFULLY. DLL SHA256 00426542438ab7f32f41faac3fa524fa64b5f7f2c8d98148954494dcac786e05 (working tree)."
-    },
     {
       "check": "payload",
       "status": "PASS",
       "commit": null,
       "reference": "ILDasm confirms CommandMethod on BdgklInputTab.ShowInput. DLL and three BDGKL assets match SHA256SUMS.json. Catalog TSV SHA256 matches trial source."
-    },
-    {
-      "check": "type-check",
-      "status": "PASS",
-      "commit": null,
-      "reference": "npm.cmd run type-check exited 0."
-    },
-    {
-      "check": "npm test",
-      "status": "FAIL",
-      "commit": null,
-      "reference": "19 unit tests passed. Existing workflow records TASK-0018, TASK-0019, TASK-0020, TASK-0028 and TASK-0029 fail validation."
     },
     {
       "check": "excel_com",
@@ -70,6 +54,42 @@
       "status": "PASS",
       "commit": null,
       "reference": "PowerShell script parsed in Windows PowerShell. AutoLISP parentheses and strings balanced."
+    },
+    {
+      "check": "build_v4",
+      "status": "PASS",
+      "commit": null,
+      "reference": "cmd.exe /d /c products\\meps\\tools\\build_v4.cmd exited 0. BDGKL INPUT BKL hooks: 1. DLL SHA256 9dc946c24db60631b9151da0f404c5ff8b65a05b41375c4c63432c6008176816."
+    },
+    {
+      "check": "bdgkl_ctor_il",
+      "status": "PASS",
+      "commit": null,
+      "reference": "ILDasm /item:Tvxd.Meps.BdgklReport034::.ctor on built DLL: exactly one AttachToTabControl(Tabs) immediately after PipeTab Add."
+    },
+    {
+      "check": "type-check",
+      "status": "PASS",
+      "commit": null,
+      "reference": "npm.cmd run type-check exited 0."
+    },
+    {
+      "check": "npm test",
+      "status": "FAIL",
+      "commit": null,
+      "reference": "19 tests passed; pre-existing workflow validation failures in TASK-0018, TASK-0019, TASK-0020, TASK-0028 and TASK-0029."
+    },
+    {
+      "check": "native",
+      "status": "BLOCKED",
+      "commit": null,
+      "reference": "AutoCAD desktop UI and DWG persistence remain unverified. Hostless PowerShell invocation failed on <Module> initialization."
+    },
+    {
+      "check": "deploy_v26",
+      "status": "BLOCKED",
+      "commit": null,
+      "reference": "PowerShell parser passed. OneDrive OUTPUT and LocalAppData are outside writable roots; deployment was not run."
     }
   ],
   "review": null,
@@ -100,6 +120,25 @@
       "Bộ cập nhật checksum đã bỏ năm mục cũ thiếu file trong checkout ở lần build đầu.",
       "DWG gốc trong INPUT không được mở. Sandbox chỉ cho đọc .git."
     ],
-    "next_action": "Gemini kiểm thử trên bản sao DWG: gán hai lộ cùng preset khác cỡ, lưu và mở lại, kiểm tra cách ly với DWG thứ hai, chạy MEPSBDGKL trong Core Console và xác minh cột U, công thức, định dạng, vùng in trên Excel desktop."
+    "next_action": "Gemini kiểm thử trên bản sao DWG: gán hai lộ cùng preset khác cỡ, lưu và mở lại, kiểm tra cách ly với DWG thứ hai, chạy MEPSBDGKL trong Core Console và xác minh cột U, công thức, định dạng, vùng in trên Excel desktop.",
+    "implementation_head": "fbd20b2b243350f6fc9ae736f021cb617ad3538f",
+    "bdgkl_tab_integration": {
+      "actor": "Codex (GPT-6), independent static review by Codex GPT-6.2 Astra",
+      "files": [
+        "products/meps/src/Modules/BdgklInputTab.cs",
+        "products/meps/tools/merge_toado.cs",
+        "products/meps/release/TVXD.BG_V4/MEPS060/TVXD.Meps.dll",
+        "products/meps/release/TVXD.BG_V4/MEPS060/RELEASE.json",
+        "products/meps/release/TVXD.BG_V4/PHIEN_BAN.json",
+        "products/meps/release/TVXD.BG_V4/SHA256SUMS.json",
+        "work-items/TASK-0030.json",
+        "KNOWLEDGE.md"
+      ],
+      "decision": "Reuse the BDGKL page in the main TabControl. Prefer the catalog next to the DLL and fall back to LocalAppData. Bind only to the active DWG under a document lock.",
+      "independent_review": "No blocking findings in static source and base IL review. No reviewed result commit and no native approval.",
+      "limits": "Read-only Git metadata and external deployment paths. No commit or deployment performed.",
+      "next_action": "Verify the native INPUT BKL tab, missing TSV fallback and Xrecord persistence in AutoCAD on a synthetic DWG, then validate V26 in both deployment destinations with write access.",
+      "retrospective": "Disassemble the assembled DLL at the host constructor to verify the hook at its actual call site."
+    }
   }
 }

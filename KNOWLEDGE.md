@@ -32,3 +32,8 @@
 - **Test hồi quy cần có** Dùng fixture AutoCAD để bấm từng mục và xác nhận lệnh chạy đúng một lần. Đo cả nhãn và vùng vẽ của nút sau khi hook layout chạy.
 
 - **Kiểm chứng bổ sung TASK-0025** Bản vá `5bdd390eb926dfe39b591bdfdf9168da9cc35e16` cho thấy có thể kiểm `Allowed` trên DLL release trong AutoCAD Core Console và bắt `LispWillStart` sau `Dispatch` với request sẵn sàng. Ca hồi quy ở ranh giới này kiểm mã mới, mã cũ, mã bị từ chối và LISP thực sự được kích hoạt. Lượt bấm Palette từ trạng thái chưa nạp LISP cần thử trong host desktop. [Bằng chứng](DOCS/tasks/TASK-0025-codex-verification-report.md#verification-status-resolved)
+
+### MEPS / INPUT BKL: kiểm điểm gắn tab trong DLL đã ráp
+
+- **Bằng chứng** TASK-0030, nền triển khai `fbd20b2b243350f6fc9ae736f021cb617ad3538f`. ILDasm xác nhận `BdgklReport034::.ctor` gọi `AttachToTabControl(Tabs)` đúng một lần ngay sau khi thêm `PipeTab` trong DLL SHA256 `9dc946c24db60631b9151da0f404c5ff8b65a05b41375c4c63432c6008176816`.
+- **Kiểm tra hồi quy** Build phải dừng khi số hook khác một. Khi kiểm bản DLL, đối chiếu vị trí gọi trong constructor. Kiểm giao diện và lưu DWG trong AutoCAD vẫn đang chờ.

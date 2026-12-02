@@ -143,6 +143,7 @@ class MergeMeps {
         int patchedWireEnsure = 0;
         int patchedWireCheck = 0;
         int patchedWireStyle = 0;
+        int patchedBdgklTab = 0;
 
         using (var reader = new StreamReader(mepsOrigPath, Encoding.UTF8))
         using (var writer = new StreamWriter(mepsFinalPath, false, Encoding.UTF8)) {
@@ -160,7 +161,21 @@ class MergeMeps {
             bool insideWireCheckSettings = false;
             bool insideWireCatalogStyle = false;
 
+            bool previousLoadsPipeTab = false;
             while ((line = reader.ReadLine()) != null) {
+                if (previousLoadsPipeTab && line.TrimStart().StartsWith("IL_0a7b:") &&
+                    line.Contains("TabControl/TabPageCollection::Add(")) {
+                    writer.WriteLine(line);
+                    writer.WriteLine("    ldarg.0");
+                    writer.WriteLine("    ldfld class [System.Windows.Forms]System.Windows.Forms.TabControl Tvxd.Meps.BdgklReport034::Tabs");
+                    writer.WriteLine("    call void Tvxd.Meps.BdgklInputTab::AttachToTabControl(class [System.Windows.Forms]System.Windows.Forms.TabControl)");
+                    patchedBdgklTab++;
+                    previousLoadsPipeTab = false;
+                    continue;
+                }
+                previousLoadsPipeTab = line.Contains("ldfld") &&
+                    line.EndsWith("Tvxd.Meps.BdgklReport034::PipeTab", StringComparison.Ordinal);
+
                 // Fix nan and inf
                 if (line.Contains("-nan(ind)")) {
                     line = line.Replace("-nan(ind)", "(00 00 00 00 00 00 F8 FF)");
@@ -454,6 +469,10 @@ class MergeMeps {
 
         Console.WriteLine(string.Format("Done! Replaced Toado ({0}), Vietchu ({1}), TagSeq ({2}), Injected ModernTheme ({3}), Hooked ArrangeActions ({4}), Height ({5}), Titles ({6}), Buttons ({7}), Fixed nan ({8}), inf ({9}), RouteStats076 ({10}), HtktLayer ({11}), HtktKnown ({12}), WireEnsure ({13}), WireCheck ({14}), WireStyle ({15}).",
             replacedToado, replacedVietchu, replacedTagSeq, injectedModernTheme, hookedArrangeActions, replacedSectionHeight, replacedTitles, replacedButtons, nanCount, infCount, patchedRouteStatsCommands, patchedHtktLayer, patchedHtktKnown, patchedWireEnsure, patchedWireCheck, patchedWireStyle));
+        Console.WriteLine("BDGKL INPUT BKL hooks: " + patchedBdgklTab);
+        if (patchedBdgklTab != 1) {
+            throw new InvalidDataException("Expected one BDGKL INPUT BKL IL hook, found " + patchedBdgklTab + ".");
+        }
         if (patchedHtktLayer != 1 || patchedHtktKnown != 1 || patchedWireEnsure != 1 || patchedWireCheck != 1 || patchedWireStyle != 1) {
             throw new Exception("Missing required Task-0027 IL hook!");
         }

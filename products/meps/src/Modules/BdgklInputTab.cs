@@ -34,6 +34,7 @@ namespace Tvxd.Meps
 
         internal const string RecordName = "TVXD_BDGKL_SPEC_030";
         private readonly Database database;
+        internal Database Database { get { return database; } }
 
         public BdgklPipeBindings(string catalogPath, Database database)
         {
@@ -160,6 +161,68 @@ namespace Tvxd.Meps
 
     public static class BdgklInputTab
     {
+        private const string TabName = "BdgklInputTab";
+        private const string TabCaption = "Quy cách BDGKL";
+        private const string CatalogFile = "BDGKL_DANH_MUC_PVC.tsv";
+        private static readonly string[] DrawingPresets = {
+            "TVXD_WIRE_PVC_10", "TVXD_WIRE_PVC_6", "TVXD_WIRE_PVC_4",
+            "TVXD_WIRE_PVC_2P5", "TVXD_WIRE_PVC_1P5"
+        };
+
+        public static void AttachToTabControl(TabControl tabs)
+        {
+            if (tabs == null || tabs.TabPages.Cast<TabPage>().Any(page =>
+                string.Equals(page.Name, TabName, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(page.Text, TabCaption, StringComparison.OrdinalIgnoreCase))) return;
+
+            TabPage tab = null;
+            try
+            {
+                var document = CadApp.DocumentManager.MdiActiveDocument;
+                if (document == null) throw new InvalidOperationException("Chưa có bản vẽ đang mở.");
+                string directory = Path.GetDirectoryName(typeof(BdgklInputTab).Assembly.Location);
+                if (!File.Exists(Path.Combine(directory, CatalogFile)))
+                    directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                        "TVXD", "MEPS060");
+                string catalogPath = Path.Combine(directory, CatalogFile);
+                if (!File.Exists(catalogPath))
+                    throw new FileNotFoundException("Thiếu danh mục " + CatalogFile + ".");
+
+                var bindings = new BdgklPipeBindings(catalogPath, document.Database);
+                var route = new TextBox { Dock = DockStyle.Fill };
+                tab = Create(bindings, DrawingPresets, () => route.Text, () => {
+                    if (CadApp.DocumentManager.MdiActiveDocument != document)
+                        throw new InvalidOperationException("Hãy mở lại INPUT BKL trong bản vẽ hiện hành.");
+                    string command = ScanCommand(directory);
+                    tabs.FindForm().Close();
+                    document.SendStringToExecute(command, true, false, false);
+                }, () => ExportWorkbook(directory));
+                var grid = (TableLayoutPanel)tab.Controls[0];
+                grid.Controls.Add(new Label { Text = "Mã lộ (BDGKL_ROW)", AutoSize = true }, 0, 4);
+                grid.Controls.Add(route, 1, 4);
+                var refresh = (Action)tab.Tag;
+                route.TextChanged += delegate { refresh(); };
+            }
+            catch (System.Exception error)
+            {
+                if (tab != null) tab.Dispose();
+                tab = new TabPage();
+                tab.Controls.Add(new Label { Text = error.Message, Dock = DockStyle.Fill, Padding = new Padding(10) });
+            }
+            tab.Name = TabName;
+            tab.Text = TabCaption;
+            tab.Dock = DockStyle.Fill;
+            tabs.TabPages.Add(tab);
+        }
+
+        private static string ScanCommand(string directory)
+        {
+            string path = Path.Combine(directory, "MEPSA1SCAN.lsp").Replace('\\', '/');
+            string catalogPath = Path.Combine(directory, CatalogFile).Replace('\\', '/');
+            return "(progn (load \"" + path + "\") (setq meps-bdgkl-catalog-path \"" +
+                catalogPath + "\") (c:MEPSBDGKL)) ";
+        }
+
         [CommandMethod("MEPS_BDGKL_TAB")]
         public static void ShowInput()
         {
@@ -168,21 +231,15 @@ namespace Tvxd.Meps
             try
             {
                 string directory = Path.GetDirectoryName(typeof(BdgklInputTab).Assembly.Location);
-                var bindings = new BdgklPipeBindings(Path.Combine(directory, "BDGKL_DANH_MUC_PVC.tsv"), document.Database);
+                var bindings = new BdgklPipeBindings(Path.Combine(directory, CatalogFile), document.Database);
                 using (var dialog = new Form { Text = "INPUT BKL", Width = 760, Height = 330 })
                 {
                     var route = new TextBox { Dock = DockStyle.Top };
                     var label = new Label { Text = "Mã lộ (số dòng BDGKL_ROW trong bảng ánh xạ)", Dock = DockStyle.Top };
                     var tabs = new TabControl { Dock = DockStyle.Fill };
                     string command = null;
-                    tabs.TabPages.Add(Create(bindings, new[] {
-                        "TVXD_WIRE_PVC_10", "TVXD_WIRE_PVC_6", "TVXD_WIRE_PVC_4",
-                        "TVXD_WIRE_PVC_2P5", "TVXD_WIRE_PVC_1P5"
-                    }, () => route.Text, () => {
-                        string path = Path.Combine(directory, "MEPSA1SCAN.lsp").Replace('\\', '/');
-                        string catalogPath = Path.Combine(directory, "BDGKL_DANH_MUC_PVC.tsv").Replace('\\', '/');
-                        command = "(progn (load \"" + path + "\") (setq meps-bdgkl-catalog-path \"" +
-                            catalogPath + "\") (c:MEPSBDGKL)) ";
+                    tabs.TabPages.Add(Create(bindings, DrawingPresets, () => route.Text, () => {
+                        command = ScanCommand(directory);
                         dialog.Close();
                     }, () => ExportWorkbook(directory)));
                     route.TextChanged += delegate { ((Action)tabs.TabPages[0].Tag)(); };
@@ -258,7 +315,11 @@ namespace Tvxd.Meps
                 if (string.IsNullOrWhiteSpace(preset) || spec == null || (local && string.IsNullOrWhiteSpace(route))) {
                     note.Text = "Chọn preset, quy cách và lộ (nếu dùng riêng)."; return;
                 }
-                bindings.Bind(preset, spec.Key, route);
+                var document = CadApp.DocumentManager.MdiActiveDocument;
+                if (document == null || document.Database != bindings.Database)
+                    throw new InvalidOperationException("Hãy mở lại INPUT BKL trong bản vẽ hiện hành.");
+                using (document.LockDocument())
+                    bindings.Bind(preset, spec.Key, route);
                 refresh();
             };
             AddButton(buttons, "Gán mặc định", () => save(false));
