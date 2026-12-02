@@ -86,7 +86,7 @@ try {
         $actual = $actualByRow[$n]
         $duct = $sheet.Range("U$n")
         if ($actual -and [string]$duct.Value2 -cne $actual) {
-            $duct.Value2 = $actual
+            $duct.Formula = [string]$actual
         }
     }
     $sheet.Calculate()
