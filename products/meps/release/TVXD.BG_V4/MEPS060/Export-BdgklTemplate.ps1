@@ -60,8 +60,9 @@ try {
             throw "Dòng $n không khớp điểm đầu/cuối hoặc ô nhập của mẫu."
         }
         $actual = if ($r.ACTUAL_DUCT) { [string]$r.ACTUAL_DUCT } else { [string]$r.U }
+        $isOverride = ($r.PIPE_SOURCE -eq 'OVERRIDE' -or $r.PIPE_SOURCE -eq 'ROUTE_OVERRIDE')
         if ($r.PIPE_SPEC_KEY -and (!$catalog.ContainsKey($r.PIPE_SPEC_KEY) -or
-                $catalog[$r.PIPE_SPEC_KEY] -cne $actual)) {
+                (!$isOverride -and $catalog[$r.PIPE_SPEC_KEY] -cne $actual))) {
             throw "Dòng $n có cỡ ống không khớp mã quy cách trong danh mục."
         }
         if ($actual -and $pipeSizes -cnotcontains $actual) {

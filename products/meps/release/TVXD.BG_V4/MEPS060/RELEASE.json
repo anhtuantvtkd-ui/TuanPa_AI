@@ -1,7 +1,7 @@
 ﻿{
     "name":  "TUVANXD.BG",
     "source_commit":  "e6db2dc90aa08a0708519af816ebcf91196af3b1",
-    "dll_sha256":  "00426542438ab7f32f41faac3fa524fa64b5f7f2c8d98148954494dcac786e05",
+    "dll_sha256":  "71c3b89e8b76553a35e672783784f7c7d6eacc06378fe18bd152d5ea235dcaa3",
     "installer_source_commit":  "ed35da35ab71e1c69c5df998e4b3a32d579e9409",
     "installer_sha256":  "f24aaf4960c27f48b8ceb9e65f3b4a15514c73ea63b563bb78b945129a083dc8",
     "accepted":  true,

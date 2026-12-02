@@ -440,13 +440,19 @@
 
 (defun meps-bdgkl-wire-catalog (/ path lisp-path in line fields catalog bad)
   (setq path
-    (cond
-      ((boundp 'meps-bdgkl-catalog-path) (findfile meps-bdgkl-catalog-path))
-      ((findfile "BDGKL_DANH_MUC_PVC.tsv"))
-      ((setq lisp-path (findfile "MEPSA1SCAN.lsp"))
-       (findfile (strcat (vl-filename-directory lisp-path) "/BDGKL_DANH_MUC_PVC.tsv")))
-      ((getenv "LOCALAPPDATA")
-       (findfile (strcat (getenv "LOCALAPPDATA") "/TVXD/MEPS060/BDGKL_DANH_MUC_PVC.tsv")))))
+    (vl-some
+      '(lambda (candidate)
+         (if (and (= (type candidate) 'STR) (/= candidate ""))
+           (findfile candidate)))
+      (list
+        (if (boundp 'meps-bdgkl-catalog-path) meps-bdgkl-catalog-path nil)
+        "BDGKL_DANH_MUC_PVC.tsv"
+        (if (setq lisp-path (findfile "MEPSA1SCAN.lsp"))
+          (strcat (vl-filename-directory lisp-path) "/BDGKL_DANH_MUC_PVC.tsv")
+          nil)
+        (if (getenv "LOCALAPPDATA")
+          (strcat (getenv "LOCALAPPDATA") "/TVXD/MEPS060/BDGKL_DANH_MUC_PVC.tsv")
+          nil))))
   (if (and path (setq in (open path "r" "utf8")))
     (progn
       (while (setq line (read-line in))

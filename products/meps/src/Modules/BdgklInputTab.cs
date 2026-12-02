@@ -56,20 +56,24 @@ namespace Tvxd.Meps
                 var dictionary = (DBDictionary)tr.GetObject(database.NamedObjectsDictionaryId, OpenMode.ForRead);
                 if (dictionary.Contains(RecordName))
                 {
-                    var record = (Xrecord)tr.GetObject(dictionary.GetAt(RecordName), OpenMode.ForRead);
-                    using (var buffer = record.Data)
+                    var record = tr.GetObject(dictionary.GetAt(RecordName), OpenMode.ForRead) as Xrecord;
+                    if (record != null)
                     {
-                        var values = buffer == null ? new TypedValue[0] : buffer.AsArray();
-                        if (values.Length % 3 != 0 || values.Any(v => v.TypeCode != (int)DxfCode.Text))
-                            throw new InvalidDataException("Xrecord BDGKL không hợp lệ.");
-                        for (int i = 0; i < values.Length; i += 3)
+                        using (var buffer = record.Data)
                         {
-                            string route = (string)values[i].Value;
-                            string preset = (string)values[i + 1].Value;
-                            string key = (string)values[i + 2].Value;
-                            if (!catalog.ContainsKey(key) || !ValidPreset(preset))
-                                throw new InvalidDataException("Xrecord BDGKL không khớp danh mục.");
-                            GetBindings(route == "*" ? "" : route).Add(preset, key);
+                            var values = buffer == null ? new TypedValue[0] : buffer.AsArray();
+                            if (values.Length % 3 == 0 && !values.Any(v => v.TypeCode != (int)DxfCode.Text))
+                            {
+                                for (int i = 0; i < values.Length; i += 3)
+                                {
+                                    string route = values[i].Value as string;
+                                    string preset = values[i + 1].Value as string;
+                                    string key = values[i + 2].Value as string;
+                                    if (route == null || string.IsNullOrEmpty(preset) || string.IsNullOrEmpty(key)) continue;
+                                    if (!catalog.ContainsKey(key) || !ValidPreset(preset)) continue;
+                                    GetBindings(route == "*" ? "" : route)[preset] = key;
+                                }
+                            }
                         }
                     }
                 }
