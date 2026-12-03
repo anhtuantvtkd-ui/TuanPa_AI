@@ -11,7 +11,8 @@
   "base_commit": "609806d5cc2b6b366aace248a9bb55b8ace2d89f",
   "branch": "task/TASK-0036-resume",
   "scope": [
-    "Chỉ dẫn chung Codex và Gemini"
+    "Chỉ dẫn chung Codex và Gemini",
+    "Chốt start/review và kiểm thử hồi quy"
   ],
   "out_of_scope": [],
   "sources": [
@@ -26,7 +27,13 @@
   "required_checks": [
     "Kiểm tra chỉ dẫn và diff"
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "reference": "Wrong branch, writer and SHA refused. 16001 UTF-8 bytes: zero dispatches; 16000 bytes: one test dispatch.",
+      "check": "node --test tools/task-gate.test.mjs",
+      "status": "PASS"
+    }
+  ],
   "review": null,
   "approval": null,
   "release": null
