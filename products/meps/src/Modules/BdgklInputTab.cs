@@ -164,6 +164,7 @@ namespace Tvxd.Meps
         private sealed class MappingSelection
         {
             public string Path;
+            public string EditablePath;
             public string Row;
         }
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Database, MappingSelection> selections =
@@ -251,8 +252,9 @@ namespace Tvxd.Meps
                     if (choice == null || CadApp.DocumentManager.MdiActiveDocument != document)
                         throw new InvalidOperationException("Chọn phòng và đoạn trên bản vẽ hiện hành.");
                     var others = route.Items.Cast<RouteChoice>().Where(x => x.Row != choice.Row && x.Floor == choice.Floor && x.Room == choice.Room).ToArray();
-                    string updated = choice.Edit(selection.Path, document.Database, others);
+                    string updated = choice.Edit(selection.Path, selection.EditablePath, document.Database, others);
                     if (updated != null) {
+                        selection.EditablePath = updated;
                         readMap(updated);
                         route.SelectedItem = route.Items.Cast<RouteChoice>().First(x => x.Row == choice.Row);
                     }
@@ -300,7 +302,7 @@ namespace Tvxd.Meps
                     throw new InvalidDataException("Chọn bảng ghép tuyến có 22 cột của BDGKL.");
                 Row = row.ToString();
             }
-            public string Edit(string mapping, Database db, RouteChoice[] others)
+            public string Edit(string mapping, string editablePath, Database db, RouteChoice[] others)
             {
                 var original = string.Join("\t", fields);
                 using (var form = new Form { Text = ToString(), Width = 670, Height = 615, StartPosition = FormStartPosition.CenterParent })
@@ -333,7 +335,7 @@ namespace Tvxd.Meps
                         string raw = FloorsCad054.Read(db, tr);
                         if (!string.IsNullOrEmpty(raw)) floors = Floors054.Decode(raw);
                     }
-                    var floor = floors == null ? null : floors.floors.FirstOrDefault(f => f.rooms.Any(r => string.Equals(r.name, Room, StringComparison.OrdinalIgnoreCase)));
+                    var floor = floors == null ? null : floors.floors.FirstOrDefault(f => string.Equals(f.name.Trim().ToUpperInvariant().Replace("TẦNG ", "T"), Floor.Trim().ToUpperInvariant().Replace("TẦNG ", "T"), StringComparison.Ordinal) && f.rooms.Any(r => string.Equals(r.name, Room, StringComparison.OrdinalIgnoreCase)));
                     if (floor != null) {
                         var room = floor.rooms.First(r => string.Equals(r.name, Room, StringComparison.OrdinalIgnoreCase));
                         var devices = new[] { new ComboBox(), new ComboBox() };
@@ -377,15 +379,21 @@ namespace Tvxd.Meps
                             if (Enumerable.Range(6, 3).Any(c => next[c] != fields[c])) next[20] += " | INPUT_HEIGHT_OVERRIDE";
                             if (changedShared) next[20] += " | INPUT_SHARED_OVERRIDE";
                             next[20] += " | " + reason.Text.Trim() + (shared.SelectedItem == null ? "" : " | Ống đã tính ở dòng " + ((RouteChoice)shared.SelectedItem).Row);
-                            using (var pick = new SaveFileDialog { Filter = "Bảng ghép (*.tsv)|*.tsv", FileName = "BDGKL_hieu_chinh.tsv" }) {
+                            bool editingCopy = string.Equals(mapping, editablePath, StringComparison.OrdinalIgnoreCase);
+                            using (var pick = new SaveFileDialog { Filter = "Bảng ghép (*.tsv)|*.tsv",
+                                FileName = editingCopy ? Path.GetFileName(mapping) : "BDGKL_hieu_chinh_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".tsv",
+                                InitialDirectory = editingCopy ? Path.GetDirectoryName(mapping) : null, OverwritePrompt = true }) {
                                 if (pick.ShowDialog(form) != DialogResult.OK) return;
+                                bool update = editingCopy && string.Equals(pick.FileName, mapping, StringComparison.OrdinalIgnoreCase);
+                                if (!update && File.Exists(pick.FileName)) throw new IOException("Chọn tên mới để giữ bảng ghép nguồn. Chỉ bản hiệu chỉnh đang mở mới được cập nhật.");
                                 var lines = File.ReadAllLines(mapping, Encoding.UTF8);
                                 if (lines.Count(line => line == original) != 1) throw new IOException("Bảng ghép đã đổi. Mở lại trước khi lưu.");
                                 lines[Array.IndexOf(lines, original)] = string.Join("\t", next);
                                 string staged = Path.Combine(Path.GetDirectoryName(pick.FileName), "bdgkl-" + Guid.NewGuid().ToString("N") + ".tmp");
                                 try {
                                     File.WriteAllLines(staged, lines, new UTF8Encoding(false));
-                                    File.Move(staged, pick.FileName);
+                                    if (update) File.Replace(staged, pick.FileName, null);
+                                    else File.Move(staged, pick.FileName);
                                 } finally { if (File.Exists(staged)) File.Delete(staged); }
                                 result = pick.FileName;
                                 form.DialogResult = DialogResult.OK;

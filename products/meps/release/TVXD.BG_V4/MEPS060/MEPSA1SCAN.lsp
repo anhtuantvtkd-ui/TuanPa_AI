@@ -480,13 +480,13 @@
     ("TVXD_WIRE_PVC_1P5" "2x1.5"      "2x(1x1.5)"))
 )
 
-(defun meps-bdgkl-spec-wire (key / entry wire)
+(defun meps-bdgkl-spec-wire (key / entry wire pos)
   ;; The A1 template has five cable columns. Only map catalog keys with the same conductor composition.
   (foreach entry (meps-bdgkl-wire-aliases)
 
     (if (member key (list (caddr entry) (cadr entry))) (setq wire (cadr entry)))
-    (if (and (vl-string-search "+E" (cadr entry))
-             (= key (substr (caddr entry) 1 (+ 2 (vl-string-search "+E" (caddr entry))))))
+    (if (and (setq pos (vl-string-search "+E" (caddr entry)))
+             (= key (substr (caddr entry) 1 (+ 2 pos))))
       (setq wire (cadr entry))))
   wire)
 

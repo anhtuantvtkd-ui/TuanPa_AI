@@ -28,6 +28,9 @@ try {
     }
     $s.Range('G12').Formula = '=2+2'
     $s.Range('F13').Formula = '=F12'
+    $s.Range('U12').Formula = '=AC11'
+    $data[0] | Add-Member ACTUAL_DUCT 'D16'
+    $data[0].U = 'stale'
     $book.SaveAs($template,51)
     $book.Close($false)
     $data | Export-Csv $csv -NoTypeInformation -Encoding UTF8
@@ -58,5 +61,19 @@ try {
     $b.Sheets.Item('BDGKL_INPUT').Range('G12').ClearContents()
     if ($b.Sheets.Item('BDGKL').Range('G12').Value2 -ne 4) { throw 'Template fallback lost.' }
     $b.Close($false)
-    'PASS partial, full, dependent formula, template integrity, explicit height and formula fallback'
+    # Exercise Excel range semantics using the same dependency validator as the export.
+    $ast = [Management.Automation.Language.Parser]::ParseFile((Get-Item $export).FullName,[ref]$null,[ref]$null)
+    $fn = $ast.Find({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'CheckPrecedents'},$true)
+    . ([scriptblock]::Create($fn.Extent.Text))
+    $b = $excel.Workbooks.Open($template,0,$true)
+    $s = $b.Sheets.Item('BDGKL')
+    $chosen = @{12=$true;14=$true;15=$true}
+    $s.Range('F15').Formula = '=SUM(F12:F14)'
+    $failed = $false
+    try { CheckPrecedents $s.Range('F15') $chosen @(12,13,14,15) } catch { $failed = $_.Exception.Message -match 'phụ thuộc 13' }
+    if (!$failed) { throw 'Missing middle row in F range.' }
+    $s.Range('F15').Formula = '=AF13'
+    CheckPrecedents $s.Range('F15') $chosen @(12,13,14,15)
+    $b.Close($false)
+    'PASS partial, full, dependency range and column boundary, actual duct, source integrity, height override and formula fallback'
 } finally { $excel.Quit() }

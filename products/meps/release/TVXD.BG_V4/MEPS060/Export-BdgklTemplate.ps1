@@ -34,6 +34,25 @@ function SetOverride($cell, $expected, $col, $row) {
     if ($expected -is [string]) { $script:overrideSheet.Range("$col$row").Value2 = [string]$expected } else { $script:overrideSheet.Range("$col$row").Value2 = [double]$expected }
     $cell.Formula = "=IF(ISBLANK($reference),$initial,$reference)"
 }
+function ActualDuct($row) {
+    if ($row.ACTUAL_DUCT) { return [string]$row.ACTUAL_DUCT }
+    return [string]$row.U
+}
+function CheckPrecedents($cell, $approved, $details) {
+    $expr = $cell.Formula.Substring(1)
+    if ($expr -match '^[\d. +*/()-]+$') { return }
+    # Indirect, named and external references cannot be traced reliably in a partial workbook.
+    $tokens = $expr -replace '(?i)\b(?:SUM|AVERAGE|MIN|MAX)\s*(?=\()','' -replace '(?i)\$?[A-Z]{1,3}\$?\d+',''
+    if ($tokens -notmatch '^[\d. ,:+*/()-]*$') { throw "Cần duyệt toàn phạm vi để kiểm chứng công thức $($cell.Address())." }
+    foreach ($area in $cell.DirectPrecedents.Areas) {
+        if ($area.Column -gt 6 -or $area.Column + $area.Columns.Count -le 6) { continue }
+        foreach ($i in $details) {
+            if ($i -ge $area.Row -and $i -lt $area.Row + $area.Rows.Count -and !$approved.ContainsKey([int]$i)) {
+                throw "Duyệt kèm dòng F phụ thuộc $i của ô $($cell.Address())."
+            }
+        }
+    }
+}
 function SetNumber($cell, $expected) {
     if (!$cell.HasFormula) { $cell.Value2 = [double]$expected }
 }
@@ -48,7 +67,7 @@ $view = foreach ($r in $all) {
     if (![int]::TryParse($r.BDGKL_ROW,[ref]$id) -or $id -lt 12 -or $byId.ContainsKey($id)) { throw 'Số dòng sai hoặc trùng.' }
     $byId[$id] = $r
     [pscustomobject][ordered]@{ Tầng=$r.FLOOR; Phòng=$r.ROOM; Lộ=$r.CIRCUIT; Từ=$r.C; Đến=$r.D;
-        'CAD (m)'=$r.F; 'Mẫu (m)'=$r.TEMPLATE_F; 'Chênh (m)'=$r.DELTA_F; Dây=$r.O; Ống=$r.U;
+        'CAD (m)'=$r.F; 'Mẫu (m)'=$r.TEMPLATE_F; 'Chênh (m)'=$r.DELTA_F; Dây=$r.O; Ống=(ActualDuct $r);
         'Kết quả quét'=$r.AH; 'Hướng'=$r.E; 'Sàn–trần (m)'=$r.G; 'Cao độ đầu (m)'=$r.H; 'Cao độ cuối (m)'=$r.I; 'Căn cứ'=$r.SOURCE_NOTE; 'Đứng thêm (m)'=$r.K; 'Đầu chờ'=$r.L;
         'Chung ngang (m)'=$r.V; 'Chung đứng (m)'=$r.W; 'Nguồn CAD'=$r.MODEL_HANDLES; Dòng=$id }
 }
@@ -82,6 +101,7 @@ try {
     if ($book.FileFormat -ne 51) { throw 'Chọn workbook XLSX chuẩn.' }
     $excel.CalculateFull()
     $sheet = $book.Worksheets.Item('BDGKL')
+    $sheet.Activate()
     $last = $sheet.UsedRange.Row + $sheet.UsedRange.Rows.Count - 1
     $ends = $sheet.Range("C1:D$last").Value2
     $details = @(for ($i=12; $i -le $last; $i++) { if ($ends[$i,1] -and $ends[$i,2]) { $i } })
@@ -93,12 +113,10 @@ try {
         if (($referenceF[$n,1]) -isnot [double] -or [Math]::Abs(($referenceF[$n,1]) - (Number $r.TEMPLATE_F "F mẫu dòng $n")) -gt 0.00001) { throw "F mẫu đã đổi ở dòng $n." }
         $fCell = $sheet.Range("F$n")
         if ($fCell.HasFormula -and $approved.Count -lt $details.Count) {
-            foreach ($ref in [regex]::Matches($fCell.Formula,'(?i)\$?F\$?(\d+)')) {
-                if (!$approved.ContainsKey([int]$ref.Groups[1].Value)) { throw "Duyệt kèm dòng F phụ thuộc $($ref.Groups[1].Value) của dòng $n." }
-            }
+            CheckPrecedents $fCell $approved $details
         }
         $wire = $sheet.Range("O$n")
-        $duct = if ($r.ACTUAL_DUCT) { $r.ACTUAL_DUCT } else { $r.U }
+        $duct = ActualDuct $r
         if (!$r.O -or !$duct -or $r.O -cnotin @($sheet.Range('R4:V4').Value2 | ForEach-Object { $_ }) -or
             $duct -cnotin @($sheet.Range('Z11:AC11').Value2 | ForEach-Object { $_ }) -or
             ($r.PIPE_SPEC_KEY -and $catalog[$r.PIPE_SPEC_KEY] -cne $duct)) { throw "Dây hoặc ống chưa khớp danh mục ở dòng $n." }
@@ -131,16 +149,32 @@ try {
             }
         }
         $u = $sheet.Range("U$n")
-        if ($u.HasFormula -and $u.Value2 -cne $r.U -and $r.PIPE_SOURCE -in @('DWG_DEFAULT','ROUTE_OVERRIDE','OVERRIDE')) {
-            SetOverride $u ([string]$r.U) U $n
+        if ($u.HasFormula -and $u.Value2 -cne (ActualDuct $r) -and $r.PIPE_SOURCE -in @('DWG_DEFAULT','ROUTE_OVERRIDE','OVERRIDE')) {
+            SetOverride $u (ActualDuct $r) U $n
         }
     }
     $excel.CalculateFull()
     foreach ($n in ($approved.Keys | Sort-Object)) {
         $r = $approved[$n]
-        if ([string]$sheet.Range("U$n").Value2 -cne [string]$r.U) { throw "Cỡ ống dòng $n không nhất quán." }
-        foreach ($col in @('F','K','L','V','W','G','H','I','J','M','N','P','Q','R','S','T','X','Y','Z','AA','AB','AC','AD','AE','AF','AG')) {
+        if ([string]$sheet.Range("U$n").Value2 -cne (ActualDuct $r)) { throw "Cỡ ống dòng $n không nhất quán." }
+        foreach ($col in @('F','K','L','V','W','G','H','I','J','M','N','P','Q','R','S','T','X','Y')) {
             VerifyValue $sheet.Range("$col$n") (Number $r.$col "$col$n")
+        }
+    }
+    foreach ($n in $approved.Keys) {
+        $r = $approved[$n]
+        $duct = ActualDuct $r
+        $horizontal = Number $r.X "X$n"
+        $vertical = Number $r.Y "Y$n"
+        foreach ($index in 26..33) {
+            $quantity = 0.0
+            if ($sheet.Cells.Item(11,$index).Value2 -ceq $duct) {
+                if ($index -le 29) {
+                    $quantity = $vertical
+                    if ($r.E -eq 'TUONG') { $quantity += $horizontal }
+                } elseif ($r.E -ne 'TUONG') { $quantity = $horizontal }
+            }
+            VerifyValue $sheet.Cells.Item($n,$index) $quantity
         }
     }
     if ($approved.Count -eq $details.Count) {
