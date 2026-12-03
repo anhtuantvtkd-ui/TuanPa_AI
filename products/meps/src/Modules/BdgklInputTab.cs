@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Diagnostics;
@@ -182,6 +182,7 @@ namespace Tvxd.Meps
         {
             if (form == null) return;
             AttachToTabControl(FindFirstTabControl(form));
+            ElevationSection032.Attach((FloorsUi054)form);
         }
 
         private static TabControl FindFirstTabControl(Control parent)

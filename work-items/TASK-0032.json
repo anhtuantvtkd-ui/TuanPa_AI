@@ -1,0 +1,34 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0032",
+  "title": "Cao độ tầng theo mặt cắt trong INPUT BKL",
+  "status": "IMPLEMENTING",
+  "module": "meps",
+  "risk": "high",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex gpt-6.2-astra",
+  "reviewer": "Gemini 4 Hydrogen High",
+  "base_commit": "dd7da13b409e58dd577860cee632d692aeb715fe",
+  "branch": "task/TASK-0032-cao-do",
+  "scope": [
+    "Ghép demo đã duyệt với mô hình tầng và luồng lưu DWG"
+  ],
+  "out_of_scope": [],
+  "sources": [
+    "Floors054",
+    "Demo 10 tầng đã duyệt"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Nhập cốt tuyệt đối; giữ cao độ riêng của phòng; cuộn nhiều tầng; không suy cốt sàn từ cốt trần"
+  ],
+  "required_checks": [
+    "unit",
+    "technical_reference",
+    "native_if_applicable"
+  ],
+  "evidence": [],
+  "review": null,
+  "approval": null,
+  "release": null
+}
