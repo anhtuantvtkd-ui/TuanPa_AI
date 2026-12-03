@@ -161,8 +161,16 @@ namespace Tvxd.Meps
 
     public static class BdgklInputTab
     {
+        private sealed class MappingSelection
+        {
+            public string Path;
+            public string Row;
+        }
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Database, MappingSelection> selections =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<Database, MappingSelection>();
+
         private const string TabName = "BdgklInputTab";
-        private const string TabCaption = "Quy cách BDGKL";
+        private const string TabCaption = "Bóc khối lượng";
         private const string CatalogFile = "BDGKL_DANH_MUC_PVC.tsv";
         private static readonly string[] DrawingPresets = {
             "TVXD_WIRE_PVC_10", "TVXD_WIRE_PVC_6", "TVXD_WIRE_PVC_4",
@@ -205,19 +213,65 @@ namespace Tvxd.Meps
                     throw new FileNotFoundException("Thiếu danh mục " + CatalogFile + ".");
 
                 var bindings = new BdgklPipeBindings(catalogPath, document.Database);
-                var route = new TextBox { Dock = DockStyle.Fill };
-                tab = Create(bindings, DrawingPresets, () => route.Text, () => {
+                var route = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
+                var selection = selections.GetValue(document.Database, db => new MappingSelection());
+                Func<string> rowId = () => route.SelectedItem == null ? "" : ((RouteChoice)route.SelectedItem).Row;
+                tab = Create(bindings, DrawingPresets, rowId, () => {
                     if (CadApp.DocumentManager.MdiActiveDocument != document)
                         throw new InvalidOperationException("Hãy mở lại INPUT BKL trong bản vẽ hiện hành.");
-                    string command = ScanCommand(directory);
+                    string command = ScanCommand(directory, selection.Path, route.SelectedItem as RouteChoice);
                     tabs.FindForm().Close();
                     document.SendStringToExecute(command, true, false, false);
                 }, () => ExportWorkbook(directory));
                 var grid = (TableLayoutPanel)tab.Controls[0];
-                grid.Controls.Add(new Label { Text = "Mã lộ (BDGKL_ROW)", AutoSize = true }, 0, 4);
+                grid.Controls.Add(new Label { Text = "Tầng / phòng / lộ", AutoSize = true }, 0, 4);
                 grid.Controls.Add(route, 1, 4);
                 var refresh = (Action)tab.Tag;
-                route.TextChanged += delegate { refresh(); };
+                route.SelectedIndexChanged += delegate { selection.Row = rowId(); refresh(); };
+                Action<string> readMap = path => {
+                    var choices = File.ReadLines(path, Encoding.UTF8)
+                        .Where(line => !string.IsNullOrWhiteSpace(line) && !line.StartsWith("#"))
+                        .Select(line => new RouteChoice(line)).ToList();
+                    if (choices.Count == 0 || choices.GroupBy(c => c.Row).Any(g => g.Count() > 1))
+                        throw new InvalidDataException("Bảng ghép trống hoặc trùng dòng Excel.");
+                    string lastRow = selection.Path == path ? selection.Row : null;
+                    selection.Path = path;
+                    route.DataSource = choices;
+                    route.SelectedItem = choices.Find(c => c.Row == lastRow) ?? choices[0];
+                };
+                var mapButtons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
+                AddButton(mapButtons, "Chọn bảng ghép của bản vẽ", delegate {
+                    using (var picker = new OpenFileDialog { Filter = "Bảng ghép (*.tsv)|*.tsv" }) {
+                        if (picker.ShowDialog() != DialogResult.OK) return;
+                        readMap(picker.FileName);
+                    }
+                });
+                AddButton(mapButtons, "Thông số đoạn / ống chung", delegate {
+                    var choice = route.SelectedItem as RouteChoice;
+                    if (choice == null || CadApp.DocumentManager.MdiActiveDocument != document)
+                        throw new InvalidOperationException("Chọn phòng và đoạn trên bản vẽ hiện hành.");
+                    var others = route.Items.Cast<RouteChoice>().Where(x => x.Row != choice.Row && x.Floor == choice.Floor && x.Room == choice.Room).ToArray();
+                    string updated = choice.Edit(selection.Path, document.Database, others);
+                    if (updated != null) {
+                        readMap(updated);
+                        route.SelectedItem = route.Items.Cast<RouteChoice>().First(x => x.Row == choice.Row);
+                    }
+                });
+                AddButton(mapButtons, "Xem đoạn trên Model", delegate {
+                    var choice = route.SelectedItem as RouteChoice;
+                    if (choice == null || CadApp.DocumentManager.MdiActiveDocument != document)
+                        throw new InvalidOperationException("Chọn bảng ghép và đoạn trong bản vẽ hiện hành.");
+                    string action = "(meps-bdgkl-preview " + LispString(choice.Handles) + ")";
+                    string loader = "(load " + LispString(Path.Combine(directory, "MEPSA1SCAN.lsp").Replace('\\','/')) + ")";
+                    tabs.FindForm().Close();
+                    document.SendStringToExecute("(progn " + loader + " " + action + ") ", true, false, false);
+                });
+                grid.Controls.Add(mapButtons, 1, 5);
+                if (selection.Path != null && File.Exists(selection.Path)) {
+                    try { readMap(selection.Path); }
+                    catch (System.IO.IOException) { selection.Path = null; }
+                    catch (InvalidDataException) { selection.Path = null; }
+                }
             }
             catch (System.Exception error)
             {
@@ -231,12 +285,137 @@ namespace Tvxd.Meps
             tabs.TabPages.Add(tab);
         }
 
-        private static string ScanCommand(string directory)
+        private sealed class RouteChoice
+        {
+            private readonly string[] fields;
+            public readonly string Row;
+            public string Floor { get { return fields[0]; } }
+            public string Room { get { return fields[1]; } }
+            public string Handles { get { return fields[17]; } }
+            public RouteChoice(string line)
+            {
+                fields = line.Split('\t');
+                int row;
+                if (fields.Length != 22 || !int.TryParse(fields[19], out row) || row < 12)
+                    throw new InvalidDataException("Chọn bảng ghép tuyến có 22 cột của BDGKL.");
+                Row = row.ToString();
+            }
+            public string Edit(string mapping, Database db, RouteChoice[] others)
+            {
+                var original = string.Join("\t", fields);
+                using (var form = new Form { Text = ToString(), Width = 670, Height = 615, StartPosition = FormStartPosition.CenterParent })
+                using (var table = new TableLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, ColumnCount = 2, Padding = new Padding(8) }) {
+                    form.Controls.Add(table);
+                    table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
+                    table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                    Action<string,Control> add = (label, control) => {
+                        int i = table.RowCount++;
+                        table.Controls.Add(new Label { Text = label, AutoSize = true }, 0, i);
+                        control.Dock = DockStyle.Top;
+                        table.Controls.Add(control, 1, i);
+                    };
+                    var direction = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+                    direction.Items.AddRange(new object[] { "TRAN", "SAN", "TUONG" });
+                    direction.SelectedItem = fields[5];
+                    add("Hướng đi (trần / sàn / tường)", direction);
+                    string[] labels = { "Sàn đến trần (m)", "Cao độ điểm đầu (m)", "Cao độ điểm cuối (m)", "Đoạn đứng bổ sung (m)", "Số điểm trong nhóm", "Số đầu chờ", "Dài mỗi đầu chờ (m)", "Ống chung ngang (m)", "Ống chung đứng (m)" };
+                    int[] columns = { 6,7,8,9,10,11,12,15,16 };
+                    var inputs = columns.Select(c => new TextBox { Text = fields[c] }).ToArray();
+                    for (int i = 0; i < inputs.Length; i++) add(labels[i], inputs[i]);
+                    var shared = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+                    shared.Items.AddRange(others.Cast<object>().ToArray());
+                    add("Đoạn đã tính phần ống chung", shared);
+                    var reason = new TextBox();
+                    add("Căn cứ thay đổi", reason);
+
+                    Floors054 floors = null;
+                    using (var tr = db.TransactionManager.StartTransaction()) {
+                        string raw = FloorsCad054.Read(db, tr);
+                        if (!string.IsNullOrEmpty(raw)) floors = Floors054.Decode(raw);
+                    }
+                    var floor = floors == null ? null : floors.floors.FirstOrDefault(f => f.rooms.Any(r => string.Equals(r.name, Room, StringComparison.OrdinalIgnoreCase)));
+                    if (floor != null) {
+                        var room = floor.rooms.First(r => string.Equals(r.name, Room, StringComparison.OrdinalIgnoreCase));
+                        var devices = new[] { new ComboBox(), new ComboBox() };
+                        for (int i = 0; i < devices.Length; i++) {
+                            devices[i].DropDownStyle = ComboBoxStyle.DropDownList;
+                            devices[i].Items.AddRange(floors.devices.Select(d => d.name).ToArray());
+                            add(i == 0 ? "Loại thiết bị đầu trong INPUT" : "Loại thiết bị cuối trong INPUT", devices[i]);
+                        }
+                        var use = new Button { Text = "Lấy cao độ INPUT đã lưu của " + floor.name + " / " + room.name };
+                        use.Click += delegate {
+                            var values = new decimal?[] { floors.CeilingHeight(floor.id, room.id), null, null };
+                            for (int i = 0; i < 2; i++) if (devices[i].SelectedIndex >= 0)
+                                values[i+1] = floors.Height(floors.devices[devices[i].SelectedIndex].id, room.id);
+                            if (values.Any(v => !v.HasValue)) {
+                                MessageBox.Show(form, "Cần cao độ trần đã lưu và hai loại thiết bị có cao độ áp dụng."); return;
+                            }
+                            for (int i = 0; i < 3; i++) inputs[i].Text = values[i].Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        };
+                        add("Nguồn cao độ", use);
+                    } else add("Nguồn cao độ", new Label { Text = "Theo bảng ghép. Chưa ghép được phòng trong INPUT.", AutoSize = true });
+                    string result = null;
+                    var save = new Button { Text = "Lưu bảng ghép mới", AutoSize = true };
+                    save.Click += delegate {
+                        try {
+                            if (direction.SelectedItem == null || string.IsNullOrWhiteSpace(reason.Text) || reason.Text.Any(char.IsControl))
+                                throw new InvalidDataException("Chọn hướng đi và ghi căn cứ.");
+                            var next = (string[])fields.Clone();
+                            next[5] = direction.Text;
+                            for (int i = 0; i < columns.Length; i++) {
+                                decimal value;
+                                if (!decimal.TryParse(inputs[i].Text.Trim().Replace(',', '.'), System.Globalization.NumberStyles.AllowDecimalPoint,
+                                    System.Globalization.CultureInfo.InvariantCulture, out value) || value < 0 ||
+                                    ((i == 4 || i == 5) && decimal.Truncate(value) != value) || (i == 4 && value < 1))
+                                    throw new InvalidDataException("Kiểm tra " + labels[i]);
+                                next[columns[i]] = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                            }
+                            bool changedShared = next[15] != fields[15] || next[16] != fields[16];
+                            if (changedShared && (decimal.Parse(next[15], System.Globalization.CultureInfo.InvariantCulture) > 0 ||
+                                decimal.Parse(next[16], System.Globalization.CultureInfo.InvariantCulture) > 0) && shared.SelectedItem == null)
+                                throw new InvalidDataException("Chọn đoạn đã tính phần ống chung.");
+                            if (Enumerable.Range(6, 3).Any(c => next[c] != fields[c])) next[20] += " | INPUT_HEIGHT_OVERRIDE";
+                            if (changedShared) next[20] += " | INPUT_SHARED_OVERRIDE";
+                            next[20] += " | " + reason.Text.Trim() + (shared.SelectedItem == null ? "" : " | Ống đã tính ở dòng " + ((RouteChoice)shared.SelectedItem).Row);
+                            using (var pick = new SaveFileDialog { Filter = "Bảng ghép (*.tsv)|*.tsv", FileName = "BDGKL_hieu_chinh.tsv" }) {
+                                if (pick.ShowDialog(form) != DialogResult.OK) return;
+                                var lines = File.ReadAllLines(mapping, Encoding.UTF8);
+                                if (lines.Count(line => line == original) != 1) throw new IOException("Bảng ghép đã đổi. Mở lại trước khi lưu.");
+                                lines[Array.IndexOf(lines, original)] = string.Join("\t", next);
+                                string staged = Path.Combine(Path.GetDirectoryName(pick.FileName), "bdgkl-" + Guid.NewGuid().ToString("N") + ".tmp");
+                                try {
+                                    File.WriteAllLines(staged, lines, new UTF8Encoding(false));
+                                    File.Move(staged, pick.FileName);
+                                } finally { if (File.Exists(staged)) File.Delete(staged); }
+                                result = pick.FileName;
+                                form.DialogResult = DialogResult.OK;
+                            }
+                        } catch (System.Exception ex) { MessageBox.Show(form, ex.Message, "Thông số đoạn"); }
+                    };
+                    add("Áp dụng sau khi quét lại", save);
+                    form.ShowDialog();
+                    return result;
+                }
+            }
+
+            public override string ToString()
+            {
+                return string.Join(" / ", fields.Take(3)) + " · " + fields[3] + " → " + fields[4] + " · dòng " + Row;
+            }
+        }
+
+        private static string LispString(string text)
+        {
+            if (text.Any(char.IsControl)) throw new InvalidDataException("Ký tự không hợp lệ trong bảng ghép.");
+            return Quote(text.Replace("\\", "\\\\").Replace("\"", "\\\""));
+        }
+
+        private static string ScanCommand(string directory, string mapping, RouteChoice choice)
         {
             string path = Path.Combine(directory, "MEPSA1SCAN.lsp").Replace('\\', '/');
             string catalogPath = Path.Combine(directory, CatalogFile).Replace('\\', '/');
             return "(progn (load \"" + path + "\") (setq meps-bdgkl-catalog-path \"" +
-                catalogPath + "\") (c:MEPSBDGKL)) ";
+                catalogPath + "\") (meps-bdgkl-scan " + (mapping == null ? "nil" : Quote(mapping.Replace('\\', '/'))) + " " + (choice == null ? "nil" : "(list " + LispString(choice.Floor) + " " + LispString(choice.Room) + ")") + ")) ";
         }
 
         [CommandMethod("MEPS_BDGKL_TAB")]
@@ -246,24 +425,12 @@ namespace Tvxd.Meps
             if (document == null) return;
             try
             {
-                string directory = Path.GetDirectoryName(typeof(BdgklInputTab).Assembly.Location);
-                var bindings = new BdgklPipeBindings(Path.Combine(directory, CatalogFile), document.Database);
-                using (var dialog = new Form { Text = "INPUT BKL", Width = 760, Height = 330 })
+                using (var dialog = new Form { Text = "INPUT BKL", Width = 850, Height = 370 })
                 {
-                    var route = new TextBox { Dock = DockStyle.Top };
-                    var label = new Label { Text = "Mã lộ (số dòng BDGKL_ROW trong bảng ánh xạ)", Dock = DockStyle.Top };
                     var tabs = new TabControl { Dock = DockStyle.Fill };
-                    string command = null;
-                    tabs.TabPages.Add(Create(bindings, DrawingPresets, () => route.Text, () => {
-                        command = ScanCommand(directory);
-                        dialog.Close();
-                    }, () => ExportWorkbook(directory)));
-                    route.TextChanged += delegate { ((Action)tabs.TabPages[0].Tag)(); };
                     dialog.Controls.Add(tabs);
-                    dialog.Controls.Add(route);
-                    dialog.Controls.Add(label);
+                    AttachToTabControl(tabs);
                     CadApp.ShowModalDialog(dialog);
-                    if (command != null) document.SendStringToExecute(command, true, false, false);
                 }
             }
             catch (System.Exception error)
@@ -287,9 +454,9 @@ namespace Tvxd.Meps
                 if (open.ShowDialog() != DialogResult.OK || save.ShowDialog() != DialogResult.OK) return;
                 string powershell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
                 string script = Path.Combine(directory, "Export-BdgklTemplate.ps1");
-                Process.Start(new ProcessStartInfo(powershell, "-NoProfile -NoExit -File " +
+                Process.Start(new ProcessStartInfo(powershell, "-NoProfile -ExecutionPolicy RemoteSigned -NoExit -File " +
                     Quote(script) + " -Template " + Quote(template) + " -Csv " + Quote(open.FileName) +
-                    " -Output " + Quote(save.FileName)) { UseShellExecute = true });
+                    " -Review -Output " + Quote(save.FileName)) { UseShellExecute = true });
             }
         }
 
@@ -340,8 +507,8 @@ namespace Tvxd.Meps
             };
             AddButton(buttons, "Gán mặc định", () => save(false));
             AddButton(buttons, "Gán riêng cho lộ", () => save(true));
-            AddButton(buttons, "Quét Model", scanModel);
-            AddButton(buttons, "Xuất BDGKL", exportXlsx);
+            AddButton(buttons, "Quét vùng phòng trên Model", scanModel);
+            AddButton(buttons, "Duyệt và xuất Excel", exportXlsx);
             grid.Controls.Add(buttons, 0, 3); grid.SetColumnSpan(buttons, 2);
             tab.Controls.Add(grid);
             if (presets.Items.Count > 0) presets.SelectedIndex = 0; else refresh();

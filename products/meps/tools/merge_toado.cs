@@ -392,7 +392,7 @@ class MergeMeps {
                     writer.WriteLine(line);
                     writer.WriteLine(reader.ReadLine());
                     for (int i = bdgklAttribute; i <= bdgklAttributeEnd; i++)
-                        writer.WriteLine(bdgklLines[i]);
+                        writer.WriteLine(bdgklLines[i].Replace("[TVXD.Meps]Tvxd.Meps.", "Tvxd.Meps."));
                     continue;
                 }
 
@@ -400,7 +400,7 @@ class MergeMeps {
                 if (line.StartsWith("// *********** DISASSEMBLY COMPLETE")) {
                     for (int i = bdgklClass; i < bdgklLines.Length; i++) {
                         if (bdgklLines[i].StartsWith("// *********** DISASSEMBLY COMPLETE")) break;
-                        writer.WriteLine(bdgklLines[i]);
+                        writer.WriteLine(bdgklLines[i].Replace("[TVXD.Meps]Tvxd.Meps.", "Tvxd.Meps."));
                     }
                     if (newHtktWireSection.Length > 0) {
                         writer.Write(newHtktWireSection.ToString());

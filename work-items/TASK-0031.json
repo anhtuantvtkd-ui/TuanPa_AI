@@ -1,0 +1,38 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0031",
+  "title": "Duyệt phạm vi BDGKL trước khi xuất bảng A1",
+  "status": "IMPLEMENTING",
+  "module": "meps",
+  "risk": "high",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex gpt-6.2-astra",
+  "reviewer": "Gemini 4 Hydrogen High",
+  "base_commit": "b282030845fb92d8b4253ce54676e36520315b1c",
+  "branch": "task/TASK-0031-bdgkl-review",
+  "scope": [
+    "Chọn đoạn theo phòng và lộ, đối chiếu số đo, xuất các dòng đã duyệt"
+  ],
+  "out_of_scope": [
+    "Phát hành hoặc sửa bản vẽ nguồn"
+  ],
+  "sources": [
+    "TASK-0030",
+    "Mẫu BDGKL và bảng ghép A1 cục bộ"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Xác nhận C/D, E/F/K/L/O/U/V/W và giữ công thức",
+    "Loại khối lượng ngoài phạm vi đã duyệt",
+    "Kiểm thử Excel và review độc lập"
+  ],
+  "required_checks": [
+    "unit",
+    "technical_reference",
+    "native_if_applicable"
+  ],
+  "evidence": [],
+  "review": null,
+  "approval": null,
+  "release": null
+}
