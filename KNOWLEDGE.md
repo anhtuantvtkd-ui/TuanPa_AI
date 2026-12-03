@@ -38,3 +38,7 @@
 - **Bằng chứng** TASK-0030, nền triển khai `fbd20b2b243350f6fc9ae736f021cb617ad3538f`. ILDasm xác nhận `BdgklReport034::.ctor` gọi `AttachToTabControl(Tabs)` đúng một lần ngay sau khi thêm `PipeTab` trong DLL SHA256 `9dc946c24db60631b9151da0f404c5ff8b65a05b41375c4c63432c6008176816`.
 - **Kiểm tra hồi quy** Build phải dừng khi số hook khác một. Khi kiểm bản DLL, đối chiếu vị trí gọi trong constructor. Kiểm giao diện và lưu DWG trong AutoCAD vẫn đang chờ.
 - **TASK-0030 (HEAD 1dc89ed0e85e8fe2610bc3e2c298cddacfd2b410)** Scope return buffering to the target IL class. Global buffering leaked returns from replaced classes into the merged IL and broke ILAsm. V4 rebuilt successfully after scoping to FloorsUi054. ILDasm confirms one call at IL_0717 before ret and one retained call in BdgklReport034. See work-items/TASK-0030.json for the DLL hash.
+
+### TASK-0031 — phạm vi BDGKL trên Excel desktop
+
+Dòng nhập có thể có công thức tham chiếu một dòng khác. Khi xuất từng phần, kiểm tra dòng F phụ thuộc bằng DirectPrecedents, tính lại sau khi nạp tất cả đầu vào và kiểm từng cột dây, ống. Fixture Windows trong products/meps/test/Test-BdgklScope031.ps1 kiểm cả trường hợp SUM(F12:F14) thiếu dòng giữa, AF13 và giá trị U thực tế. Bằng chứng và giới hạn trong work-items/TASK-0031.json.

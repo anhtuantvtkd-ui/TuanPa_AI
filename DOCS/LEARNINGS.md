@@ -49,3 +49,7 @@
 - **Tiêu chuẩn nghiệm thu:** `Arrow delta = 0`, `Landing delta = 0` (độ lệch bằng 0 tuyệt đối).
 
 
+
+## TASK-0031 · Kiểm chứng bảng xuất theo phòng
+
+Commit triển khai ce2ba8efaeb96a9d3ee3c3f88dfdb7fb49829ed5. Codex triển khai, Gemini 4 Hydrogen High phản biện. Duyệt một phòng trên mẫu đã có số toàn nhà từng giữ nguyên tổng ngoài phạm vi. Bản trích nay chỉ chứa dòng đã duyệt. Với đủ phạm vi, bộ xuất tính lại workbook và kiểm các công thức phụ thuộc. Chạy Test-BdgklScope031.ps1 trên Excel desktop và xem ca từ CAD đến Excel trong work-items/TASK-0031.json. Cổng hồ sơ repo còn đỏ ở ba task cũ. Cần đối chiếu bằng chứng lịch sử trước khi phát hành.

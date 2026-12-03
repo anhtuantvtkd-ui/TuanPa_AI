@@ -2,7 +2,7 @@
   "schema_version": "TUANPA-ENG-1",
   "task_id": "TASK-0031",
   "title": "Duyệt phạm vi BDGKL trước khi xuất bảng A1",
-  "status": "IMPLEMENTING",
+  "status": "BLOCKED",
   "module": "meps",
   "risk": "high",
   "owner": "Phùng Anh Tuấn",
@@ -27,12 +27,86 @@
     "Kiểm thử Excel và review độc lập"
   ],
   "required_checks": [
-    "unit",
-    "technical_reference",
-    "native_if_applicable"
+    "build_v4",
+    "autocad_desktop",
+    "cad_excel",
+    "excel_regression",
+    "type-check",
+    "checksums",
+    "workflow"
   ],
-  "evidence": [],
-  "review": null,
+  "evidence": [
+    {
+      "commit": "ce2ba8efaeb96a9d3ee3c3f88dfdb7fb49829ed5",
+      "status": "PASS",
+      "reference": "products/meps/tools/build_v4.cmd, AutoCAD 2021 .NET, build and merge exit 0",
+      "check": "build_v4"
+    },
+    {
+      "commit": "ce2ba8efaeb96a9d3ee3c3f88dfdb7fb49829ed5",
+      "status": "PASS",
+      "reference": "acad.exe 2021 with isolated synthetic template, native FloorsUi054 shown in a modal dialog, BdgklInputTab visible and seven controls confirmed. DOCS/tasks/TASK-0031-input.png",
+      "check": "autocad_desktop"
+    },
+    {
+      "commit": "ce2ba8efaeb96a9d3ee3c3f88dfdb7fb49829ed5",
+      "status": "PASS",
+      "reference": "Core Console 2021, synthetic 3500 mm line with actual preset Xrecord -> CSV -> Excel: 6.8 m cable, 0 m additional conduit. Desktop review grid exercised. Local read-only comparison: 35 mapped rows, 175/175 fields match archived comparison. Partial workbook reopened: 270/270 fields on 15 rows agree. Customer inputs excluded from Git.",
+      "check": "cad_excel"
+    },
+    {
+      "commit": "ce2ba8efaeb96a9d3ee3c3f88dfdb7fb49829ed5",
+      "status": "PASS",
+      "reference": "Windows PowerShell 5.1 + Excel desktop: products/meps/test/Test-BdgklScope031.ps1. Partial/full and original formula, explicit height and reset, actual duct, middle of range, AF column, unchanged source",
+      "check": "excel_regression"
+    },
+    {
+      "commit": "ce2ba8efaeb96a9d3ee3c3f88dfdb7fb49829ed5",
+      "status": "PASS",
+      "reference": "npm run type-check and 19/19 Node unit tests",
+      "check": "type-check"
+    },
+    {
+      "commit": "ce2ba8efaeb96a9d3ee3c3f88dfdb7fb49829ed5",
+      "status": "PASS",
+      "reference": "356/356 files in the development payload match SHA256SUMS.json, modified manifest entries agree with Git checkout filters",
+      "check": "checksums"
+    },
+    {
+      "commit": "ce2ba8efaeb96a9d3ee3c3f88dfdb7fb49829ed5",
+      "status": "FAIL",
+      "reference": "npm test / node workflow-check.mjs: errors confined to historical TASK-0018, TASK-0019 and TASK-0020. Reviewed records include absent owner evidence for previously reported releases.",
+      "check": "workflow"
+    }
+  ],
+  "review": {
+    "findings": [
+      {
+        "description": "Recalculate before verifying formula inputs, retain override fallback and validate workbook format.",
+        "status": "resolved"
+      },
+      {
+        "description": "Atomic update only for active working TSV, check floor and room, guard catalog key.",
+        "status": "resolved"
+      },
+      {
+        "description": "Use canonical actual duct and Excel DirectPrecedents for ranges.",
+        "status": "resolved"
+      }
+    ],
+    "reviewed_commit": "ce2ba8efaeb96a9d3ee3c3f88dfdb7fb49829ed5",
+    "verdict": "APPROVED",
+    "reviewer": "Gemini 4 Hydrogen High",
+    "limitations": [
+      "Static independent code review. Desktop/CAD/Excel test runs were executed by the writer."
+    ],
+    "independent": true
+  },
   "approval": null,
-  "release": null
+  "release": null,
+  "result_commit": "ce2ba8efaeb96a9d3ee3c3f88dfdb7fb49829ed5",
+  "issue_url": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/20",
+  "pull_request": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/pull/21",
+  "next_action": "Reconcile historical workflow records against original release and owner acceptance evidence; rerun repository CI before owner acceptance and packaging.",
+  "coverage": "208 detail rows in A1 template. 35 mapped locally. On current DWG 18 F deviations, one template preset difference, one missing CAD preset. No full-project engineering acceptance claimed."
 }
