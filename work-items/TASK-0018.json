@@ -8,7 +8,7 @@
   "owner": "Phùng Anh Tuấn",
   "writer": "Codex (GPT-5.6 Luna)",
   "reviewer": "Gemini (Argon)",
-  "base_commit": "368ca38",
+  "base_commit": "368ca3898ae958060ba31bfa1a57a96e7cf73b3e",
   "branch": "task/TASK-0018-fix-tag-sequence-banding",
   "result_commit": "fb89a15",
   "result_commit": "f50cec5d48fe249ad25f3fd757d60b1dfb44024a",

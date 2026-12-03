@@ -8,7 +8,7 @@
   "owner": "Phùng Anh Tuấn",
   "writer": "Gemini (Argon)",
   "reviewer": "Gemini & Codex",
-  "base_commit": "d395dc8",
+  "base_commit": "d395dc800db42e975bdf2521222e448c78859260",
   "branch": "task/TASK-0016-fix-toado-vertical-horizontal",
   "result_commit": "HEAD",
   "scope": [
