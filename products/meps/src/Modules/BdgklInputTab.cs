@@ -225,8 +225,9 @@ namespace Tvxd.Meps
                     document.SendStringToExecute(command, true, false, false);
                 }, () => ExportWorkbook(directory));
                 var grid = (TableLayoutPanel)tab.Controls[0];
-                grid.Controls.Add(new Label { Text = "Tầng / phòng / lộ", AutoSize = true }, 0, 4);
-                grid.Controls.Add(route, 1, 4);
+                grid.Controls.Add(new Label { Text = "Tầng / phòng / lộ", AutoSize = true }, 0, 1);
+                grid.Controls.Add(route, 1, 1);
+                var mapName = new Label { AutoSize = true, Anchor = AnchorStyles.Left, Text = "Chưa chọn bảng ghép" };
                 var refresh = (Action)tab.Tag;
                 route.SelectedIndexChanged += delegate { selection.Row = rowId(); refresh(); };
                 Action<string> readMap = path => {
@@ -237,6 +238,7 @@ namespace Tvxd.Meps
                         throw new InvalidDataException("Bảng ghép trống hoặc trùng dòng Excel.");
                     string lastRow = selection.Path == path ? selection.Row : null;
                     selection.Path = path;
+                    mapName.Text = Path.GetFileName(path);
                     route.DataSource = choices;
                     route.SelectedItem = choices.Find(c => c.Row == lastRow) ?? choices[0];
                 };
@@ -247,7 +249,11 @@ namespace Tvxd.Meps
                         readMap(picker.FileName);
                     }
                 });
-                AddButton(mapButtons, "Thông số đoạn / ống chung", delegate {
+                mapButtons.Controls.Add(mapName);
+                grid.Controls.Add(mapButtons, 0, 0);
+                grid.SetColumnSpan(mapButtons, 2);
+                var routeTools = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
+                AddButton(routeTools, "Thông số đoạn / ống chung", delegate {
                     var choice = route.SelectedItem as RouteChoice;
                     if (choice == null || CadApp.DocumentManager.MdiActiveDocument != document)
                         throw new InvalidOperationException("Chọn phòng và đoạn trên bản vẽ hiện hành.");
@@ -259,7 +265,7 @@ namespace Tvxd.Meps
                         route.SelectedItem = route.Items.Cast<RouteChoice>().First(x => x.Row == choice.Row);
                     }
                 });
-                AddButton(mapButtons, "Xem đoạn trên Model", delegate {
+                AddButton(routeTools, "Xem đoạn trên Model", delegate {
                     var choice = route.SelectedItem as RouteChoice;
                     if (choice == null || CadApp.DocumentManager.MdiActiveDocument != document)
                         throw new InvalidOperationException("Chọn bảng ghép và đoạn trong bản vẽ hiện hành.");
@@ -268,7 +274,7 @@ namespace Tvxd.Meps
                     tabs.FindForm().Close();
                     document.SendStringToExecute("(progn " + loader + " " + action + ") ", true, false, false);
                 });
-                grid.Controls.Add(mapButtons, 1, 5);
+                grid.Controls.Add(routeTools, 1, 2);
                 if (selection.Path != null && File.Exists(selection.Path)) {
                     try { readMap(selection.Path); }
                     catch (System.IO.IOException) { selection.Path = null; }
@@ -487,7 +493,7 @@ namespace Tvxd.Meps
             Action refresh = delegate {
                 var resolved = bindings.Resolve(presets.Text, routeId());
                 specs.SelectedItem = resolved;
-                note.Text = resolved == null ? "Chưa gán quy cách." : "Nguồn CHỌN_ỐNG_HDPE, dòng " + resolved.SourceRow;
+                note.Text = resolved == null ? "Khi quét sẽ tra theo preset dây trên CAD." : "Nguồn CHỌN_ỐNG_HDPE, dòng " + resolved.SourceRow;
             };
             presets.TextChanged += delegate { refresh(); };
             tab.Tag = refresh;
@@ -495,9 +501,9 @@ namespace Tvxd.Meps
                 var current = specs.SelectedItem as BdgklPipeSpec;
                 if (current != null) note.Text = current.Description + " · dòng " + current.SourceRow;
             };
-            grid.Controls.Add(new Label { Text = "Preset CAD", AutoSize = true }, 0, 0); grid.Controls.Add(presets, 1, 0);
-            grid.Controls.Add(new Label { Text = "Quy cách dây → ống", AutoSize = true }, 0, 1); grid.Controls.Add(specs, 1, 1);
-            grid.Controls.Add(note, 1, 2);
+            grid.Controls.Add(new Label { Text = "Preset dây trên CAD", AutoSize = true }, 0, 3); grid.Controls.Add(presets, 1, 3);
+            grid.Controls.Add(new Label { Text = "Quy cách dây → ống", AutoSize = true }, 0, 4); grid.Controls.Add(specs, 1, 4);
+            grid.Controls.Add(note, 1, 5);
             var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
             Action<bool> save = local => {
                 var spec = specs.SelectedItem as BdgklPipeSpec;
@@ -514,10 +520,10 @@ namespace Tvxd.Meps
                 refresh();
             };
             AddButton(buttons, "Gán mặc định", () => save(false));
-            AddButton(buttons, "Gán riêng cho lộ", () => save(true));
+            AddButton(buttons, "Gán riêng cho đoạn", () => save(true));
             AddButton(buttons, "Quét vùng phòng trên Model", scanModel);
             AddButton(buttons, "Duyệt và xuất Excel", exportXlsx);
-            grid.Controls.Add(buttons, 0, 3); grid.SetColumnSpan(buttons, 2);
+            grid.Controls.Add(buttons, 0, 6); grid.SetColumnSpan(buttons, 2);
             tab.Controls.Add(grid);
             if (presets.Items.Count > 0) presets.SelectedIndex = 0; else refresh();
             return tab;
