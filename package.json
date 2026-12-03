@@ -8,7 +8,7 @@
     "start": "wrangler dev",
     "cf-typegen": "wrangler types",
     "type-check": "tsc --noEmit",
-    "test": "node --test services.test.mjs workflow-check.test.mjs && node workflow-check.mjs",
+    "test": "node --test tools/task-gate.test.mjs services.test.mjs workflow-check.test.mjs && node workflow-check.mjs",
     "workflow:check": "node workflow-check.mjs"
   },
   "dependencies": {

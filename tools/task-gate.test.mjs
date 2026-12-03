@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { runGate } from './task-gate.mjs';
+
+test('gate blocks the wrong checkout and oversized UTF-8 before dispatch', t => {
+  const dir=mkdtempSync(join(tmpdir(),'task-gate-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const git=(...a)=>execFileSync('git',a,{cwd:dir,encoding:'utf8'}).trim();
+  git('init','-q','-b','task/TASK-0036-resume');
+  mkdirSync(join(dir,'work-items'));
+  writeFileSync(join(dir,'work-items','TASK-0036.json'),JSON.stringify({task_id:'TASK-0036',branch:'task/TASK-0036-resume',writer:'Codex'}));
+  git('add','.'); git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','fixture');
+  const identity=['TASK-0036','Codex',git('rev-parse','HEAD')];
+  let calls=0;
+  const run=(...a)=>runGate(a,dir,()=>{calls++});
+  run('start',...identity);
+  git('switch','-q','-c','wrong');
+  assert.throws(()=>run('start',...identity),/BRANCH_MISMATCH/);
+  git('switch','-q', 'task/TASK-0036-resume');
+  assert.throws(()=>run('start',identity[0],'Gemini',identity[2]),/WRITER_MISMATCH/);
+  assert.throws(()=>run('start',identity[0],identity[1],'0'.repeat(40)),/CHECKPOINT_MISMATCH/);
+  const packet=join(dir,'review.diff');
+  writeFileSync(packet,'é'.repeat(8000)+'x');
+  assert.throws(()=>run('review',...identity,packet,'gemini'),/PACKET_SIZE: 16001/);
+  assert.equal(calls,0);
+  writeFileSync(packet,'é'.repeat(8000));
+  run('review',...identity,packet,'gemini');
+  assert.equal(calls,1);
+});

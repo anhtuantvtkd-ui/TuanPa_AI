@@ -2,6 +2,13 @@
 Quy trình duy nhất của repo này: WORKFLOW.md, revision TUANPA-ENG-1.
 Đọc task cụ thể trong work-items/ trước khi sửa. Không áp dụng quy trình này để thay thế MEPS-OPS trong repo MEPS khác.
 
+## Kích hoạt mặc định khi nhận đề bài (Chủ sở hữu không cần nhớ lệnh)
+- Chủ sở hữu chỉ cần giao yêu cầu bằng ngôn ngữ tự nhiên; **không yêu cầu người dùng tự nhớ `TASK-xxxx`, cấp độ việc hay tên file quy trình**.
+- Ngay khi nhận yêu cầu kỹ thuật/CAD/code/tài liệu mới, AI mặc định tự động:
+  1. Tự xác định hoặc tạo `work-items/TASK-xxxx.json` kế tiếp và tự phân loại cấp độ (**Nhẹ / Vừa / Khó**) theo `ROLES.md`.
+  2. Tự điều phối theo bảng phân tầng model trong `ROLES.md` & `DOCS/AI_AGREEMENT_WORKFLOW.md` (`Hydrogen Extra High` chốt phân tích/đặc tả $\rightarrow$ 1 Writer phù hợp triển khai $\rightarrow$ test thật $\rightarrow$ Reviewer độc lập qua `codex.exe exec` hoặc model khác $\rightarrow$ trình Chủ sở hữu duyệt $\rightarrow$ mới đóng gói `OUTPUT/`).
+  3. Chỉ dừng hỏi khi thực sự thiếu dữ liệu đầu vào (`NEEDS_INPUT`).
+
 ## Phạm vi và quyền
 - Phát triển công cụ kỹ thuật MEPS (điện, cơ, nước), AutoCAD, xử lý tài liệu, thư viện tiêu chuẩn và công cụ hỗ trợ.
 - Repo hiện public: chỉ dùng mã và fixture tổng hợp/được phép công khai. Không commit bản vẽ khách hàng, tài liệu tiêu chuẩn có bản quyền, khóa, mật khẩu hoặc dữ liệu riêng.
@@ -39,3 +46,10 @@ Quy trình duy nhất của repo này: WORKFLOW.md, revision TUANPA-ENG-1.
 - Sau mỗi task, ghi bài học đã được kiểm chứng, bằng chứng và test hồi quy; không ghi phỏng đoán.
 - Quyết định kiến trúc hoặc quy trình quan trọng lưu trong `docs/decisions/`.
 - Dùng `RETROSPECTIVE.template.md` để tổng kết; liên kết task và commit cụ thể.
+
+## Tiếp tục đúng phiên bản (Codex và Gemini)
+- Khi nhận “tiếp tục”, “ghép vào”, một chỉnh sửa hoặc nhắc lại: đối chiếu hồ sơ cùng module ở thư mục gốc, nhánh PR và worktree liên quan (git worktree list). Đọc checkpoint và diff hẹp của phần đang sửa, kể cả thay đổi chưa commit của writer. Xác định task đang tiếp nối, SHA và writer trước khi ghi. Số task lớn nhất hoặc thư mục hiện hành riêng lẻ không đủ xác định bản mới nhất.
+- Khi hai task cùng sửa một vùng, ghi quan hệ kế thừa và phần đã duyệt vào checkpoint; tiếp tục trên bản của writer. Với câu hỏi giải thích, trả lời từ checkpoint nếu đủ.
+- Trước khi gọi CLI reviewer, kiểm kích thước UTF-8 theo WORKFLOW.md §8. Nếu reviewer không đọc được diff, sửa quyền đọc riêng cho đúng tệp hoặc chia diff; không gửi cả tệp nguồn qua prompt. Sau review ghi SHA và kết quả thực vào task. Trước khi test lại ghi rõ mã, môi trường hoặc lỗi nào đã thay đổi.
+
+Sau khi xác định checkpoint, chạy `node tools/task-gate.mjs start TASK-xxxx "writer trong hồ sơ" SHA` trước bước sửa. SHA là commit đã đối chiếu từ checkpoint/bàn giao, không tự thay bằng HEAD để vượt lỗi. Khi gọi reviewer dùng `node tools/task-gate.mjs review TASK-xxxx "writer trong hồ sơ" SHA đường-dẫn-diff gemini` (hoặc codex). Exit khác 0 thì xử lý sai khác trước khi tiếp tục. AI tự lấy các tham số, không yêu cầu chủ sở hữu nhập lệnh.
