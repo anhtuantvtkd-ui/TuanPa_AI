@@ -480,6 +480,16 @@
     ("TVXD_WIRE_PVC_1P5" "2x1.5"      "2x(1x1.5)"))
 )
 
+(defun meps-bdgkl-spec-wire (key / entry wire pos)
+  ;; The A1 template has five cable columns. Only map catalog keys with the same conductor composition.
+  (foreach entry (meps-bdgkl-wire-aliases)
+
+    (if (member key (list (caddr entry) (cadr entry))) (setq wire (cadr entry)))
+    (if (and (setq pos (vl-string-search "+E" (caddr entry)))
+             (= key (substr (caddr entry) 1 (+ 2 pos))))
+      (setq wire (cadr entry))))
+  wire)
+
 (defun meps-bdgkl-bindings (/ record values entry item bindings)
   ;; Xrecord stores repeated DXF text triples: BDGKL_ROW (or *), preset, catalog key.
   (if (setq record (dictsearch (namedobjdict) "TVXD_BDGKL_SPEC_030"))
@@ -530,7 +540,7 @@
                            (default-binding (cdr default-binding))
                            (alias (caddr alias)))
             spec (if spec-key (assoc (strcase spec-key) catalog))
-            wire (if spec (if alias (cadr alias) template-wire))
+            wire (if spec (meps-bdgkl-spec-wire spec-key))
             duct (if spec (cadr spec))
             pipe-source (cond ((not spec) "UNMAPPED")
                               (route-binding "ROUTE_OVERRIDE")
@@ -547,6 +557,7 @@
                 status (cond
                          ((member "UNSPECIFIED" presets) "MISSING_CAD_PRESET")
                          ((not spec) "CHECK_CAD_PRESET")
+                         ((not wire) "CHECK_WIRE_FOR_TEMPLATE")
                          ((= (nth 17 fields) "ZERO_APPROVED") "REVIEW_ZERO_PLAN")
                          ((/= wire template-wire) "CHECK_TEMPLATE_PRESET")
                          ((not (member duct '("D32" "D25" "D20" "D16"))) "CHECK_TEMPLATE_DUCT_COLUMNS")
@@ -621,6 +632,7 @@
                   key (if (= (length fields) 22) (meps-bdgkl-count (nth 19 fields)))
                   scope (if key (meps-bdgkl-selection-scope (nth 17 fields) selection)))
             (cond
+              ((and meps-bdgkl-room-scope key (not (equal meps-bdgkl-room-scope (list (car fields) (cadr fields))))) (setq skipped (1+ skipped)))
               ((= scope "OUTSIDE_SELECTION") (setq skipped (1+ skipped)))
               ((= scope "PARTIAL_SELECTION") (setq bad T) (prompt (strcat "\nSelect the full route at line " (itoa line-num))))
               ((= scope "NO_GEOMETRY") (setq bad T) (prompt (strcat "\nRoute without geometry needs a selection anchor at line " (itoa line-num))))
@@ -647,7 +659,37 @@
   )
 )
 
-(defun c:MEPSBDGKL (/ selection map-path out-path count)
+(defun meps-bdgkl-preview (refs / item parts path en parent def limits start end steps step t0 p q segments seg lo hi)
+  ;; Draw transient chords along the selected curve interval; no database entities are created.
+  (vl-load-com)
+  (foreach item (meps-bdgkl-split refs "|")
+    (setq parts (meps-bdgkl-split item "@") path (meps-bdgkl-split (car parts) "/")
+          en (meps-bdgkl-source-entity (car parts) nil))
+    (if (and en (meps-bdgkl-measure item nil))
+      (progn
+        (setq parent (if (cadr path) (entget (handent (car path))))
+              def (if parent (meps-a1-room-definition parent))
+              limits (if (cadr parts) (meps-bdgkl-split (cadr parts) ":"))
+              start (if limits (atof (car limits)) 0.0)
+              end (if limits (atof (cadr limits)) (vlax-curve-getEndParam en))
+              steps (max 1 (fix (+ 1 (* 8 (- end start))))) step (/ (- end start) steps) t0 start)
+        (repeat steps
+          (setq p (meps-a1-world-point (vlax-curve-getPointAtParam en t0) parent def)
+                t0 (min end (+ t0 step))
+                q (meps-a1-world-point (vlax-curve-getPointAtParam en t0) parent def))
+          (if (and p q)
+            (progn
+              (setq p (trans p 0 1) q (trans q 0 1) segments (cons (list p q) segments)
+                    lo (if lo (mapcar 'min lo p q) (mapcar 'min p q))
+                    hi (if hi (mapcar 'max hi p q) (mapcar 'max p q)))))))))
+  (if segments
+    (progn (command "_.ZOOM" "_W" (mapcar '- lo '(500 500)) (mapcar '+ hi '(500 500)))
+           (foreach seg segments (grdraw (car seg) (cadr seg) 1)))
+    (prompt "\nNo mapped Model geometry found."))
+  (princ))
+
+(defun c:MEPSBDGKL () (meps-bdgkl-scan nil nil))
+(defun meps-bdgkl-scan (map-path meps-bdgkl-room-scope / selection out-path count)
   (cond
     ((/= (getvar "TILEMODE") 1) (prompt "\nOpen the Model tab first."))
     ((/= (getvar "INSUNITS") 4) (prompt "\nINSUNITS must be 4 (millimetres) for A1."))
@@ -655,7 +697,7 @@
     (T
      (prompt "\nSelect the reviewed Model region: ")
      (if (and (setq selection (ssget '((410 . "Model"))))
-              (setq map-path (getfiled "Select approved BDGKL route mapping" "" "tsv" 0))
+              (or map-path (setq map-path (getfiled "Select approved BDGKL route mapping" "" "tsv" 0)))
               (setq out-path (getfiled "Save new BDGKL data CSV" "BDGKL_DATA.csv" "csv" 1)))
        (if (setq count (meps-bdgkl-export selection map-path out-path))
          (prompt (strcat "\nBDGKL data rows exported: " (itoa count)))

@@ -54,7 +54,7 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-"%CSC%" /target:library /out:"%TOOLS_DIR%BdgklInputTab.dll" /r:"%ACAD_DIR%\acdbmgd.dll" /r:"%ACAD_DIR%\acmgd.dll" /r:"%ACAD_DIR%\accoremgd.dll" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll "%SRC_BDGKL%"
+"%CSC%" /target:library /out:"%TOOLS_DIR%BdgklInputTab.dll" /r:"%RELEASE_DLL%" /r:"%ACAD_DIR%\acdbmgd.dll" /r:"%ACAD_DIR%\acmgd.dll" /r:"%ACAD_DIR%\accoremgd.dll" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll "%SRC_BDGKL%"
 if errorlevel 1 (
     echo [ERROR] Failed to compile BdgklInputTab.cs
     exit /b 1
