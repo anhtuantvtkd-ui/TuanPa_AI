@@ -1,0 +1,33 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0036",
+  "title": "Đối chiếu checkpoint trước khi tiếp tục và giới hạn gói review",
+  "status": "IMPLEMENTING",
+  "module": "workflow",
+  "risk": "low",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex",
+  "reviewer": "Owner",
+  "base_commit": "609806d5cc2b6b366aace248a9bb55b8ace2d89f",
+  "branch": "task/TASK-0036-resume",
+  "scope": [
+    "Chỉ dẫn chung Codex và Gemini"
+  ],
+  "out_of_scope": [],
+  "sources": [
+    "AGENTS.md",
+    "GEMINI.md",
+    "WORKFLOW.md §8"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Cả hai agent tìm được cùng quy tắc checkpoint và xử lý lỗi đọc diff"
+  ],
+  "required_checks": [
+    "Kiểm tra chỉ dẫn và diff"
+  ],
+  "evidence": [],
+  "review": null,
+  "approval": null,
+  "release": null
+}
