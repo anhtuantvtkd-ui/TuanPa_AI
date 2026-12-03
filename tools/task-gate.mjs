@@ -11,8 +11,10 @@ export function runGate(args, cwd, dispatch = sendReview) {
   }
   const git = (...flags) => execFileSync('git', flags, {cwd, encoding:'utf8'}).trim();
   const root = git('rev-parse','--show-toplevel');
+  const activeBranch = git('branch','--show-current');
+  if (!activeBranch.startsWith('task/'+id+'-')) throw Error('BRANCH_MISMATCH: '+activeBranch);
   const task = JSON.parse(readFileSync(resolve(root,'work-items',id+'.json'),'utf8').replace(/^\uFEFF/,''));
-  const branch = git('branch','--show-current');
+  const branch = activeBranch;
   if (!branch || task.task_id !== id || branch !== task.branch) throw Error('BRANCH_MISMATCH');
   if (!writer || writer === 'unassigned' || task.writer !== writer) throw Error('WRITER_MISMATCH');
   if (git('rev-parse','HEAD') !== sha) throw Error('CHECKPOINT_MISMATCH');
