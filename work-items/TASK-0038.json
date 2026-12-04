@@ -1,0 +1,87 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0038",
+  "title": "Xóa cây tầng và thanh công cụ thừa bên bản cũ; thêm nút XÓA TẦNG, LƯU MẪU, MỞ MẪU, LƯU VÀO DWG vào giao diện mới",
+  "status": "READY_FOR_REVIEW",
+  "module": "cad",
+  "risk": "medium",
+  "classification": "Vừa",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Gemini 4 Hydrogen (Medium)",
+  "reviewer": "Codex (gpt-6.2-sol)",
+  "base_commit": "b282030845fb92d8b4253ce54676e36520315b1c",
+  "branch": "task/TASK-0038-clean-host-and-add-floor-actions",
+  "scope": [
+    "products/meps/src/Modules/ElevationSection032.cs",
+    "TEST/demo-cao-do-thiet-bi/TestDeviceHeights033.cs",
+    "TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs",
+    "work-items/TASK-0038.json"
+  ],
+  "out_of_scope": [
+    "Không sửa meps_orig.il hoặc các module ToadoPart/TagSeqPart/VietchuPart đã khóa hash",
+    "Không tự đóng gói OUTPUT/ trước khi Chủ sở hữu nghiệm thu"
+  ],
+  "sources": [
+    "products/meps/src/Modules/ElevationSection032.cs",
+    "products/meps/src/Modules/FloorsUi054.cs",
+    "products/meps/src/Modules/FloorsHeightsUi054.cs",
+    "products/meps/src/Modules/Floors054.cs"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Thu gọn/ẩn cây tầng thừa (split.Panel1Collapsed = true), thanh top/routeBar/ceilingBar cũ và thanh bottom cũ của FloorsUi054 khi gắn giao diện mới.",
+    "Trong ElevationSectionPanel035 có đủ các nút: + THÊM TẦNG, - XÓA TẦNG (hoạt động thật, kiểm tra tầng cuối/linked/phòng), LƯU MẪU, MỞ MẪU, và LƯU VÀO DWG.",
+    "Bấm LƯU VÀO DWG đồng thời tự động lưu bản mẫu mới nhất (LAST_INPUT.meps-input.json) để lần sau có thể mở lại qua MỞ MẪU, và ghi Result vào DWG.",
+    "Build V4, TestDeviceHeights033, native accoreconsole TestNativeFloors033 và Codex review độc lập đạt PASS."
+  ],
+  "required_checks": [
+    "build_v4",
+    "device_heights_test",
+    "native_accoreconsole",
+    "codex_review"
+  ],
+  "evidence": [
+    {
+      "check": "build_v4",
+      "status": "PASS",
+      "commit": null,
+      "reference": "cmd.exe /d /c products\\meps\\tools\\build_v4.cmd exited 0. TVXD.Meps.dll SHA256: 0d595187551591baa9281d63c29eb34b7e40abccc6ec26493f774dcc23164cbe. SHA256SUMS.json updated (356 items)."
+    },
+    {
+      "check": "device_heights_test",
+      "status": "PASS",
+      "commit": null,
+      "reference": "TestDeviceHeights033.exe exited 0 against 0d595187...: all managed floor, elevation section, and 125 pipe rules tests passed."
+    },
+    {
+      "check": "native_accoreconsole",
+      "status": "PASS",
+      "commit": null,
+      "reference": "accoreconsole.exe (AutoCAD 2021 R.47.0.0) NETLOAD TVXD.Meps.dll (0d595187...) + TestNativeFloors033.dll -> NATIVE_TEST_033_PASS: Panel1Collapsed=true, bottomBar hidden, 5 footer buttons visible, btnDeleteFloor038 deletes floor, btnSaveDwg038 saves DWG Result + LAST_INPUT.meps-input.json."
+    },
+    {
+      "check": "codex_review",
+      "status": "PASS",
+      "commit": null,
+      "reference": "Codex gpt-6.2-sol sessions 01a23f25 & 01a23f27: AutoSaveLastTemplate moved after ValidateChildren/EndEdit/CommitInputs; visual screenshot winforms-host-v31.png verified zero button overlap."
+    }
+  ],
+  "review": {
+    "reviewer": "Codex (gpt-6.2-sol)",
+    "status": "PASSED",
+    "sessions": [
+      "01a23f25-88c1-7550-b7e1-b08c47d3d78c",
+      "01a23f27-5c42-7d22-a3db-5f74fcf4bc12"
+    ],
+    "resolved_findings": [
+      "Moved AutoSaveLastTemplate(copy) after host.ValidateChildren(), heightsGrid.EndEdit(), and CommitInputs() succeed.",
+      "Widened left pane to 52% and host width to 1120px with compact button widths so all 5 footer buttons have wide spacing."
+    ],
+    "open_findings": []
+  },
+  "approval": null,
+  "release": null,
+  "limitations": [
+    "Chưa đóng gói sang D:\\OneDrive\\TuanPa_AI\\OUTPUT\\ (chờ Chủ sở hữu duyệt để đóng gói V31)."
+  ]
+}

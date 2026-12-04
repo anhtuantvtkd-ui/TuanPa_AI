@@ -38,3 +38,16 @@
 - **Bằng chứng** TASK-0030, nền triển khai `fbd20b2b243350f6fc9ae736f021cb617ad3538f`. ILDasm xác nhận `BdgklReport034::.ctor` gọi `AttachToTabControl(Tabs)` đúng một lần ngay sau khi thêm `PipeTab` trong DLL SHA256 `9dc946c24db60631b9151da0f404c5ff8b65a05b41375c4c63432c6008176816`.
 - **Kiểm tra hồi quy** Build phải dừng khi số hook khác một. Khi kiểm bản DLL, đối chiếu vị trí gọi trong constructor. Kiểm giao diện và lưu DWG trong AutoCAD vẫn đang chờ.
 - **TASK-0030 (HEAD 1dc89ed0e85e8fe2610bc3e2c298cddacfd2b410)** Scope return buffering to the target IL class. Global buffering leaked returns from replaced classes into the merged IL and broke ILAsm. V4 rebuilt successfully after scoping to FloorsUi054. ILDasm confirms one call at IL_0717 before ret and one retained call in BdgklReport034. See work-items/TASK-0030.json for the DLL hash.
+
+### MEPS / WinForms DeviceHeightsDialog033: giữ nguyên độ chính xác ô chưa sửa và chắn chuyển tab khi nhập lỗi (`TASK-0033`)
+
+- **Phát hiện (Codex `gpt-6.2-sol`)**: Nút `Lưu` hoặc `Enter` trên các `TextBox` hiển thị 3 chữ số thập phân sẽ làm tròn số gốc >3 chữ số và biến giá trị dùng chung thành `RIÊNG PHÒNG` nếu parse lại toàn bộ ô chưa sửa; đồng thời double-click trên bảng ma trận vẫn đổi view nếu không kiểm tra kết quả bool của hàm commit.
+- **Quy tắc**: Chỉ commit các ô có trong `dirtyEditors` (kể cả khi bấm `Enter`), parse qua `Floors054.Number` (không tự `Replace("+","")`), và mọi thao tác chuyển chế độ/tầng/phòng/view (`SelectMatrixCell`) phải trả về `bool` để chặn chuyển view khi dữ liệu đang lỗi.
+- **Bằng chứng**: `TestDeviceHeights033.exe` (1.2345 preserved, Enter untouched inherited, `'1+2'` blocks Matrix double-click + valid double-click switches back) và Codex `01a23c2c` **VERDICT: PASS** trên DLL `02d4d66d53e741f37d88bf67a34b32ef5da4a7af9715b9339695ed84813dcf0e`.
+
+
+### MEPS / Đóng gói OUTPUT: đối chiếu `MEPS060/*` với `SHA256SUMS.json` (`Unlisted=0, Mismatch=0`)
+
+- **Phát hiện**: Khi đóng gói `27. TVXD.BG V27`, bộ cài `CAI_DAT.exe` báo `CHUA CAI XONG: Unlisted payload file: MEPS060/LIBRARY_0_6/catalog.json.bak` do thư mục `products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY_0_6/` còn sót 24 file `.bak` không có trong `SHA256SUMS.json`.
+- **Quy tắc**: Trước khi bàn giao bất kỳ bản mới nào vào `D:\OneDrive\TuanPa_AI\OUTPUT\`, **bắt buộc** kiểm tra đối chiếu toàn bộ file thực tế trong `MEPS060\` với `SHA256SUMS.json` (`Unlisted=0` và `Mismatch=0`), không để sót file `.bak` hoặc file lạ ngoài manifest.
+- **Bằng chứng**: Kiểm toán `27. TVXD.BG V27` tìm ra đúng 24 file `.bak` unlisted (`0` mismatch trên 356 mục); sau khi xóa ở cả `TVXD.BG_V4\MEPS060` và `27. TVXD.BG V27\MEPS060`, chạy lại kiểm tra đạt `Unlisted=0 Mismatch=0`.

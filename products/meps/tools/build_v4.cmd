@@ -54,7 +54,9 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-"%CSC%" /target:library /out:"%TOOLS_DIR%BdgklInputTab.dll" /r:"%ACAD_DIR%\acdbmgd.dll" /r:"%ACAD_DIR%\acmgd.dll" /r:"%ACAD_DIR%\accoremgd.dll" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll "%SRC_BDGKL%"
+set "SRC_FLOOR_SECTION=%TOOLS_DIR%..\src\Modules\ElevationSection032.cs"
+set "SRC_DEVICE_HEIGHTS=%TOOLS_DIR%..\src\Modules\DeviceHeightsDialog033.cs"
+"%CSC%" /target:library /nowarn:0436 /out:"%TOOLS_DIR%BdgklInputTab.dll" /r:"%RELEASE_DLL%" /r:"%ACAD_DIR%\acdbmgd.dll" /r:"%ACAD_DIR%\acmgd.dll" /r:"%ACAD_DIR%\accoremgd.dll" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll "%SRC_BDGKL%" "%SRC_FLOOR_SECTION%" "%SRC_DEVICE_HEIGHTS%"
 if errorlevel 1 (
     echo [ERROR] Failed to compile BdgklInputTab.cs
     exit /b 1

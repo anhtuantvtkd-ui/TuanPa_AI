@@ -173,6 +173,285 @@ namespace Tvxd.Meps
         {
             if (form == null) return;
             AttachToTabControl(FindFirstTabControl(form));
+            var host = form as FloorsUi054;
+            ElevationSection032.Attach(host);
+            DeviceHeightsDialog033.Attach(host);
+            AttachPipeCatalogSync(host);
+        }
+
+        public static List<PipeRule057> LoadCatalogPipeRules(string catalogPath)
+        {
+            // Filtered from INPUT/BKL CAP DIEN DD/Chon ong tinh toan.xlsx (sheet CHỌN_ỐNG_HDPE):
+            // - CU/PVC & CU/PVC/PVC up to 16mm2 with explicit prefix + mm2
+            // - 4-core wires & all Cu/XLPE cables verbatim from Excel
+            return new List<PipeRule057>
+            {
+                new PipeRule057 { wire = "CU/PVC 2x(1x1.5)mm2", pipe = "D16" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x1.5)-E1.5mm2", pipe = "D16" },
+                new PipeRule057 { wire = "CU/PVC 3x(1x1.5)-E1.5mm2", pipe = "D16" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x2.5)mm2", pipe = "D16" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x2.5)-E2.5mm2", pipe = "D20" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x2.5)-E1.5mm2", pipe = "D16" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x4)mm2", pipe = "D20" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x4)-E4mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x4)-E2.5mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x6)-E6mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x6)-E4mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x10)-E10mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x10)-E6mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x16)-E16mm2", pipe = "D32" },
+                new PipeRule057 { wire = "CU/PVC 2x(1x16)-E10mm2", pipe = "D32" },
+                new PipeRule057 { wire = "CU/PVC 3x(1x2.5)-E2.5mm2", pipe = "D20" },
+                new PipeRule057 { wire = "CU/PVC 3x(1x4)-E4mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC 3x(1x6)-E6mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC 3x(1x10)-E10mm2", pipe = "D32" },
+                new PipeRule057 { wire = "CU/PVC 3x(1x16)-E16mm2", pipe = "D32" },
+                new PipeRule057 { wire = "CU/PVC/PVC 2x1.5mm2", pipe = "D16" },
+                new PipeRule057 { wire = "CU/PVC/PVC 2x1.5+E1.5mm2", pipe = "D20" },
+                new PipeRule057 { wire = "CU/PVC/PVC 3x1.5mm2", pipe = "D20" },
+                new PipeRule057 { wire = "CU/PVC/PVC 2x2.5mm2", pipe = "D20" },
+                new PipeRule057 { wire = "CU/PVC/PVC 2x2.5+E2.5mm2", pipe = "D20" },
+                new PipeRule057 { wire = "CU/PVC/PVC 3x2.5mm2", pipe = "D20" },
+                new PipeRule057 { wire = "CU/PVC/PVC 2x4mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC/PVC 2x4+E4mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC/PVC 3x4mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC/PVC 2x6mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC/PVC 2x6+E6mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC/PVC 3x6mm2", pipe = "D25" },
+                new PipeRule057 { wire = "CU/PVC/PVC 2x10mm2", pipe = "D32" },
+                new PipeRule057 { wire = "CU/PVC/PVC 2x10+E10mm2", pipe = "D32" },
+                new PipeRule057 { wire = "CU/PVC/PVC 3x10mm2", pipe = "D32" },
+                new PipeRule057 { wire = "Cu/PVC/PVC 4x1.5", pipe = "D20" },
+                new PipeRule057 { wire = "Cu/PVC/PVC 4x2.5", pipe = "D25" },
+                new PipeRule057 { wire = "Cu/PVC/PVC 4x4", pipe = "D25" },
+                new PipeRule057 { wire = "Cu/PVC/PVC 4x6", pipe = "D32" },
+                new PipeRule057 { wire = "Cu/PVC/PVC 4x10", pipe = "D40" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x1.5", pipe = "D25" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x2.5", pipe = "D25" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x4", pipe = "D32" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x6", pipe = "D32" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x10", pipe = "D32" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x16", pipe = "D40" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x25", pipe = "D50" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x35", pipe = "D50" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x50", pipe = "D63" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x70", pipe = "D63" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x95", pipe = "HDPE 85/65" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x120", pipe = "HDPE 105/80" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x150", pipe = "HDPE 105/80" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x185", pipe = "HDPE 130/100" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x240", pipe = "HDPE 130/100" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x300", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 4x400", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x2.5+1x1.5", pipe = "D25" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x4+1x2.5", pipe = "D25" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x6+1x4", pipe = "D32" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x10+1x6", pipe = "D32" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x16+1x10", pipe = "D32" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x25+1x16", pipe = "D40" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x35+1x16", pipe = "D40" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x35+1x25", pipe = "D40" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x50+1x25", pipe = "D50" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x50+1x35", pipe = "D50" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x70+1x35", pipe = "D50" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x70+1x50", pipe = "D50" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x95+1x50", pipe = "D63" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x95+1x70", pipe = "D63" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x120+1x70", pipe = "D63" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC 3x120+1x95", pipe = "D63" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x2.5", pipe = "HDPE 32/25" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x4", pipe = "HDPE 40/30" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x6", pipe = "HDPE 40/30" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x10", pipe = "HDPE 50/40" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x16", pipe = "HDPE 50/40" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x25", pipe = "HDPE 65/50" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x35", pipe = "HDPE 65/50" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x50", pipe = "HDPE 65/50" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x70", pipe = "HDPE 85/65" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x95", pipe = "HDPE 105/80" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x120", pipe = "HDPE 105/80" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x150", pipe = "HDPE 130/100" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x185", pipe = "HDPE 130/100" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x240", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x300", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 4x400", pipe = "HDPE 195/150" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x2.5+1x1.5", pipe = "HDPE 32/25" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x4+1x2.5", pipe = "HDPE 40/30" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x6+1x4", pipe = "HDPE 40/30" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x10+1x6", pipe = "HDPE 50/40" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x16+1x10", pipe = "HDPE 50/40" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x25+1x16", pipe = "HDPE 65/50" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x35+1x25", pipe = "HDPE 65/50" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x50+1x35", pipe = "HDPE 85/65" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x70+1x50", pipe = "HDPE 85/65" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x95+1x70", pipe = "HDPE 105/80" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x120+1x95", pipe = "HDPE 105/80" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x150+1x120", pipe = "HDPE 130/100" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x185+1x150", pipe = "HDPE 130/100" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x240+1x185", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x300+1x240", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x400+1x300", pipe = "HDPE 195/150" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x35 - 24kV", pipe = "HDPE 130/100" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x50 - 24kV", pipe = "HDPE 130/100" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x70 - 24kV", pipe = "HDPE 130/100" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x95 - 24kV", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x120 - 24kV", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x150 - 24kV", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x185 - 24kV", pipe = "HDPE 195/150" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x240 - 24kV", pipe = "HDPE 195/150" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x300 - 24kV", pipe = "HDPE 195/150" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x400 - 24kV", pipe = "HDPE 195/150" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x35 - 35kV", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x50 - 35kV", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x70 - 35kV", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x95 - 35kV", pipe = "HDPE 160/125" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x120 - 35kV", pipe = "HDPE 195/150" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x150 - 35kV", pipe = "HDPE 195/150" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x185 - 35kV", pipe = "HDPE 195/150" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x240 - 35kV", pipe = "HDPE 195/150" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x300 - 35kV", pipe = "HDPE 230/175" },
+                new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x400 - 35kV", pipe = "HDPE 230/175" }
+            };
+        }
+
+        private static string ResolveCatalogPath()
+        {
+            string directory = Path.GetDirectoryName(typeof(BdgklInputTab).Assembly.Location);
+            string cand = string.IsNullOrEmpty(directory) ? null : Path.Combine(directory, CatalogFile);
+            if (!string.IsNullOrEmpty(cand) && File.Exists(cand)) return cand;
+            string local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "TVXD", "MEPS060", CatalogFile);
+            return File.Exists(local) ? local : null;
+        }
+
+        private static void AttachPipeCatalogSync(FloorsUi054 host)
+        {
+            if (host == null) return;
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var type = typeof(FloorsUi054);
+            var pipesField = type.GetField("pipes", flags);
+            var pipesGrid = pipesField == null ? null : pipesField.GetValue(host) as DataGridView;
+            if (pipesGrid == null) return;
+
+            var availField = type.GetField("pipeAvailable", flags);
+            bool pipeAvailable = availField != null && (bool)availField.GetValue(host);
+            if (!pipeAvailable) return;
+
+            var expectedField = type.GetField("pipeExpected", flags);
+            string pipeExpected = expectedField == null ? null : expectedField.GetValue(host) as string;
+            var loadingField = type.GetField("pipeLoading", flags);
+            var dirtyField = type.GetField("pipeDirty", flags);
+            var noticeField = type.GetField("pipeNotice", flags);
+            var noticeLbl = noticeField == null ? null : noticeField.GetValue(host) as Label;
+
+            string catalogPath = ResolveCatalogPath();
+            List<PipeRule057> catalogRules;
+            try
+            {
+                catalogRules = LoadCatalogPipeRules(catalogPath);
+            }
+            catch (IOException ex)
+            {
+                if (noticeLbl != null)
+                {
+                    noticeLbl.Text = ("KHÔNG NẠP ĐƯỢC DANH MỤC BDGKL · " + ex.Message).ToUpperInvariant();
+                    noticeLbl.ForeColor = Color.Firebrick;
+                }
+                return;
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                if (noticeLbl != null)
+                {
+                    noticeLbl.Text = ("KHÔNG NẠP ĐƯỢC DANH MỤC BDGKL · " + ex.Message).ToUpperInvariant();
+                    noticeLbl.ForeColor = Color.Firebrick;
+                }
+                return;
+            }
+            if (catalogRules.Count == 0) return;
+
+            if (pipeExpected == null)
+            {
+                if (loadingField != null) loadingField.SetValue(host, true);
+                try
+                {
+                    pipesGrid.Rows.Clear();
+                    foreach (var r in catalogRules)
+                        pipesGrid.Rows.Add(r.wire, r.pipe);
+                }
+                finally
+                {
+                    if (loadingField != null) loadingField.SetValue(host, false);
+                }
+                if (dirtyField != null) dirtyField.SetValue(host, false);
+                if (noticeLbl != null)
+                {
+                    noticeLbl.Text = ("ĐÃ NẠP " + catalogRules.Count + " QUY CÁCH DÂY→ỐNG TỪ BDGKL · BẤM LƯU MẶC ĐỊNH ĐỂ GIỮ.").ToUpperInvariant();
+                    noticeLbl.ForeColor = Color.Teal;
+                }
+            }
+
+            var pipeTab = host.Controls.Find("pipeRules057", true).FirstOrDefault() as TabPage;
+            if (pipeTab != null)
+            {
+                var bar = pipeTab.Controls.OfType<FlowLayoutPanel>().FirstOrDefault();
+                if (bar != null && !bar.Controls.Cast<Control>().Any(c => c.Name == "btnLoadBdgklPipes037"))
+                {
+                    var loadBtn = new Button
+                    {
+                        Name = "btnLoadBdgklPipes037",
+                        Text = "NẠP QUY CÁCH BDGKL",
+                        AutoSize = false,
+                        Font = host.Font,
+                        Width = Math.Max(120, TextRenderer.MeasureText("NẠP QUY CÁCH BDGKL", host.Font).Width + 16),
+                        Height = 24,
+                        FlatStyle = FlatStyle.Flat,
+                        BackColor = Color.FromArgb(220, 233, 242),
+                        ForeColor = Color.FromArgb(35, 67, 87),
+                        Padding = new Padding(7, 2, 7, 2),
+                        Margin = new Padding(3),
+                        Cursor = Cursors.Hand
+                    };
+                    loadBtn.FlatAppearance.BorderSize = 0;
+                    loadBtn.Click += delegate
+                    {
+                        pipesGrid.EndEdit();
+                        var existing = new HashSet<string>();
+                        foreach (DataGridViewRow row in pipesGrid.Rows)
+                        {
+                            string k = PipeRules057.Key(Convert.ToString(row.Cells[0].Value));
+                            if (!string.IsNullOrEmpty(k)) existing.Add(k);
+                        }
+                        int added = 0;
+                        if (loadingField != null) loadingField.SetValue(host, true);
+                        try
+                        {
+                            foreach (var r in catalogRules)
+                            {
+                                string k = PipeRules057.Key(r.wire);
+                                if (existing.Add(k))
+                                {
+                                    pipesGrid.Rows.Add(r.wire, r.pipe);
+                                    added++;
+                                }
+                            }
+                        }
+                        finally
+                        {
+                            if (loadingField != null) loadingField.SetValue(host, false);
+                        }
+                        if (added > 0 && dirtyField != null) dirtyField.SetValue(host, true);
+                        if (noticeLbl != null)
+                        {
+                            noticeLbl.Text = (added > 0
+                                ? "ĐÃ NẠP BỔ SUNG " + added + " QUY CÁCH TỪ BDGKL · BẤM LƯU MẶC ĐỊNH."
+                                : "BẢNG ĐÃ CÓ ĐỦ QUY CÁCH TỪ BDGKL.").ToUpperInvariant();
+                            noticeLbl.ForeColor = Color.Teal;
+                        }
+                    };
+                    bar.Controls.Add(loadBtn);
+                }
+            }
         }
 
         private static TabControl FindFirstTabControl(Control parent)
