@@ -42,27 +42,32 @@
     {
       "check": "cad_compile",
       "status": "PASS",
-      "reference": "build_v4.cmd exit 0 in isolated worktree; synthetic payload DLL SHA256 61b0b3ed6dcc44be08229182276c57816a45a7b4f64dd7a7f602832dce48e6ca."
+      "reference": "build_v4.cmd exit 0 in isolated worktree; synthetic payload DLL SHA256 61b0b3ed6dcc44be08229182276c57816a45a7b4f64dd7a7f602832dce48e6ca.",
+      "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
     },
     {
       "check": "autocad_native",
       "status": "PASS",
-      "reference": "AutoCAD Core Console 2021 R.47.0.0; TEST_ZONES_042_PASS and TEST_ZONES_042_TRACE_PASS on a synthetic acadiso drawing. Verified FloorsUi tab, room identity, nonplot layer, on/off, hidden-layer scan, overlap rollback and closed TraceBoundary. Mã phòng T1.1 được ghép đúng với nhãn đầy đủ T1.1-Phòng tổ KD."
+      "reference": "AutoCAD Core Console 2021 R.47.0.0; TEST_ZONES_042_PASS and TEST_ZONES_042_TRACE_PASS on a synthetic acadiso drawing. Verified FloorsUi tab, room identity, nonplot layer, on/off, hidden-layer scan, overlap rollback and closed TraceBoundary. Mã phòng T1.1 được ghép đúng với nhãn đầy đủ T1.1-Phòng tổ KD.",
+      "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
     },
     {
       "check": "node_unit",
       "status": "PASS",
-      "reference": "node --test services.test.mjs workflow-check.test.mjs, 19/19, TEMP/TMP in worktree."
+      "reference": "node --test services.test.mjs workflow-check.test.mjs, 19/19, TEMP/TMP in worktree.",
+      "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
     },
     {
       "check": "type-check",
       "status": "PASS",
-      "reference": "Bundled workspace TypeScript compiler --noEmit, worktree CWD."
+      "reference": "Bundled workspace TypeScript compiler --noEmit, worktree CWD.",
+      "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
     },
     {
       "check": "workflow",
       "status": "FAIL",
-      "reference": "node workflow-check.mjs: pre-existing TASK-0018, TASK-0019, TASK-0020, and TASK-0036 through TASK-0039 record failures."
+      "reference": "node workflow-check.mjs: pre-existing TASK-0018, TASK-0019, TASK-0020, and TASK-0036 through TASK-0039 record failures.",
+      "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
     }
   ],
   "review": {
@@ -82,13 +87,14 @@
     "reference": "Codex GPT-6 Astra, kiểm tra cục bộ độc lập hai phần diff gốc và phần sửa 8169 byte. Hai phát hiện đã xử lý, không có blocker mới trong phần sửa.",
     "limitations": [
       "Xem trước hiện dùng các ranh đã dò và điểm seed; nghiệm thu hình học và thao tác Desktop trên bản vẽ A1 còn mở."
-    ]
+    ],
+    "reviewed_commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
   },
   "approval": null,
   "release": null,
   "classification": "Khó",
   "checkpoint": {
-    "commit": "192bd979d6fb6beef16cb2e005fe6bd924b17d88",
+    "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24",
     "writer": "Codex",
     "decision": "Worktree riêng trên V32. TASK-0040 và TASK-0041 của Gemini có thay đổi chưa commit trong checkout chính. TASK-0031 là nguồn nghiệp vụ BDGKL, chưa được tích hợp vào V32.",
     "changed_files": [
@@ -104,5 +110,6 @@
     "Chưa có ghép từ các vùng đã gắn tag sang phép tính dây/ống và xuất BDGKL; tiếp tục tích hợp với TASK-0031 trên bản INPUT BKL đã chốt từ TASK-0040/TASK-0041.",
     "Auto-review từ chối gửi diff chưa commit sang Gemini vì thiếu ủy quyền cụ thể cho payload này. Đã dùng reviewer Codex độc lập trong workspace."
   ],
-  "next_action": "Chốt phát hiện review; kiểm tra Desktop trên fixture; tích hợp vào bản INPUT BKL đang chờ checkpoint TASK-0041, thử vùng T1 trên bản sao A1 trước khi nối xuất BDGKL."
+  "next_action": "Chốt phát hiện review; kiểm tra Desktop trên fixture; tích hợp vào bản INPUT BKL đang chờ checkpoint TASK-0041, thử vùng T1 trên bản sao A1 trước khi nối xuất BDGKL.",
+  "result_commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
 }
