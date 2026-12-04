@@ -1,0 +1,108 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0042",
+  "title": "Khoanh ranh và gắn tag vùng bóc khối lượng theo tầng",
+  "status": "IMPLEMENTING",
+  "module": "meps",
+  "risk": "high",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex",
+  "reviewer": "Codex GPT-6 Astra",
+  "base_commit": "192bd979d6fb6beef16cb2e005fe6bd924b17d88",
+  "branch": "task/TASK-0042-bdgkl-room-boundaries",
+  "scope": [
+    "products/meps/src/Modules/BdgklZones042.cs",
+    "products/meps/src/Modules/BdgklInputTab.cs",
+    "products/meps/tools/build_v4.cmd",
+    "TEST/TASK-0042/TestZones042.cs",
+    "work-items/TASK-0042.json"
+  ],
+  "out_of_scope": [
+    "Sửa DWG nguồn trong kiểm thử; phát hành hoặc ghi đè AutoCAD đang dùng"
+  ],
+  "sources": [
+    "TASK-0031",
+    "TASK-0040",
+    "TASK-0041",
+    "RoomCad037",
+    "Mẫu BDGKL A1"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Khoanh vùng phòng/hành lang dựa trên ranh CAD và tên đã duyệt",
+    "Ranh và tag trên layer không in, bật/tắt được; tag nhỏ và nằm trong vùng",
+    "Vùng có mã ổn định để nhận diện khi quét theo tầng; báo vùng không xác định"
+  ],
+  "required_checks": [
+    "cad_compile",
+    "autocad_native",
+    "independent_review"
+  ],
+  "evidence": [
+    {
+      "check": "cad_compile",
+      "status": "PASS",
+      "reference": "build_v4.cmd exit 0 in isolated worktree; synthetic payload DLL SHA256 61b0b3ed6dcc44be08229182276c57816a45a7b4f64dd7a7f602832dce48e6ca."
+    },
+    {
+      "check": "autocad_native",
+      "status": "PASS",
+      "reference": "AutoCAD Core Console 2021 R.47.0.0; TEST_ZONES_042_PASS and TEST_ZONES_042_TRACE_PASS on a synthetic acadiso drawing. Verified FloorsUi tab, room identity, nonplot layer, on/off, hidden-layer scan, overlap rollback and closed TraceBoundary. Mã phòng T1.1 được ghép đúng với nhãn đầy đủ T1.1-Phòng tổ KD."
+    },
+    {
+      "check": "node_unit",
+      "status": "PASS",
+      "reference": "node --test services.test.mjs workflow-check.test.mjs, 19/19, TEMP/TMP in worktree."
+    },
+    {
+      "check": "type-check",
+      "status": "PASS",
+      "reference": "Bundled workspace TypeScript compiler --noEmit, worktree CWD."
+    },
+    {
+      "check": "workflow",
+      "status": "FAIL",
+      "reference": "node workflow-check.mjs: pre-existing TASK-0018, TASK-0019, TASK-0020, and TASK-0036 through TASK-0039 record failures."
+    }
+  ],
+  "review": {
+    "reviewer": "Codex GPT-6 Astra",
+    "independent": true,
+    "verdict": "APPROVED",
+    "findings": [
+      {
+        "description": "Sắp xếp bảng có thể gán nhầm hình học và tên; đã dùng DataGridViewRow.Tag.",
+        "status": "resolved"
+      },
+      {
+        "description": "Chưa xem được hình học trước khi duyệt; đã bổ sung sơ đồ toàn vùng quét và tô nổi ranh đang chọn.",
+        "status": "resolved"
+      }
+    ],
+    "reference": "Codex GPT-6 Astra, kiểm tra cục bộ độc lập hai phần diff gốc và phần sửa 8169 byte. Hai phát hiện đã xử lý, không có blocker mới trong phần sửa.",
+    "limitations": [
+      "Xem trước hiện dùng các ranh đã dò và điểm seed; nghiệm thu hình học và thao tác Desktop trên bản vẽ A1 còn mở."
+    ]
+  },
+  "approval": null,
+  "release": null,
+  "classification": "Khó",
+  "checkpoint": {
+    "commit": "192bd979d6fb6beef16cb2e005fe6bd924b17d88",
+    "writer": "Codex",
+    "decision": "Worktree riêng trên V32. TASK-0040 và TASK-0041 của Gemini có thay đổi chưa commit trong checkout chính. TASK-0031 là nguồn nghiệp vụ BDGKL, chưa được tích hợp vào V32.",
+    "changed_files": [
+      "products/meps/src/Modules/BdgklZones042.cs",
+      "products/meps/src/Modules/BdgklInputTab.cs",
+      "products/meps/tools/build_v4.cmd",
+      "TEST/TASK-0042/TestZones042.cs",
+      "work-items/TASK-0042.json"
+    ]
+  },
+  "limitations": [
+    "Chưa kiểm tra thao tác chọn tầng và seed qua giao diện Desktop trên A1; accoreconsole chỉ kiểm UI khởi tạo và ca hình học tổng hợp.",
+    "Chưa có ghép từ các vùng đã gắn tag sang phép tính dây/ống và xuất BDGKL; tiếp tục tích hợp với TASK-0031 trên bản INPUT BKL đã chốt từ TASK-0040/TASK-0041.",
+    "Auto-review từ chối gửi diff chưa commit sang Gemini vì thiếu ủy quyền cụ thể cho payload này. Đã dùng reviewer Codex độc lập trong workspace."
+  ],
+  "next_action": "Chốt phát hiện review; kiểm tra Desktop trên fixture; tích hợp vào bản INPUT BKL đang chờ checkpoint TASK-0041, thử vùng T1 trên bản sao A1 trước khi nối xuất BDGKL."
+}

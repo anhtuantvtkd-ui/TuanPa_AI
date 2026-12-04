@@ -172,7 +172,9 @@ namespace Tvxd.Meps
         public static void AttachToFloorsForm(Form form)
         {
             if (form == null) return;
-            AttachToTabControl(FindFirstTabControl(form));
+            var tabs = FindFirstTabControl(form);
+            AttachToTabControl(tabs);
+            BdgklZones042.Attach(tabs);
             var host = form as FloorsUi054;
             ElevationSection032.Attach(host);
             DeviceHeightsDialog033.Attach(host);
@@ -517,6 +519,15 @@ namespace Tvxd.Meps
             return "(progn (load \"" + path + "\") (setq meps-bdgkl-catalog-path \"" +
                 catalogPath + "\") (c:MEPSBDGKL)) ";
         }
+
+        [CommandMethod("MEPS_BKL_ZONE")]
+        public static void DefineZones() { BdgklZones042.Run(); }
+
+        [CommandMethod("MEPS_BKL_ZONE_CHECK")]
+        public static void CheckZones() { BdgklZones042.CheckFloor(); }
+
+        [CommandMethod("MEPS_BKL_ZONE_VISIBLE")]
+        public static void ToggleZones() { BdgklZones042.Toggle(); }
 
         [CommandMethod("MEPS_BDGKL_TAB")]
         public static void ShowInput()
