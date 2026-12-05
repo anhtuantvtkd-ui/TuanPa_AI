@@ -1,8 +1,49 @@
 using System;
 using System.IO;
 using System.Text;
+using Tvxd.Meps;
 
 class MergeMeps {
+    static string IlText(string value) {
+        return "bytearray (" + BitConverter.ToString(Encoding.Unicode.GetBytes(value)).Replace("-", " ") + ")";
+    }
+
+    static void WriteHtktCategories(TextWriter writer) {
+        for (int i = 0; i < HtktStandards042.Categories.Length; i++) {
+            var category = HtktStandards042.Categories[i];
+            writer.WriteLine("    dup");
+            writer.WriteLine("    ldc.i4 " + (11 + i));
+            writer.WriteLine("    ldc.i4.2");
+            writer.WriteLine("    newarr [mscorlib]System.String");
+            for (int column = 0; column < category.Length; column++) {
+                writer.WriteLine("    dup");
+                writer.WriteLine("    ldc.i4 " + column);
+                writer.WriteLine("    ldstr " + IlText(category[column]));
+                writer.WriteLine("    stelem.ref");
+            }
+            writer.WriteLine("    stelem.ref");
+        }
+    }
+
+    static void WriteHtktLayers(TextWriter writer) {
+        for (int i = 0; i < HtktStandards042.Names.Length; i++) {
+            writer.WriteLine("    ldloc.0");
+            writer.WriteLine("    newobj instance void Tvxd.Meps.StdLayer012::.ctor()");
+            string[] fields = { "name", "description", "linetype", "provenance" };
+            string[] values = { HtktStandards042.Names[i], HtktStandards042.Descriptions[i], "Continuous", HtktStandards042.Provenance[i] };
+            for (int f = 0; f < fields.Length; f++) {
+                writer.WriteLine("    dup");
+                writer.WriteLine("    ldstr " + IlText(values[f]));
+                writer.WriteLine("    stfld string Tvxd.Meps.StdLayer012::" + fields[f]);
+            }
+            writer.WriteLine("    dup\n    ldc.i4.3\n    stfld int32 Tvxd.Meps.StdLayer012::sourceAci");
+            writer.WriteLine("    dup\n    ldc.i4.3\n    stfld int32 Tvxd.Meps.StdLayer012::aci");
+            writer.WriteLine("    dup\n    ldc.i4 " + HtktStandards042.Weights[i] + "\n    stfld int32 Tvxd.Meps.StdLayer012::weight");
+            writer.WriteLine("    dup\n    ldc.i4.1\n    stfld bool Tvxd.Meps.StdLayer012::plot");
+            writer.WriteLine("    callvirt instance void class [mscorlib]System.Collections.Generic.List`1<class Tvxd.Meps.StdLayer012>::Add(!0)");
+        }
+    }
+
     static void Main() {
         string baseDir = AppDomain.CurrentDomain.BaseDirectory;
         string toadoPartPath = Path.Combine(baseDir, "ToadoPart.il");
@@ -145,6 +186,14 @@ class MergeMeps {
         int patchedWireStyle = 0;
         int patchedBdgklTab = 0;
         int patchedFloorsUiTab = 0;
+        int htktStandardHooks = 0;
+        bool insideStandards = false;
+        bool insideLibraryCad = false;
+        int htktStyleHooks = 0;
+        bool insideNormalizeSide = false;
+        int htktEarthHooks = 0;
+        bool insideHtktPlacement = false;
+        int htktPlacementHooks = 0;
 
         using (var reader = new StreamReader(mepsOrigPath, Encoding.UTF8))
         using (var writer = new StreamWriter(mepsFinalPath, false, Encoding.UTF8)) {
@@ -167,6 +216,87 @@ class MergeMeps {
             string pendingReturn = null;
             bool insideFloorsUi = false;
             while ((line = reader.ReadLine()) != null) {
+                if (line.Contains("[opt] string libraryRoot) cil managed"))
+                    insideHtktPlacement = true;
+                if (insideHtktPlacement && line.Trim() == "bool V_4)")
+                    line = line.Replace("bool V_4)", "bool V_4, class Tvxd.Meps.StdReport012 V_5)");
+                if (insideHtktPlacement && line.Trim() == "IL_0018:  ldarg.0") {
+                    // The seven approved categories also use the profile when placed
+                    // with T-HTKT. Other families and the legend route stay independent.
+                    writer.WriteLine("    IL_0018: nop");
+                    foreach (var pair in HtktStandards042.Categories) {
+                        writer.WriteLine("    ldarg.1\n    ldfld string Tvxd.Meps.LibEntry::category");
+                        writer.WriteLine("    ldstr " + IlText(pair[0]));
+                        writer.WriteLine("    call bool [mscorlib]System.String::op_Equality(string, string)");
+                        writer.WriteLine("    brtrue HTKT_standard_placement");
+                    }
+                    writer.WriteLine("    br HTKT_legacy_placement");
+                    writer.WriteLine("    HTKT_standard_placement: ldarg.0");
+                    writer.WriteLine("    ldarg.s libraryRoot\n    dup\n    brtrue.s HTKT_standard_root");
+                    writer.WriteLine("    pop\n    call string Tvxd.Meps.HtktSymbol077::get_Root()");
+                    writer.WriteLine("    HTKT_standard_root: ldarg.1\n    ldarg.2\n    ldarg.3\n    ldc.r8 0.0\n    ldnull\n    ldnull\n    ldloca.s V_5");
+                    writer.WriteLine("    call valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId Tvxd.Meps.StandardsCad012::InsertAtomic(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database, string, class Tvxd.Meps.LibEntry, valuetype [Acdbmgd]Autodesk.AutoCAD.Geometry.Point3d, float64, float64, class [mscorlib]System.Collections.Generic.List`1<string>, class [mscorlib]System.Action`2<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction, class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database>, class Tvxd.Meps.StdReport012&)");
+                    writer.WriteLine("    ret\n    HTKT_legacy_placement: ldarg.0");
+                    htktPlacementHooks++;
+                    continue;
+                }
+                if (line.Contains("end of method HtktSymbol077::Insert")) insideHtktPlacement = false;
+                if (line.Contains("void  NormalizeSide(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database side,"))
+                    insideNormalizeSide = true;
+                if (insideNormalizeSide && line.Trim() == "IL_000f:  brtrue.s   IL_002d") {
+                    writer.WriteLine(line);
+                    writer.WriteLine("    ldarg.s s\n    ldfld string Tvxd.Meps.StdLayer012::name\n    ldstr \"E-TIEPDIA\"");
+                    writer.WriteLine("    call bool [mscorlib]System.String::op_Equality(string, string)");
+                    writer.WriteLine("    brfalse.s HTKT_earth_done");
+                    writer.WriteLine("    ldarg.s s\n    ldfld string Tvxd.Meps.StdLayer012::linetype\n    ldstr \"DASHED\"");
+                    writer.WriteLine("    call bool [mscorlib]System.String::op_Equality(string, string)");
+                    writer.WriteLine("    brtrue.s IL_002d");
+                    writer.WriteLine("    HTKT_earth_done: nop");
+                    htktEarthHooks++;
+                    continue;
+                }
+                if (line.Contains("end of method StandardsCad012::NormalizeSide")) insideNormalizeSide = false;
+                if (line.StartsWith(".class ") && line.EndsWith(" Tvxd.Meps.LibraryCad06"))
+                    insideLibraryCad = true;
+                if (insideLibraryCad && line.Trim() == "IL_0e8d:  brtrue.s   IL_0eaf") {
+                    // Standard insertion verifies geometry here and verifies ByLayer
+                    // separately after NormalizeSide. The frozen-copy path is unchanged.
+                    writer.WriteLine(line);
+                    writer.WriteLine("    ldarg.s style");
+                    writer.WriteLine("    brtrue.s IL_0eaf");
+                    htktStyleHooks++;
+                    continue;
+                }
+                if (line.Contains("end of class Tvxd.Meps.LibraryCad06")) insideLibraryCad = false;
+                if (line.StartsWith(".class ") && line.EndsWith(" Tvxd.Meps.Standards012"))
+                    insideStandards = true;
+                if (insideStandards) {
+                    if (line.Trim() == "IL_02ea:  ldc.i4.s   11") {
+                        line = "    IL_02ea:  ldc.i4 " + (11 + HtktStandards042.Categories.Length);
+                        htktStandardHooks++;
+                    }
+                    if (line.Contains("stsfld     string[][] Tvxd.Meps.Standards012::CategoryMap")) {
+                        WriteHtktCategories(writer);
+                        htktStandardHooks++;
+                    }
+                    if (line.Trim() == "IL_045d:  nop") {
+                        string first = reader.ReadLine(), second = reader.ReadLine(), third = reader.ReadLine();
+                        if (first.Trim() != "IL_045e:  ldloc.0" || !second.EndsWith("StdLayer012>::get_Count()") || third.Trim() != "IL_0464:  ldc.i4.s   47")
+                            throw new InvalidDataException("Unexpected Standards012 layer count anchor.");
+                        writer.WriteLine(line);
+                        WriteHtktLayers(writer);
+                        writer.WriteLine(first);
+                        writer.WriteLine(second);
+                        writer.WriteLine("    IL_0464:  ldc.i4 " + (47 + HtktStandards042.Names.Length));
+                        htktStandardHooks++;
+                        continue;
+                    }
+                    if (line.Trim() == "IL_0482:  ldc.i4.s   47")
+                        line = "    IL_0482:  ldc.i4 " + (47 + HtktStandards042.Names.Length);
+                    if (line.Contains("IL_048d:  ldstr") && line.Contains("layer (21 + "))
+                        line = line.Replace("layer (21 + ", "layer (23 + ");
+                    if (line.Contains("end of class Tvxd.Meps.Standards012")) insideStandards = false;
+                }
                 if (pendingReturn != null) {
                     if (line.Trim() == "} // end of method FloorsUi054::.ctor") {
                         // Preserve the branch target on the first injected instruction.
@@ -500,6 +630,9 @@ class MergeMeps {
 
         Console.WriteLine(string.Format("Done! Replaced Toado ({0}), Vietchu ({1}), TagSeq ({2}), Injected ModernTheme ({3}), Hooked ArrangeActions ({4}), Height ({5}), Titles ({6}), Buttons ({7}), Fixed nan ({8}), inf ({9}), RouteStats076 ({10}), HtktLayer ({11}), HtktKnown ({12}), WireEnsure ({13}), WireCheck ({14}), WireStyle ({15}).",
             replacedToado, replacedVietchu, replacedTagSeq, injectedModernTheme, hookedArrangeActions, replacedSectionHeight, replacedTitles, replacedButtons, nanCount, infCount, patchedRouteStatsCommands, patchedHtktLayer, patchedHtktKnown, patchedWireEnsure, patchedWireCheck, patchedWireStyle));
+        if (htktStandardHooks != 3 || htktStyleHooks != 1 || htktEarthHooks != 1 || htktPlacementHooks != 1)
+            throw new InvalidDataException("Unexpected HTKT hook counts: " + htktStandardHooks + "/" + htktStyleHooks + "/" + htktEarthHooks + "/" + htktPlacementHooks);
+        Console.WriteLine("HTKT standards hooks: " + htktStandardHooks);
         Console.WriteLine("BDGKL INPUT BKL hooks: " + patchedBdgklTab);
         Console.WriteLine("BDGKL FloorsUi054 hooks: " + patchedFloorsUiTab);
         if (patchedFloorsUiTab != 1) {

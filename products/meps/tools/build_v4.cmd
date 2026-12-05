@@ -97,7 +97,7 @@ if errorlevel 1 (
 )
 
 echo [6/8] Merging into Base IL...
-"%CSC%" /out:"%TOOLS_DIR%merge_toado.exe" "%TOOLS_DIR%merge_toado.cs"
+"%CSC%" /out:"%TOOLS_DIR%merge_toado.exe" "%TOOLS_DIR%merge_toado.cs" "%TOOLS_DIR%..\src\Modules\HtktStandards042.cs"
 if %errorlevel% neq 0 (
     echo [ERROR] Failed to compile merge_toado.cs
     exit /b 1

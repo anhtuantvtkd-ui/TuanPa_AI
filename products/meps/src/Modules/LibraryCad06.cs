@@ -112,7 +112,10 @@ namespace Tvxd.Meps {
       foreach(var id in texts){var en=(Entity)tr.GetObject(id,OpenMode.ForWrite,false,true);var sid=StyleOf(en);if(sid.IsNull)continue;ObjectId nid;if(ids.TryGetValue(((TextStyleTableRecord)tr.GetObject(sid,OpenMode.ForRead)).Name,out nid)&&nid!=sid)SetStyle(en,nid);}
       tr.Commit();}
      // 2. The re-pointed closure must equal the untouched library file (geometry, text, extents; style names are not part of the signature).
-     if(texts.Count>0)using(var pristine=Read(file)){var diff=LibraryCad.Verify(pristine,FindDef(pristine,e.name),side,sideRoot);if(diff.Count>0)throw new Ex("Đổi tên kiểu chữ làm khác bản chép ("+diff[0]+"); không đặt.");}
+     if(texts.Count>0)using(var pristine=Read(file)){
+      ObjectId original=FindDef(pristine,e.name);
+      var diff=style==null?LibraryCad.Verify(pristine,original,side,sideRoot):LibraryCad.VerifyShape(pristine,original,side,sideRoot);
+      if(diff.Count>0)throw new Ex("Đổi tên kiểu chữ làm khác bản chép ("+diff[0]+"); không đặt.");}
      // 2b. (012) category layer + ByLayer on the side copy, verified against the untouched file by the caller's normalize.
      if(style!=null)style.normalize(side,sideRoot,file,notes);
      // 3. Namespaced definition names and the marker, then one clone into the target.
