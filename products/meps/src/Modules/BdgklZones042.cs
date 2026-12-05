@@ -90,8 +90,9 @@ namespace Tvxd.Meps
                 double units = UnitsPerMetre(db.Insunits);
                 var floor = PickFloor(ReadFloors(db));
                 if (floor == null) return;
-                var source = new PromptKeywordOptions("\nChọn cách khoanh ranh [KienTruc/TheoTen/Polyline] <KienTruc>: ");
+                var source = new PromptKeywordOptions("\nChọn cách khoanh ranh [KienTruc/KhepRanh/TheoTen/Polyline] <KienTruc>: ");
                 source.Keywords.Add("KienTruc");
+                source.Keywords.Add("KhepRanh");
                 source.Keywords.Add("TheoTen");
                 source.Keywords.Add("Polyline");
                 source.Keywords.Default = "KienTruc";
@@ -101,7 +102,7 @@ namespace Tvxd.Meps
                 if (mode.StringResult != "TheoTen")
                 {
                     if (mode.StringResult == "Polyline") ManualBoundary(db, ed, floor, units);
-                    else XrefBoundaries(db, ed, floor, units);
+                    else XrefBoundaries(db, ed, floor, units, mode.StringResult == "KhepRanh");
                     return;
                 }
                 var sample = new PromptEntityOptions("\nChọn một tên phòng mẫu trên mặt bằng tầng: ");
@@ -152,7 +153,7 @@ namespace Tvxd.Meps
             catch (System.Exception ex) { ed.WriteMessage("\nVÙNG BÓC: " + ex.Message); }
         }
 
-        static void XrefBoundaries(Database db, Editor ed, Floor054 floor, double units)
+        static void XrefBoundaries(Database db, Editor ed, Floor054 floor, double units, bool closeGaps)
         {
             var source = new PromptEntityOptions("\nChọn một block/Xref kiến trúc; Enter nếu đang mở DWG kiến trúc sạch: ");
             source.AllowNone = true;
@@ -166,7 +167,24 @@ namespace Tvxd.Meps
             if (b.Status != PromptStatus.OK) return;
             var range = new Extents3d(new Point3d(Math.Min(a.Value.X, b.Value.X), Math.Min(a.Value.Y, b.Value.Y), 0),
                 new Point3d(Math.Max(a.Value.X, b.Value.X), Math.Max(a.Value.Y, b.Value.Y), 0));
-            var proposals = BdgklXrefRegions042.Find(db, picked.Status == PromptStatus.None ? ObjectId.Null : picked.ObjectId, range, units);
+            var guides = new List<Point3d>();
+            if (closeGaps)
+            {
+                while (true)
+                {
+                    var start = ed.GetPoint(new PromptPointOptions("\nChọn đầu đoạn khép ranh; Enter để quét: ") { AllowNone = true });
+                    if (start.Status == PromptStatus.None) break;
+                    if (start.Status != PromptStatus.OK) return;
+                    var end = ed.GetPoint(new PromptPointOptions("\nChọn đầu còn lại của đoạn khép ranh: ") {
+                        UseBasePoint = true, BasePoint = start.Value
+                    });
+                    if (end.Status != PromptStatus.OK) return;
+                    guides.Add(start.Value);
+                    guides.Add(end.Value);
+                }
+            }
+            var proposals = BdgklXrefRegions042.FindWithGuides(db,
+                picked.Status == PromptStatus.None ? ObjectId.Null : picked.ObjectId, range, units, guides);
             try
             {
                 var items = proposals.Select(p => new Candidate {

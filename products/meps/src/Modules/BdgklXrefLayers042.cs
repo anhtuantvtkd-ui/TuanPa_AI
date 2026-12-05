@@ -18,14 +18,15 @@ namespace Tvxd.Meps
             "CAT", "NÉT CẮT", "MANH", "MANH2", "KTTC", "THAY", "NETTHAY", "A-THAY-L",
             "HIEN TRANG", "CỨA", "CUA", "KT-CUA", "1.CUA 154"
         };
+        static readonly string[] SuggestedLabels = { "A-TEXT", "TEXT", "KTV-KT-TEXT CHU" };
         static readonly StringComparer Names = StringComparer.OrdinalIgnoreCase;
         internal readonly HashSet<string> Boundaries;
         internal readonly HashSet<string> Labels;
-        readonly bool useDefaultNames;
+        internal readonly bool UseDefaultNames;
 
         internal BdgklXrefLayers042(IEnumerable<string> boundaries, IEnumerable<string> labels, bool useDefaultNames = false)
         {
-            this.useDefaultNames = useDefaultNames;
+            UseDefaultNames = useDefaultNames;
             Boundaries = Set(boundaries);
             Labels = Set(labels);
             if (Boundaries.Count == 0 || Boundaries.Overlaps(Labels))
@@ -49,12 +50,12 @@ namespace Tvxd.Meps
 
         internal bool IsBoundary(string layer)
         {
-            return Boundaries.Contains(useDefaultNames ? ShortName(layer) : layer.Trim().Normalize());
+            return Boundaries.Contains(UseDefaultNames ? ShortName(layer) : layer.Trim().Normalize());
         }
 
         internal bool IsLabel(string layer)
         {
-            return Labels.Contains(useDefaultNames ? ShortName(layer) : layer.Trim().Normalize());
+            return Labels.Contains(UseDefaultNames ? ShortName(layer) : layer.Trim().Normalize());
         }
 
         internal static BdgklXrefLayers042 Read(Database db, Transaction tr)
@@ -102,6 +103,63 @@ namespace Tvxd.Meps
                 record.Data = buffer;
         }
 
+        static bool InternalLayer(string layer)
+        {
+            string name = ShortName(layer);
+            return Names.Equals(name, "0") || Names.Equals(name, "Defpoints") ||
+                Names.Equals(name, BdgklZones042.LayerName) ||
+                name.StartsWith("TVXD_LEGEND", StringComparison.OrdinalIgnoreCase);
+        }
+
+        static bool SuggestBoundary(string layer)
+        {
+            string name = ShortName(layer);
+            return DefaultBoundaries.Contains(name, Names) || SuggestedBoundaries.Contains(name, Names) ||
+                (Names.Equals(name, "MATBANG") &&
+                 (layer.StartsWith("XR_NLH_15P$0$", StringComparison.OrdinalIgnoreCase) ||
+                  layer.StartsWith("XR_NLH_15P|", StringComparison.OrdinalIgnoreCase)));
+        }
+
+        static bool SuggestLabel(string layer)
+        {
+            return SuggestedLabels.Contains(ShortName(layer), Names);
+        }
+
+        internal static BdgklXrefLayers042 SuggestForSource(Transaction tr, ObjectId definition, string inherited)
+        {
+            var walls = new HashSet<string>(Names);
+            var labels = new HashSet<string>(Names);
+            CollectLayers(tr, definition, inherited, walls, labels, new HashSet<ObjectId>(), 0);
+            var suggested = walls.Where(SuggestBoundary).ToArray();
+            return suggested.Length == 0 ? null : new BdgklXrefLayers042(suggested, labels.Where(SuggestLabel));
+        }
+
+        static void CollectLayers(Transaction tr, ObjectId definition, string inherited,
+            HashSet<string> walls, HashSet<string> labels, HashSet<ObjectId> ancestors, int depth)
+        {
+            if (depth > 8 || !ancestors.Add(definition)) return;
+            try
+            {
+                var block = (BlockTableRecord)tr.GetObject(definition, OpenMode.ForRead);
+                if (block.IsUnloaded) return;
+                foreach (ObjectId id in block)
+                {
+                    var entity = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                    if (entity == null) continue;
+                    string layer = entity.Layer == "0" && inherited != null ? inherited : entity.Layer;
+                    var child = entity as BlockReference;
+                    if (child != null)
+                        CollectLayers(tr, child.BlockTableRecord, layer, walls, labels, ancestors, depth + 1);
+                    else if (!InternalLayer(layer))
+                    {
+                        if (entity is Line || entity is Polyline || entity is Arc) walls.Add(layer);
+                        else if (entity is DBText || entity is MText) labels.Add(layer);
+                    }
+                }
+            }
+            finally { ancestors.Remove(definition); }
+        }
+
         internal static void Configure(Database db)
         {
             BdgklXrefLayers042 current;
@@ -113,18 +171,16 @@ namespace Tvxd.Meps
                 foreach (ObjectId id in table)
                 {
                     var record = (LayerTableRecord)tr.GetObject(id, OpenMode.ForRead);
-                    available.Add(record.Name.Normalize());
+                    if (!InternalLayer(record.Name)) available.Add(record.Name.Normalize());
                 }
             }
-            if (!current.useDefaultNames)
+            if (!current.UseDefaultNames)
             {
                 available.UnionWith(current.Boundaries);
                 available.UnionWith(current.Labels);
             }
-            available.Remove("0");
-            available.Remove("Defpoints");
-            available.Remove(BdgklZones042.LayerName);
-            var ordered = available.OrderBy(v => v, StringComparer.CurrentCultureIgnoreCase).Cast<object>().ToArray();
+            available.RemoveWhere(InternalLayer);
+            var ordered = available.OrderBy(v => v, StringComparer.CurrentCultureIgnoreCase).ToArray();
 
             using (var dialog = new Form { Text = "LỚP KIẾN TRÚC · VÙNG BÓC", Width = 720, Height = 550,
                 StartPosition = FormStartPosition.CenterParent, MinimizeBox = false, AutoScaleMode = AutoScaleMode.Dpi })
@@ -132,17 +188,24 @@ namespace Tvxd.Meps
                 var lists = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(8) };
                 lists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
                 lists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-                var boundaries = AddList(lists, 0, "TƯỜNG, VÁCH VÀ CỬA", ordered, current.IsBoundary);
-                var labels = AddList(lists, 1, "TÊN PHÒNG / KHU VỰC", ordered, current.IsLabel);
+                var boundaries = AddList(lists, 0, "TƯỜNG, VÁCH VÀ CỬA");
+                var labels = AddList(lists, 1, "TÊN PHÒNG / KHU VỰC");
+                Fill(boundaries, ordered, false, SuggestBoundary, current.IsBoundary);
+                Fill(labels, ordered, false, SuggestLabel, current.IsLabel);
                 var controls = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(8) };
+                var all = new CheckBox { Text = "HIỆN TẤT CẢ LỚP", AutoSize = true, Margin = new Padding(8, 7, 6, 3) };
+                all.CheckedChanged += delegate {
+                    var walls = new HashSet<string>(boundaries.CheckedItems.Cast<string>(), Names);
+                    var names = new HashSet<string>(labels.CheckedItems.Cast<string>(), Names);
+                    Fill(boundaries, ordered, all.Checked, SuggestBoundary, walls.Contains);
+                    Fill(labels, ordered, all.Checked, SuggestLabel, names.Contains);
+                };
                 var suggest = new Button { Text = "GỢI Ý LỚP", AutoSize = true };
                 var save = new Button { Text = "LƯU TRONG DWG", AutoSize = true };
                 var cancel = new Button { Text = "HỦY", AutoSize = true, DialogResult = DialogResult.Cancel };
                 suggest.Click += delegate {
-                    var wall = new HashSet<string>(DefaultBoundaries.Concat(SuggestedBoundaries), Names);
-                    var text = new HashSet<string>(new[] { "A-TEXT", "TEXT", "KTV-KT-TEXT CHU" }, Names);
-                    Check(boundaries, v => wall.Contains(ShortName(v)));
-                    Check(labels, v => text.Contains(ShortName(v)));
+                    Check(boundaries, SuggestBoundary);
+                    Check(labels, SuggestLabel);
                 };
                 save.Click += delegate {
                     try
@@ -157,7 +220,7 @@ namespace Tvxd.Meps
                     }
                     catch (System.Exception ex) { MessageBox.Show(dialog, ex.Message, "LỚP KIẾN TRÚC"); }
                 };
-                controls.Controls.AddRange(new Control[] { suggest, save, cancel });
+                controls.Controls.AddRange(new Control[] { suggest, all, save, cancel });
                 dialog.Controls.Add(lists);
                 dialog.Controls.Add(controls);
                 dialog.CancelButton = cancel;
@@ -165,15 +228,27 @@ namespace Tvxd.Meps
             }
         }
 
-        static CheckedListBox AddList(TableLayoutPanel panel, int column, string title, object[] choices, Func<string, bool> selected)
+        static CheckedListBox AddList(TableLayoutPanel panel, int column, string title)
         {
             var group = new GroupBox { Text = title, Dock = DockStyle.Fill, Padding = new Padding(8) };
             var list = new CheckedListBox { Dock = DockStyle.Fill, CheckOnClick = true, IntegralHeight = false };
-            list.Items.AddRange(choices);
-            Check(list, selected);
             group.Controls.Add(list);
             panel.Controls.Add(group, column, 0);
             return list;
+        }
+
+        static void Fill(CheckedListBox list, IEnumerable<string> names, bool all,
+            Func<string, bool> suggest, Func<string, bool> selected)
+        {
+            list.BeginUpdate();
+            try
+            {
+                list.Items.Clear();
+                list.Items.AddRange(names.Where(v => all || suggest(v) || selected(v))
+                    .OrderByDescending(v => selected(v) || suggest(v)).Cast<object>().ToArray());
+                Check(list, selected);
+            }
+            finally { list.EndUpdate(); }
         }
 
         static void Check(CheckedListBox list, Func<string, bool> selected)

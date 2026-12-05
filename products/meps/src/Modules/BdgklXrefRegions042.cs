@@ -8,7 +8,7 @@ namespace Tvxd.Meps
 {
     internal static class BdgklXrefRegions042
     {
-        const int MaxCells = 5000000;
+        const int MaxCells = 6000000;
 
         internal sealed class Area : IDisposable
         {
@@ -100,6 +100,13 @@ namespace Tvxd.Meps
 
         internal static List<Area> Find(Database db, ObjectId instance, Extents3d bounds, double units)
         {
+            return FindWithGuides(db, instance, bounds, units, new Point3d[0]);
+        }
+
+        internal static List<Area> FindWithGuides(Database db, ObjectId instance, Extents3d bounds,
+            double units, IReadOnlyList<Point3d> guides)
+        {
+            if (guides.Count % 2 != 0) throw new ArgumentException("Mỗi đoạn khép ranh cần hai điểm.", "guides");
             var grid = new Grid(bounds, units);
             using (var tr = db.TransactionManager.StartOpenCloseTransaction())
             {
@@ -107,12 +114,17 @@ namespace Tvxd.Meps
                 if (!instance.IsNull && placement == null)
                     throw new InvalidOperationException("Đối tượng nguồn phải là một block hoặc Xref kiến trúc.");
                 ObjectId definition = placement == null ? SymbolUtilityServices.GetBlockModelSpaceId(db) : placement.BlockTableRecord;
+                string inherited = placement == null ? null : placement.Layer;
                 var layers = BdgklXrefLayers042.Read(db, tr);
+                if (layers.UseDefaultNames)
+                    layers = BdgklXrefLayers042.SuggestForSource(tr, definition, inherited) ?? layers;
                 Walk(tr, definition, placement == null ? Matrix3d.Identity : placement.BlockTransform,
-                    null, grid, layers, new HashSet<ObjectId>(), 0);
+                    inherited, grid, layers, new HashSet<ObjectId>(), 0);
             }
             if (!grid.Cells.Contains((byte)1))
                 throw new InvalidOperationException("Không thấy các lớp kiến trúc trong phạm vi đã chọn.");
+            for (int i = 0; i < guides.Count; i += 2)
+                grid.Line(guides[i], guides[i + 1]);
             return Regions(grid);
         }
 
