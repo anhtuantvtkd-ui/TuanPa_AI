@@ -1,0 +1,72 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0042",
+  "title": "Giai đoạn 1 chuẩn hóa thư viện V34: sửa legend.json (Mục 6) và dọn block lồng (Mục 4)",
+  "status": "IMPLEMENTING",
+  "module": "cad",
+  "risk": "medium",
+  "classification": "Vừa",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex",
+  "reviewer": "Gemini 4 Hydrogen (High)",
+  "base_commit": "6d9b1ae32c50d3366f1c76e5b9d7a1026b74339c",
+  "branch": "task/TASK-0042-v34-library-normalization",
+  "scope": [
+    "products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/legend.json",
+    "products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/catalog.json",
+    "products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/blocks/*.dwg",
+    "products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/previews/*.json",
+    "products/meps/release/TVXD.BG_V4/SHA256SUMS.json",
+    "work-items/TASK-0042.json"
+  ],
+  "out_of_scope": [
+    "Chưa đổi tên 38 block (Mục 3) và chưa gộp tag đọc code TVXD.Meps.dll (Mục 5) — để sang Giai đoạn 2",
+    "Không tự đóng gói OUTPUT/ trước khi Chủ sở hữu duyệt"
+  ],
+  "sources": [
+    "products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/catalog.json",
+    "products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/legend.json",
+    "KNOWLEDGE.md"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Mục 6: Trong legend.json, đổi blockName '*U78' của E-DEN-OP-D300 thành 'E-DEN-OP-D300'; trỏ dòng E-X-COT-HT-H (401db24c38de) sang E-X-COT-HT-CH; chuyển blocks/401db24c38de.dwg vào thư mục lưu trữ ngoài MEPS060/LIBRARY/ (không để sót file unlisted trong SHA256SUMS.json).",
+    "Mục 4: Dọn/làm phẳng block lồng rác (_2, MEPS03_...) và chuẩn hóa tên block con trong 7 block: Cot den da giac 14M, Cot den 25M 4x400W, Cot thep 20m, Cot den 17m + 8x250W, Cot den don + dan led pha, E-X-COT-HT-CH, E-NHE-WIFI.",
+    "Tính lại fileSha256 và nested/warnings trong catalog.json, chạy lại build_v4.cmd hoặc update_v4.exe để SHA256SUMS.json đạt Missing=0 Mismatch=0 Unlisted=0.",
+    "Chạy accoreconsole kiểm tra chèn thử các block đã sửa vào bản vẽ mẫu mm và mét không lỗi."
+  ],
+  "required_checks": [
+    "checksums_audit",
+    "native_accoreconsole"
+  ],
+  "evidence": [],
+  "review": null,
+  "approval": null,
+  "release": null,
+  "limitations": [],
+  "checkpoint": {
+    "writer": "Codex",
+    "latest_package_base": "TVXD.BG V36",
+    "decision": "Safe library-only update prepared with original previews and historical block assets retained until approved export compatibility work.",
+    "changed_files": [
+      "MEPS060/LIBRARY/blocks/cc300f559fb8.dwg",
+      "MEPS060/LIBRARY/blocks/e44185cf326d.dwg",
+      "MEPS060/LIBRARY/blocks/f244550673c0.dwg",
+      "MEPS060/LIBRARY/blocks/4fb61497932f.dwg",
+      "MEPS060/LIBRARY/blocks/9b2a3192c4f5.dwg",
+      "MEPS060/LIBRARY/blocks/790cd8f14b2a.dwg",
+      "MEPS060/LIBRARY/blocks/7289d89b99af.dwg",
+      "MEPS060/LIBRARY/catalog.json",
+      "MEPS060/LIBRARY/legend.json",
+      "SHA256SUMS.json"
+    ],
+    "review_findings": [
+      "Preserve published previews: regenerated generic previews had different extents/status; original previews restored.",
+      "Archiving historical DWG without export compatibility breaks old marker lookup; historical row and original assets retained."
+    ],
+    "evidence": [
+      "AutoCAD Core Console 2021: LIB42_LEGEND_PASS, LIB42_NATIVE_PASS; 16 paired placements (8 symbols each in mm and m); four blocks with three dynamic value changes in each unit; existing HTKT category layer mapping blocked the standards path for six blocks on both builds."
+    ],
+    "next": "Owner decides scope for legacy legend export; no final commercial package released."
+  }
+}
