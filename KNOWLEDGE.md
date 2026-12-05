@@ -51,3 +51,9 @@
 - **Phát hiện**: Khi đóng gói `27. TVXD.BG V27`, bộ cài `CAI_DAT.exe` báo `CHUA CAI XONG: Unlisted payload file: MEPS060/LIBRARY_0_6/catalog.json.bak` do thư mục `products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY_0_6/` còn sót 24 file `.bak` không có trong `SHA256SUMS.json`.
 - **Quy tắc**: Trước khi bàn giao bất kỳ bản mới nào vào `D:\OneDrive\TuanPa_AI\OUTPUT\`, **bắt buộc** kiểm tra đối chiếu toàn bộ file thực tế trong `MEPS060\` với `SHA256SUMS.json` (`Unlisted=0` và `Mismatch=0`), không để sót file `.bak` hoặc file lạ ngoài manifest.
 - **Bằng chứng**: Kiểm toán `27. TVXD.BG V27` tìm ra đúng 24 file `.bak` unlisted (`0` mismatch trên 356 mục); sau khi xóa ở cả `TVXD.BG_V4\MEPS060` và `27. TVXD.BG V27\MEPS060`, chạy lại kiểm tra đạt `Unlisted=0 Mismatch=0`.
+
+
+### MEPS / Thư viện chuẩn V34+: dùng thư viện đơn `MEPS060/LIBRARY/` (295 mục)
+- **Quyết định (Chủ sở hữu Phùng Anh Tuấn, V34)**: Dùng cấu trúc thư viện đơn `MEPS060/LIBRARY/` (264 file, `MEPS_LIBRARY_PATH.txt = LIBRARY`) thay cho cấu trúc tách `LIBRARY_0_6` + `HTKT_LIBRARY` (325 file).
+- **Bằng chứng**: Đối chiếu V34 vs V33 cho thấy toàn bộ 30 block trong `HTKT_LIBRARY` đều đã có trong `LIBRARY/blocks` (123 blocks, `MISSING=0`), bản V34 mở trong AutoCAD đủ block và gọn hơn; `build_v4.cmd` cập nhật `SHA256SUMS.json` với `295` mục (`Missing=0 Mismatch=0 Unlisted=0`).
+- **Quy tắc cho cả Gemini & Codex**: Khi build/đóng gói bản mới từ V34 trở đi, giữ nguyên cấu trúc `MEPS060/LIBRARY/` và `MEPS_LIBRARY_PATH.txt = LIBRARY` trong `products/meps/release/TVXD.BG_V4/`.

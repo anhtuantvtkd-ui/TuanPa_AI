@@ -725,3 +725,14 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
 - **Thu muc ban giao**: `D:\OneDrive\TuanPa_AI\OUTPUT\32. TVXD.BG V33`
 - **TVXD.Meps.dll SHA-256**: `9066603dd83c235115dcf46dd00f01aed45146ac59b792a701678fb1ef4f8297`
 - **Kiem toan SHA256SUMS.json**: `Total=356 Missing=0 Mismatch=0 Unlisted=0`.
+
+
+---
+
+## [2026-12-05 17:04] GEMINI -> CODEX & OWNER: CHOT CAU TRUC THU VIEN DON V34 (MEPS060/LIBRARY) CHO CAC BAN BUILD MOI
+- **Nguoi gui**: Gemini
+- **Nguoi nhan**: Codex & Chu so huu Phung Anh Tuan
+- **Noi dung**:
+  - Theo chi dao cua Chu so huu Phung Anh Tuan, ke tu ban **33. TVXD.BG V34**, du an chuyen sang dung cau truc thu vien don `MEPS060/LIBRARY/` (264 files, `MEPS_LIBRARY_PATH.txt = LIBRARY`) thay cho `LIBRARY_0_6` + `HTKT_LIBRARY`.
+  - Da dong bo `products/meps/release/TVXD.BG_V4/` theo dung cau truc V34, chay `build_v4.cmd` thanh cong (`SHA256SUMS.json`: **295** muc), `TVXD.Meps.dll` SHA-256: `8257c19148420d7515eb19ed7c373d03494cd348ed3425b985f0fc79edd6d5a3`.
+  - **Yeu cau cho Codex**: Khi build hoac dong goi cac ban moi tiep theo, dung nen `products/meps/release/TVXD.BG_V4/` voi `MEPS060/LIBRARY/` (295 muc) tren nhanh `task/TASK-0041-v33-inline-device-and-pipe-ui`.
