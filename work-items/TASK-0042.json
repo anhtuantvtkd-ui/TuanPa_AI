@@ -132,6 +132,19 @@
       "base_v33_dll_sha256": "9066603dd83c235115dcf46dd00f01aed45146ac59b792a701678fb1ef4f8297",
       "integrated_dll_sha256": "1d98a8adff102d18c98ab3bfca7473a2c6ba61465677544f277dd75042d07f02",
       "decision": "TASK-0040/TASK-0041 (Gemini 4 Hydrogen Medium) source snapshot from checkout main working tree. Source SHA printed in V33 manifest predates the two updates. Root release DLL and owner package match SHA exactly. V33 changes copied in isolated worktree, zone-only delta reviewed against those files."
+    },
+    "a1_boundary_probe": {
+      "commit": "85a5547ae5b6630de53ebaed2866b1eaf0cbce0c",
+      "status": "VERIFIED_ONE_ROOM",
+      "room": "T1.1",
+      "case": "Read-only native extraction on a temporary copy of the A1 electrical DWG, then AutoCAD TraceBoundary on filtered geometry in synthetic drawing.",
+      "findings": [
+        "A1 repeats the T1.1 Model annotation in several drawings; the tested electrical label is outside the room, and the internal nested architectural annotation center is inside.",
+        "All nested geometry splits the intended room into a half room. Filtering A-Finish, cat (T&D), A-Door, A-Line View, and thay (T&D) produced the same 37.633 m² polyline with 55 vertices from three internal seed points in AutoCAD 2021.",
+        "Independent raster crosscheck at 10 mm produced 37.37 m² for the two electrical view transforms and 18.51 m² with the full set. Raster values are diagnostic, not design measurements.",
+        "The corridor seed reached the edge of the local crop. Hallway extents require a complete floor scope, and any unclosed ends require review."
+      ],
+      "next_action": "Use selected floor/view identity, traverse nested architecture with transforms, use room annotation center, filter the selected architectural layers, and validate boundaries before saving. Preserve area identity across lighting and power views. Keep this separate from future duct takeoff."
     }
   },
   "limitations": [
@@ -141,6 +154,6 @@
     "AutoCAD Core Console terminated with a stack overflow during the attempted modal-dialog screenshot; photos show rendered WinForms tab and native preview renderer separately. Interactive dialog and doors on A1 still require Desktop verification.",
     "The V33 predecessor regression writes LAST_INPUT.meps-input.json in user local app data. Current and .bak both contain synthetic WC-01 test data. A verified earlier user template was unavailable. Future runs must isolate or snapshot and restore this test side effect."
   ],
-  "next_action": "Owner review the two demo PNGs before any release packaging. Desktop smoke test for modal dialog, door openings and duplicated labels. Connect tagged zones to A1 BDGKL route takeoff separately.",
+  "next_action": "Add the A1 architectural-source mode to the zone button and verify room plus hallway on the full floor view before release. User reviews demo first.",
   "result_commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
 }
