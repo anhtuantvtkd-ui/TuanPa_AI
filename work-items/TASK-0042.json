@@ -160,6 +160,32 @@
       "finding": "20 enclosed geometry candidates shown, including 5 source-labeled zones and 15 unlabeled shapes, not 20 rooms. Narrow wall voids are present. V02 is the previously identified hallway; V11, V12, V14 and V15 are candidate spaces around the sanitary fixtures. AutoCAD closed V14 at 0.935 m²/16 vertices; other tested seeds did not return closed polylines. Do not assign WC names or merge stalls without owner confirmation.",
       "remaining": "Confirm the permanent names and extents of the separate WC areas and the two KHO codes. The owner can mark these on the Xref or the preview.",
       "owner_decision": "Owner confirmed separate takeoff for each sanitary area. Give each confirmed area a distinct, owner-approved room name and zone ID before transfer to BDGKL. Keep unresolved outlines provisional and do not infer WC Nam / WC Nữ from fixtures. Distinguish a room boundary from an internal cabin or wall void."
+    },
+    "final_a1_installation": {
+      "base_checkpoint": "fcd34ffd80a03a7d3225099d19a3206be0079b5b",
+      "latest_package": "32. TVXD.BG V33",
+      "dll_sha256": "2695b2e4c8f85244a58047427912bbdc2801154c70ce658e636ee0b1813536bd",
+      "changed": [
+        "BdgklXrefRegions042.cs",
+        "BdgklZones042.cs",
+        "BdgklInputTab.cs",
+        "build_v4.cmd",
+        "MEPSA1SCAN.lsp",
+        "Export-BdgklTemplate.ps1",
+        "TestXref042.cs"
+      ],
+      "results": [
+        "Build V4 PASS. Xref integrated native TEST_XREF_A1_042_PASS: 17 polygon proposals; 12 unnamed; T1.1 diagnostic area 37.0936 m² from the 20 mm raster, compared with 37.633 m² native prior exact trace.",
+        "ZONE_TAG_PARSE_PASS and ZONE_LINE_CHECK_PASS in AutoCAD 2021: inside accepts, concave crossing and boundary contact reject. Recomputed A1 mappings 16,17,18,20,21 are inside T1.1; 24 requires review.",
+        "A1 E2E_SCOPE_REJECT_PASS with row 24 included and no output; E2E_SCOPE_EXPORT_PASS with five selected rows; native Excel COM exported 5/208. Reopened workbook and CSV match rows and N values; totals 46.1 m cable route, 18.1 m horizontal pipe, 8.4 m vertical pipe.",
+        "Gemini independently checked abstract acceptance and freshness/common-pipe invariants; no private files shared. Local independent Codex GPT-6 Astra flagged contour holes/corners (corrected) and reviewed final 7,189-byte Lisp diff with no actionable findings."
+      ],
+      "limitations": [
+        "Raster proposals require name and boundary approval, particularly WC. User still needs to confirm permanent names/positions for each separate WC and two KHO labels.",
+        "Measured export currently uses the approved TSV mappings and explicit shared-conduit allowances, rejects unsupported arcs and any contact/crossing. Does not infer new circuit mappings or automatically deduplicate physical shared pipe.",
+        "No automatic propagation of a previously approved area to multiple electrical placements or freshness invalidation when the Xref model changes. The C# detector accepts a selected attached source and traverses its block transformations; the actual A1 test used the measured view translation for the second sheet.",
+        "No install/packaging; desktop clicking and whole-floor production takeoff remain outstanding."
+      ]
     }
   },
   "limitations": [
@@ -169,6 +195,6 @@
     "AutoCAD Core Console terminated with a stack overflow during the attempted modal-dialog screenshot; photos show rendered WinForms tab and native preview renderer separately. Interactive dialog and doors on A1 still require Desktop verification.",
     "The V33 predecessor regression writes LAST_INPUT.meps-input.json in user local app data. Current and .bak both contain synthetic WC-01 test data. A verified earlier user template was unavailable. Future runs must isolate or snapshot and restore this test side effect."
   ],
-  "next_action": "Implement clean architectural Xref as boundary source; keep both KHO identities by position, allow one hallway seed, compare selected placement transform, and request review for gaps before writing any boundary. User sees demo before packaging.",
+  "next_action": "Confirm perimeter and official names for each WC and warehouse. Finish source freshness and view-placement reuse and review row 24/remaining T1.1 paths, then validate before release.",
   "result_commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
 }

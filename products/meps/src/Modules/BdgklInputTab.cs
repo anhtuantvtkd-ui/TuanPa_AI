@@ -474,6 +474,22 @@ namespace Tvxd.Meps
                 catalogPath + "\") (c:MEPSBDGKL)) ";
         }
 
+        internal static void QueueZoneTakeoff()
+        {
+            var doc = CadApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            var directory = Path.GetDirectoryName(typeof(BdgklInputTab).Assembly.Location);
+            var command = ScanCommand(directory).Replace("(c:MEPSBDGKL)", "(c:MEPSBDGKLZONE)");
+            doc.Editor.WriteMessage("\nĐóng INPUT BKL để bắt đầu chọn ranh đo tuyến.");
+            doc.SendStringToExecute(command, true, false, false);
+        }
+
+        internal static void ExportApprovedZones()
+        {
+            var directory = Path.GetDirectoryName(typeof(BdgklInputTab).Assembly.Location);
+            ExportWorkbook(directory);
+        }
+
         [CommandMethod("MEPS_BKL_ZONE")]
         public static void DefineZones() { BdgklZones042.Run(); }
 

@@ -37,8 +37,10 @@ namespace Tvxd.Meps
             AddButton(bar, "KHOANH RANH TẦNG", () => PromptFromForm(tabs));
             AddButton(bar, "BẬT / TẮT RANH VÀ TAG", Toggle);
             AddButton(bar, "KIỂM TRA TAG TẦNG", CheckFloor);
+            AddButton(bar, "ĐO TUYẾN TRONG RANH", BdgklInputTab.QueueZoneTakeoff);
+            AddButton(bar, "XUẤT BDGKL", BdgklInputTab.ExportApprovedZones);
             var description = new Label {
-                Text = "Chọn một tên phòng mẫu rồi quét tầng. MEPS dò ranh kín từ các tên trên cùng layer và cho duyệt trước khi ghi vào DWG.",
+                Text = "Chọn nguồn Xref kiến trúc sạch và quét tầng, hoặc chọn polyline kín. Đặt tên từng khu trước khi ghi vào DWG.",
                 Dock = DockStyle.Top, Height = 55, Padding = new Padding(0, 8, 0, 0)
             };
             page.Controls.Add(description);
@@ -79,6 +81,20 @@ namespace Tvxd.Meps
                 double units = UnitsPerMetre(db.Insunits);
                 var floor = PickFloor(ReadFloors(db));
                 if (floor == null) return;
+                var source = new PromptKeywordOptions("\nChọn cách khoanh ranh [KienTruc/TheoTen/Polyline] <KienTruc>: ");
+                source.Keywords.Add("KienTruc");
+                source.Keywords.Add("TheoTen");
+                source.Keywords.Add("Polyline");
+                source.Keywords.Default = "KienTruc";
+                source.AllowNone = true;
+                var mode = ed.GetKeywords(source);
+                if (mode.Status != PromptStatus.OK && mode.Status != PromptStatus.None) return;
+                if (mode.StringResult != "TheoTen")
+                {
+                    if (mode.StringResult == "Polyline") ManualBoundary(db, ed, floor, units);
+                    else XrefBoundaries(db, ed, floor, units);
+                    return;
+                }
                 var sample = new PromptEntityOptions("\nChọn một tên phòng mẫu trên mặt bằng tầng: ");
                 sample.SetRejectMessage("\nChọn TEXT hoặc MTEXT.");
                 sample.AddAllowedClass(typeof(DBText), true);
@@ -125,6 +141,62 @@ namespace Tvxd.Meps
                 finally { foreach (var item in candidates) item.Dispose(); }
             }
             catch (System.Exception ex) { ed.WriteMessage("\nVÙNG BÓC: " + ex.Message); }
+        }
+
+        static void XrefBoundaries(Database db, Editor ed, Floor054 floor, double units)
+        {
+            var source = new PromptEntityOptions("\nChọn một block/Xref kiến trúc; Enter nếu đang mở DWG kiến trúc sạch: ");
+            source.AllowNone = true;
+            source.SetRejectMessage("\nChọn block chứa mặt bằng kiến trúc.");
+            source.AddAllowedClass(typeof(BlockReference), false);
+            var picked = ed.GetEntity(source);
+            if (picked.Status != PromptStatus.OK && picked.Status != PromptStatus.None) return;
+            var a = ed.GetPoint("\nChọn góc đầu tiên bao trọn mặt bằng tầng: ");
+            if (a.Status != PromptStatus.OK) return;
+            var b = ed.GetCorner("\nChọn góc đối diện: ", a.Value);
+            if (b.Status != PromptStatus.OK) return;
+            var range = new Extents3d(new Point3d(Math.Min(a.Value.X, b.Value.X), Math.Min(a.Value.Y, b.Value.Y), 0),
+                new Point3d(Math.Max(a.Value.X, b.Value.X), Math.Max(a.Value.Y, b.Value.Y), 0));
+            var proposals = BdgklXrefRegions042.Find(db, picked.Status == PromptStatus.None ? ObjectId.Null : picked.ObjectId, range, units);
+            try
+            {
+                var items = proposals.Select(p => new Candidate {
+                    Seed = new Seed { Name = p.Name, Point = p.Seed }, Outline = p.Outline, Problem = p.Note
+                }).ToList();
+                ApproveAndSave(db, ed, floor, units, range, items);
+            }
+            finally { foreach (var proposal in proposals) proposal.Dispose(); }
+        }
+
+        static void ManualBoundary(Database db, Editor ed, Floor054 floor, double units)
+        {
+            var opt = new PromptEntityOptions("\nChọn polyline kín đã kiểm tra cho khu vực cần bổ sung: ");
+            opt.SetRejectMessage("\nChọn một polyline kín trong Model.");
+            opt.AddAllowedClass(typeof(Polyline), true);
+            var chosen = ed.GetEntity(opt);
+            if (chosen.Status != PromptStatus.OK) return;
+            Polyline outline;
+            using (var tr = db.TransactionManager.StartOpenCloseTransaction())
+            {
+                var p = (Polyline)tr.GetObject(chosen.ObjectId, OpenMode.ForRead);
+                if (!p.Closed || p.NumberOfVertices < 3 || !p.Normal.IsEqualTo(Vector3d.ZAxis) || ReadTag(p) != null)
+                    throw new InvalidOperationException("Chọn polyline kín mới, nằm trên mặt phẳng WCS.");
+                outline = (Polyline)p.Clone();
+            }
+            using (var item = new Candidate { Outline = outline, Seed = new Seed { Name = "", Point = chosen.PickedPoint } })
+            {
+                var ext = outline.GeometricExtents;
+                ApproveAndSave(db, ed, floor, units, ext, new List<Candidate> { item });
+            }
+        }
+
+        static void ApproveAndSave(Database db, Editor ed, Floor054 floor, double units, Extents3d bounds, List<Candidate> items)
+        {
+            var approved = Review(items, floor.name, bounds);
+            if (approved.Count == 0) return;
+            Save(db, floor, approved, units);
+            ed.Regen();
+            ed.WriteMessage("\nĐã lưu {0} vùng có tên của {1}. Ctrl+S để ghi vào DWG.", approved.Count, floor.name);
         }
 
         static Floors054 ReadFloors(Database db)
@@ -254,6 +326,18 @@ namespace Tvxd.Meps
                     grid.Rows[i].Cells[0].ReadOnly = item.Outline == null;
                 }
                 var ok = new Button { Dock = DockStyle.Bottom, Text = "LƯU CÁC VÙNG ĐÃ CHỌN", DialogResult = DialogResult.OK };
+                ok.Click += delegate
+                {
+                    if (!grid.EndEdit()) { dialog.DialogResult = DialogResult.None; return; }
+                    var selected = grid.Rows.Cast<DataGridViewRow>().Where(row => Equals(row.Cells[0].Value, true)).ToArray();
+                    var names = selected.Select(row => Convert.ToString(row.Cells[1].Value).Trim()).ToArray();
+                    if (names.Length == 0 || names.Any(string.IsNullOrWhiteSpace) ||
+                        names.Distinct(StringComparer.OrdinalIgnoreCase).Count() != names.Length)
+                    {
+                        dialog.DialogResult = DialogResult.None;
+                        MessageBox.Show(dialog, "Chọn vùng cần lưu và nhập tên riêng cho từng vùng, kể cả từng khu WC.", "DUYỆT RANH");
+                    }
+                };
                 var preview = new Panel { Dock = DockStyle.Right, Width = 385, BackColor = Drawing.Color.White };
                 preview.Paint += delegate(object sender, PaintEventArgs e) {
                     DrawPreview(e.Graphics, preview.ClientRectangle, bounds, candidates, grid.CurrentRow == null ? null : grid.CurrentRow.Tag as Candidate);
