@@ -31,8 +31,11 @@ public static class VerifyHtkt042 {
                                 db.Insunits=unit;
                                 StdReport012 report;
                                 var scale=UnitsConverter.GetConversionFactor((UnitsValue)e.insunits,unit);
+                                var method=typeof(HtktSymbol077).GetMethod("ProfilePlacementScale",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic);
+                                double buttonScale=(double)method.Invoke(null,new object[]{db,e});
+                                if(Math.Abs(scale-buttonScale)>1e-10) throw new InvalidOperationException("Button scale does not match the DWG units");
+                                var dedicated=HtktSymbol077.Insert(db,e,new Point3d(100,200,0),buttonScale,path);
                                 var id=StandardsCad012.InsertAtomic(db,path,e,Point3d.Origin,scale,0,new List<string>(),null,out report);
-                                var dedicated=HtktSymbol077.Insert(db,e,new Point3d(100,200,0),scale,path);
                                 using(var tr=db.TransactionManager.StartOpenCloseTransaction()){
                                     var br=(BlockReference)tr.GetObject(id,OpenMode.ForRead);
                                     var fromHtkt=(BlockReference)tr.GetObject(dedicated,OpenMode.ForRead);

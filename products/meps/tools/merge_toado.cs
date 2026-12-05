@@ -194,6 +194,8 @@ class MergeMeps {
         int htktEarthHooks = 0;
         bool insideHtktPlacement = false;
         int htktPlacementHooks = 0;
+        int htktScaleHooks = 0;
+        bool insideHtktSymbol = false;
 
         using (var reader = new StreamReader(mepsOrigPath, Encoding.UTF8))
         using (var writer = new StreamWriter(mepsFinalPath, false, Encoding.UTF8)) {
@@ -216,6 +218,34 @@ class MergeMeps {
             string pendingReturn = null;
             bool insideFloorsUi = false;
             while ((line = reader.ReadLine()) != null) {
+                if (line.StartsWith(".class ") && line.EndsWith(" Tvxd.Meps.HtktSymbol077"))
+                    insideHtktSymbol = true;
+                if (insideHtktSymbol && line.Trim() == "IL_006d:  ldc.r8     1.") {
+                    writer.WriteLine("    IL_006d: ldloc.1");
+                    writer.WriteLine("    callvirt instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database [accoremgd]Autodesk.AutoCAD.ApplicationServices.Document::get_Database()");
+                    writer.WriteLine("    ldloc.0");
+                    writer.WriteLine("    call float64 Tvxd.Meps.HtktSymbol077::ProfilePlacementScale(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database, class Tvxd.Meps.LibEntry)");
+                    htktScaleHooks++;
+                    continue;
+                }
+                if (line.Trim() == "} // end of class Tvxd.Meps.HtktSymbol077") {
+                    writer.WriteLine("  .method assembly hidebysig static float64 ProfilePlacementScale(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database db, class Tvxd.Meps.LibEntry entry) cil managed");
+                    writer.WriteLine("  { .maxstack 2");
+                    foreach (var pair in HtktStandards042.Categories) {
+                        writer.WriteLine("    ldarg.1\n    ldfld string Tvxd.Meps.LibEntry::category");
+                        writer.WriteLine("    ldstr " + IlText(pair[0]));
+                        writer.WriteLine("    call bool [mscorlib]System.String::op_Equality(string, string)");
+                        writer.WriteLine("    brtrue HTKT_scale_check");
+                    }
+                    writer.WriteLine("    br HTKT_scale_one");
+                    writer.WriteLine("    HTKT_scale_check: ldarg.1\n    ldfld int32 Tvxd.Meps.LibEntry::insunits\n    brfalse.s HTKT_scale_one");
+                    writer.WriteLine("    ldarg.0\n    callvirt instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.UnitsValue [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database::get_Insunits()\n    brfalse.s HTKT_scale_one");
+                    writer.WriteLine("    ldarg.1\n    ldfld int32 Tvxd.Meps.LibEntry::insunits\n    ldarg.0");
+                    writer.WriteLine("    callvirt instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.UnitsValue [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database::get_Insunits()");
+                    writer.WriteLine("    call float64 [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.UnitsConverter::GetConversionFactor(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.UnitsValue, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.UnitsValue)");
+                    writer.WriteLine("    ret\n    HTKT_scale_one: ldc.r8 1.0\n    ret\n  }");
+                    insideHtktSymbol = false;
+                }
                 if (line.Contains("[opt] string libraryRoot) cil managed"))
                     insideHtktPlacement = true;
                 if (insideHtktPlacement && line.Trim() == "bool V_4)")
@@ -630,8 +660,8 @@ class MergeMeps {
 
         Console.WriteLine(string.Format("Done! Replaced Toado ({0}), Vietchu ({1}), TagSeq ({2}), Injected ModernTheme ({3}), Hooked ArrangeActions ({4}), Height ({5}), Titles ({6}), Buttons ({7}), Fixed nan ({8}), inf ({9}), RouteStats076 ({10}), HtktLayer ({11}), HtktKnown ({12}), WireEnsure ({13}), WireCheck ({14}), WireStyle ({15}).",
             replacedToado, replacedVietchu, replacedTagSeq, injectedModernTheme, hookedArrangeActions, replacedSectionHeight, replacedTitles, replacedButtons, nanCount, infCount, patchedRouteStatsCommands, patchedHtktLayer, patchedHtktKnown, patchedWireEnsure, patchedWireCheck, patchedWireStyle));
-        if (htktStandardHooks != 3 || htktStyleHooks != 1 || htktEarthHooks != 1 || htktPlacementHooks != 1)
-            throw new InvalidDataException("Unexpected HTKT hook counts: " + htktStandardHooks + "/" + htktStyleHooks + "/" + htktEarthHooks + "/" + htktPlacementHooks);
+        if (htktStandardHooks != 3 || htktStyleHooks != 1 || htktEarthHooks != 1 || htktPlacementHooks != 1 || htktScaleHooks != 1)
+            throw new InvalidDataException("Unexpected HTKT hook counts: " + htktStandardHooks + "/" + htktStyleHooks + "/" + htktEarthHooks + "/" + htktPlacementHooks + "/" + htktScaleHooks);
         Console.WriteLine("HTKT standards hooks: " + htktStandardHooks);
         Console.WriteLine("BDGKL INPUT BKL hooks: " + patchedBdgklTab);
         Console.WriteLine("BDGKL FloorsUi054 hooks: " + patchedFloorsUiTab);
