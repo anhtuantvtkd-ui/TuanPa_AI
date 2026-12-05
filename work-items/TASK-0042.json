@@ -68,6 +68,26 @@
       "status": "FAIL",
       "reference": "node workflow-check.mjs: pre-existing TASK-0018, TASK-0019, TASK-0020, and TASK-0036 through TASK-0039 record failures.",
       "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
+    },
+    {
+      "check": "integration_v33_build",
+      "status": "PASS",
+      "reference": "build_v4.cmd exit 0 with UI/source snapshot from TASK-0040/0041"
+    },
+    {
+      "check": "integration_v33_native",
+      "status": "PASS",
+      "reference": "AutoCAD Core Console 2021: NATIVE_TEST_033_PASS, TEST_ZONES_042_PASS, TEST_ZONES_042_TRACE_PASS including duplicate name and closed region extending beyond the scan window."
+    },
+    {
+      "check": "integration_v33_review",
+      "status": "PASS",
+      "reference": "Codex GPT-6 Astra reviewed exact 2942-byte V33 diff, no actionable finding. Gemini independently reviewed three synthetic scenarios without access to project files."
+    },
+    {
+      "check": "demo_v33",
+      "status": "PASS",
+      "reference": "DEMO_ZONES_V33_PASS via native render. Demo PNGs 01-nut-vung-boc.png and 02-khung-xem-truoc-t1.png are preliminary review artifacts."
     }
   ],
   "review": {
@@ -102,14 +122,25 @@
       "products/meps/src/Modules/BdgklInputTab.cs",
       "products/meps/tools/build_v4.cmd",
       "TEST/TASK-0042/TestZones042.cs",
-      "work-items/TASK-0042.json"
-    ]
+      "work-items/TASK-0042.json",
+      "products/meps/src/Modules/DeviceHeightsDialog033.cs",
+      "products/meps/src/Modules/PipeRulesPanel041.cs",
+      "TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs"
+    ],
+    "integration": {
+      "checkpoint": "42fb9fb3ec4ba4e73f1bfe68d9c252b4f707e4ec",
+      "base_v33_dll_sha256": "9066603dd83c235115dcf46dd00f01aed45146ac59b792a701678fb1ef4f8297",
+      "integrated_dll_sha256": "1d98a8adff102d18c98ab3bfca7473a2c6ba61465677544f277dd75042d07f02",
+      "decision": "TASK-0040/TASK-0041 (Gemini 4 Hydrogen Medium) source snapshot from checkout main working tree. Source SHA printed in V33 manifest predates the two updates. Root release DLL and owner package match SHA exactly. V33 changes copied in isolated worktree, zone-only delta reviewed against those files."
+    }
   },
   "limitations": [
     "Chưa kiểm tra thao tác chọn tầng và seed qua giao diện Desktop trên A1; accoreconsole chỉ kiểm UI khởi tạo và ca hình học tổng hợp.",
     "Chưa có ghép từ các vùng đã gắn tag sang phép tính dây/ống và xuất BDGKL; tiếp tục tích hợp với TASK-0031 trên bản INPUT BKL đã chốt từ TASK-0040/TASK-0041.",
-    "Auto-review từ chối gửi diff chưa commit sang Gemini vì thiếu ủy quyền cụ thể cho payload này. Đã dùng reviewer Codex độc lập trong workspace."
+    "Auto-review từ chối gửi diff chưa commit sang Gemini vì thiếu ủy quyền cụ thể cho payload này. Đã dùng reviewer Codex độc lập trong workspace.",
+    "AutoCAD Core Console terminated with a stack overflow during the attempted modal-dialog screenshot; photos show rendered WinForms tab and native preview renderer separately. Interactive dialog and doors on A1 still require Desktop verification.",
+    "The V33 predecessor regression writes LAST_INPUT.meps-input.json in user local app data. Current and .bak both contain synthetic WC-01 test data. A verified earlier user template was unavailable. Future runs must isolate or snapshot and restore this test side effect."
   ],
-  "next_action": "Chốt phát hiện review; kiểm tra Desktop trên fixture; tích hợp vào bản INPUT BKL đang chờ checkpoint TASK-0041, thử vùng T1 trên bản sao A1 trước khi nối xuất BDGKL.",
+  "next_action": "Owner review the two demo PNGs before any release packaging. Desktop smoke test for modal dialog, door openings and duplicated labels. Connect tagged zones to A1 BDGKL route takeoff separately.",
   "result_commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
 }

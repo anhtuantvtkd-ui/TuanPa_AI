@@ -124,6 +124,19 @@ public static class TestZones042
                     "Trace did not find the one known closed area.");
             }
             finally { foreach (DBObject shape in shapes) shape.Dispose(); }
+            var source = typeof(BdgklZones042);
+            var seedType = source.GetNestedType("Seed", BindingFlags.NonPublic);
+            var seed = Activator.CreateInstance(seedType, true);
+            seedType.GetField("Name").SetValue(seed, "Ranh vượt giới hạn quét");
+            seedType.GetField("Point").SetValue(seed, new Point3d(14000, 1700, 0));
+            using (var result = (IDisposable)source.GetMethod("Trace", BindingFlags.NonPublic | BindingFlags.Static)
+                .Invoke(null, new[] { (object)doc.Editor, seed,
+                    new Extents3d(new Point3d(13200, 800, 0), new Point3d(14500, 2400, 0)) }))
+            {
+                var message = (string)result.GetType().GetField("Problem").GetValue(result);
+                Check(message != null && message.Contains("vượt khỏi vùng quét"),
+                    "The closed outer region extends past the selected window and must be rejected.");
+            }
             doc.Editor.WriteMessage("\nTEST_ZONES_042_TRACE_PASS\n");
         }
         catch (System.Exception ex) { doc.Editor.WriteMessage("\nTEST_ZONES_042_TRACE_FAIL " + ex.Message + "\n"); }
@@ -161,6 +174,17 @@ public static class TestZones042
                     ex.InnerException.Message.IndexOf("chồng", StringComparison.OrdinalIgnoreCase) >= 0;
             }
             Check(rejected && Audit(doc.Database, floor.id, room.id) == 2, "Overlapping batch was not rejected atomically");
+            bool duplicateRejected = false;
+            try
+            {
+                Save(doc.Database, floor, Areas("HÀNH LANG T1", Polygon(7000, 0, 8200, 0, 8200, 1600, 7000, 1600)));
+            }
+            catch (TargetInvocationException ex)
+            {
+                duplicateRejected = ex.InnerException is InvalidOperationException &&
+                    ex.InnerException.Message.IndexOf("đã có", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+            Check(duplicateRejected && Audit(doc.Database, floor.id, room.id) == 2, "Duplicate label on same floor was not rejected");
             BdgklZones042.Toggle();
             Check(BdgklZones042.ReadFloorTags(doc.Database, floor.id).Count == 2, "Hidden layer prevents scanning floor tags");
             using (var tr = doc.Database.TransactionManager.StartOpenCloseTransaction())
