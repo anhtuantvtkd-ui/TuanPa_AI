@@ -34,6 +34,7 @@ namespace Tvxd.Meps
             if (tabs == null || tabs.TabPages.ContainsKey(TagApplication)) return;
             var page = new TabPage("VÙNG BÓC") { Name = TagApplication, Padding = new Padding(12) };
             var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
+            AddButton(bar, "LỚP KIẾN TRÚC", ConfigureLayers);
             AddButton(bar, "KHOANH RANH TẦNG", () => PromptFromForm(tabs));
             AddButton(bar, "BẬT / TẮT RANH VÀ TAG", Toggle);
             AddButton(bar, "KIỂM TRA TAG TẦNG", CheckFloor);
@@ -47,6 +48,14 @@ namespace Tvxd.Meps
             page.Controls.Add(bar);
             bar.BringToFront();
             tabs.TabPages.Add(page);
+        }
+
+        static void ConfigureLayers()
+        {
+            var doc = Cad.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            try { BdgklXrefLayers042.Configure(doc.Database); }
+            catch (System.Exception ex) { MessageBox.Show(ex.Message, "LỚP KIẾN TRÚC"); }
         }
 
         static void AddButton(FlowLayoutPanel parent, string caption, Action action)

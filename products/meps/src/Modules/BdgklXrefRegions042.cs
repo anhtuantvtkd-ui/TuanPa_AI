@@ -9,9 +9,6 @@ namespace Tvxd.Meps
     internal static class BdgklXrefRegions042
     {
         const int MaxCells = 5000000;
-        static readonly string[] WallLayerNames = {
-            "A-WALL", "A-FINISH", "A-DOOR", "A-LINE VIEW", "CAT (T&D)", "THAY (T&D)"
-        };
 
         internal sealed class Area : IDisposable
         {
@@ -110,8 +107,9 @@ namespace Tvxd.Meps
                 if (!instance.IsNull && placement == null)
                     throw new InvalidOperationException("Đối tượng nguồn phải là một block hoặc Xref kiến trúc.");
                 ObjectId definition = placement == null ? SymbolUtilityServices.GetBlockModelSpaceId(db) : placement.BlockTableRecord;
+                var layers = BdgklXrefLayers042.Read(db, tr);
                 Walk(tr, definition, placement == null ? Matrix3d.Identity : placement.BlockTransform,
-                    null, grid, new HashSet<ObjectId>(), 0);
+                    null, grid, layers, new HashSet<ObjectId>(), 0);
             }
             if (!grid.Cells.Contains((byte)1))
                 throw new InvalidOperationException("Không thấy các lớp kiến trúc trong phạm vi đã chọn.");
@@ -119,7 +117,7 @@ namespace Tvxd.Meps
         }
 
         static void Walk(Transaction tr, ObjectId definition, Matrix3d transform, string inherited,
-            Grid grid, HashSet<ObjectId> path, int depth)
+            Grid grid, BdgklXrefLayers042 layers, HashSet<ObjectId> path, int depth)
         {
             if (depth > 8 || !path.Add(definition)) return;
             try
@@ -134,15 +132,12 @@ namespace Tvxd.Meps
                     var child = e as BlockReference;
                     if (child != null)
                     {
-                        Walk(tr, child.BlockTableRecord, transform * child.BlockTransform, layer, grid, path, depth + 1);
+                        Walk(tr, child.BlockTableRecord, transform * child.BlockTransform, layer, grid, layers, path, depth + 1);
                         continue;
                     }
                     try
                     {
-                        string shortLayer = layer.Split('|').Last();
-                        int bind = shortLayer.LastIndexOf("$0$", StringComparison.OrdinalIgnoreCase);
-                        if (bind >= 0) shortLayer = shortLayer.Substring(bind + 3);
-                        if (string.Equals(shortLayer, "A-TEXT", StringComparison.OrdinalIgnoreCase))
+                        if (layers.IsLabel(layer))
                         {
                             var text = e as DBText;
                             var rich = e as MText;
@@ -153,7 +148,7 @@ namespace Tvxd.Meps
                             var ext = e.GeometricExtents;
                             grid.AddLabel(name, (ext.MinPoint + (ext.MaxPoint - ext.MinPoint) / 2).TransformBy(transform));
                         }
-                        else if (WallLayerNames.Contains(shortLayer, StringComparer.OrdinalIgnoreCase))
+                        else if (layers.IsBoundary(layer))
                         {
                             var curve = e as Curve;
                             if (curve is Line) grid.Line(curve.StartPoint.TransformBy(transform), curve.EndPoint.TransformBy(transform));

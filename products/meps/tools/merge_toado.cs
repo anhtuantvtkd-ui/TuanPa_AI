@@ -400,7 +400,12 @@ class MergeMeps {
                 if (line.StartsWith("// *********** DISASSEMBLY COMPLETE")) {
                     for (int i = bdgklClass; i < bdgklLines.Length; i++) {
                         if (bdgklLines[i].StartsWith("// *********** DISASSEMBLY COMPLETE")) break;
-                        writer.WriteLine(bdgklLines[i].Replace("[TVXD.Meps]Tvxd.Meps.", "Tvxd.Meps."));
+                        string payloadLine = bdgklLines[i].Replace("[TVXD.Meps]Tvxd.Meps.", "Tvxd.Meps.");
+                        // ILDasm reuses RVA-derived labels across DLLs. Prefix only this payload's declarations and references.
+                        payloadLine = System.Text.RegularExpressions.Regex.Replace(payloadLine,
+                            @"^(\.data\s+cil\s+|\s*\.field\s+.*\s+at\s+)(I_[0-9A-Fa-f]+)(?=\s|$)",
+                            "$1BDGKL_$2");
+                        writer.WriteLine(payloadLine);
                     }
                     if (newHtktWireSection.Length > 0) {
                         writer.Write(newHtktWireSection.ToString());

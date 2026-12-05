@@ -186,6 +186,19 @@
         "No automatic propagation of a previously approved area to multiple electrical placements or freshness invalidation when the Xref model changes. The C# detector accepts a selected attached source and traverses its block transformations; the actual A1 test used the measured view translation for the second sheet.",
         "No install/packaging; desktop clicking and whole-floor production takeoff remain outstanding."
       ]
+    },
+    "architectural_layer_profile": {
+      "base_checkpoint": "26b0ff5c8853cf93903c21c552d1d44dd15458a0",
+      "decision": "Step 1 only. Add a DWG-local Xrecord with separately selected boundary/door and text layers. Exact qualified layer names after save; unconfigured A1 defaults preserve suffix-based compatibility. No drawing settings written to the live CAP_DIEN.dwg.",
+      "build_dll_sha256": "37460ed1fb4e604e3c7bea21341904146f01dc378dd8cc24da39cf38563330d6",
+      "evidence": [
+        "Build V4 pass after namespacing BDGKL ILDasm global data labels in merge_toado.cs.",
+        "AutoCAD 2021 BKL_LAYER_PROFILE_042_PASS: save/reopen profile, preserve qualified identities across duplicate suffixes, isolate different DWGs, respect selected wall/door/text layers, exclude unrelated wire layer.",
+        "A1 fallback TEST_XREF_A1_042_PASS (17 regions, 12 unnamed, T1.1 diagnostic 37.0936 m²) and ZONE_LSP_LOAD_PASS.",
+        "Independent Codex GPT-6 Astra reviewed updated qualified matching and merge change, no actionable issue remaining."
+      ],
+      "fixture": "TEST/TASK-0042/step1-layers/TestLayers042.cs",
+      "next": "Desktop preview and tag naming on the open CAP_DIEN.dwg are step 2; build trial has not been installed."
     }
   },
   "limitations": [
