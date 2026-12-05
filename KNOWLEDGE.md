@@ -51,3 +51,7 @@
 - **Phát hiện**: Khi đóng gói `27. TVXD.BG V27`, bộ cài `CAI_DAT.exe` báo `CHUA CAI XONG: Unlisted payload file: MEPS060/LIBRARY_0_6/catalog.json.bak` do thư mục `products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY_0_6/` còn sót 24 file `.bak` không có trong `SHA256SUMS.json`.
 - **Quy tắc**: Trước khi bàn giao bất kỳ bản mới nào vào `D:\OneDrive\TuanPa_AI\OUTPUT\`, **bắt buộc** kiểm tra đối chiếu toàn bộ file thực tế trong `MEPS060\` với `SHA256SUMS.json` (`Unlisted=0` và `Mismatch=0`), không để sót file `.bak` hoặc file lạ ngoài manifest.
 - **Bằng chứng**: Kiểm toán `27. TVXD.BG V27` tìm ra đúng 24 file `.bak` unlisted (`0` mismatch trên 356 mục); sau khi xóa ở cả `TVXD.BG_V4\MEPS060` và `27. TVXD.BG V27\MEPS060`, chạy lại kiểm tra đạt `Unlisted=0 Mismatch=0`.
+
+### MEPS / Vùng bóc A1: dò lớp theo block nguồn đã chọn
+
+Layer của bản điện đã bind có tiền tố nguồn, còn layer 0 trong block kế thừa layer của block chèn. Dò theo block nguồn và giữ tên layer đầy đủ để tránh lấy nhầm lớp đồng tên ở Xref khác. Kiểm hồi quy với `products/meps/test/TestZoneRepair042.cs` trên AutoCAD 2021. TASK-0042, commit `6295032fc0e739662a1731b02e3f82c98069a2b0`.

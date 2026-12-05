@@ -228,6 +228,33 @@
         "Cross-boundary route allocation and final review of the corridor, lobby, and washbasin areas remain open."
       ],
       "next_action": "Owner tests INPUT BKL / VUNG BOC against the open A1 DWG and checks the exported BDGKL rows."
+    },
+    "v36_trial": {
+      "application_commit": "6295032fc0e739662a1731b02e3f82c98069a2b0",
+      "writer": "Codex",
+      "base_package": "TVXD.BG V35",
+      "package": "D:/OneDrive/TuanPa_AI/OUTPUT/35. TVXD.BG V36",
+      "dll_sha256": "a23d1d0d821bebb9d123ff1db6cc25ae1901b60d0b5c451da3146b4a12dccc17",
+      "decision": "Automatically suggest layers from the selected source. Show only suggested or selected layers in the compact picker. Open regions use explicit temporary guide segments in the scan. Existing DWG layer profiles still override suggestions.",
+      "evidence": [
+        "RTK AutoCAD status and DLL hash confirmed V35 on the open CAP_DIEN.dwg. Bounds and default-layer failures reproduced with DBMOD=0.",
+        "build_v4.cmd pass",
+        "AutoCAD 2021: BKL_LAYER_PROFILE_042_PASS, V36_GUIDE_PASS, V36_INHERITED_LAYER_PASS, V36_A1_DEFAULT_PASS (40 closed proposals, nine named, two separate WC candidates)",
+        "Node tests: 19 passed; type-check passed; workflow:check reported existing findings in other tasks",
+        "Installer payload validator and final delivered DLL hash pass; 295 manifest entries"
+      ],
+      "review": {
+        "actor": "Independent Codex GPT-6.2 Astra",
+        "findings": [
+          "Keep manually chosen roles available in the expanded picker",
+          "Inherit the selected block reference layer for layer 0 geometry"
+        ],
+        "status": "Both resolved and reviewed again on the final diff. Gemini Antigravity denied headless read permission. Legacy Gemini CLI rejected the client."
+      },
+      "limitations": [
+        "A1 WC contours still require comparison against the approved contours. Actual lobby/corridor guides and V36 desktop UI have not been approved. No automatic splitting of takeoff routes between regions."
+      ],
+      "next": "Owner installs V36 trial and checks source selection, WC contours, and explicit closure guides on A1."
     }
   },
   "limitations": [
