@@ -145,6 +145,15 @@
         "The corridor seed reached the edge of the local crop. Hallway extents require a complete floor scope, and any unclosed ends require review."
       ],
       "next_action": "Use selected floor/view identity, traverse nested architecture with transforms, use room annotation center, filter the selected architectural layers, and validate boundaries before saving. Preserve area identity across lighting and power views. Keep this separate from future duct takeoff."
+    },
+    "clean_a1_probe": {
+      "base_checkpoint": "b6d148d037021fed609c828a44984731977265bd",
+      "source": "Owner-designated clean XR.NHA A1.dwg, temporary read-only copy, millimetres.",
+      "native": "AutoCAD 2021 direct extraction: six labels on A-Text at floor 1. TraceBoundary from filtered extracted architecture gave P. GIAO DICH 38.240 m², P. TT TO KD 37.633 m², BAO VE 5.685 m². Two KHO, DE XE and three hallway seeds yielded no native polyline.",
+      "preview": "20 mm occupancy grid produced tentative outlines for two separate KHO positions and one identical 65.31 m² hallway region from five seeds. DE XE reached the crop edge. Raster area is approximate and not approved.",
+      "gap_check": "Extending each sampled segment outward up to 10 mm did not close either warehouse or hallway; it lost the original confirmed security-room outline. Do not apply a global extension.",
+      "xref_match": "505/505 filtered geometry segments in the T1.1 crop agreed after the measured translation in three electrical instances, including the lighting view with no shift and the power views shifted in Y by -87836.131 and -90278.424 mm.",
+      "limits": "Only T1.1 geometry cross-checked with electrical attachment; hallway proposal and two warehouses need reviewed opening handling. No production change or release."
     }
   },
   "limitations": [
@@ -154,6 +163,6 @@
     "AutoCAD Core Console terminated with a stack overflow during the attempted modal-dialog screenshot; photos show rendered WinForms tab and native preview renderer separately. Interactive dialog and doors on A1 still require Desktop verification.",
     "The V33 predecessor regression writes LAST_INPUT.meps-input.json in user local app data. Current and .bak both contain synthetic WC-01 test data. A verified earlier user template was unavailable. Future runs must isolate or snapshot and restore this test side effect."
   ],
-  "next_action": "Add the A1 architectural-source mode to the zone button and verify room plus hallway on the full floor view before release. User reviews demo first.",
+  "next_action": "Implement clean architectural Xref as boundary source; keep both KHO identities by position, allow one hallway seed, compare selected placement transform, and request review for gaps before writing any boundary. User sees demo before packaging.",
   "result_commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
 }
