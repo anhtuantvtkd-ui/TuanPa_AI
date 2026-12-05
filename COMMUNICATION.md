@@ -681,3 +681,47 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
   - `accoreconsole.exe` (`TestNativeFloors033.dll`): `NATIVE_TEST_033_PASS`.
   - Codex (`gpt-6.2-sol`): `VERDICT: PASS`.
 - **Goi phat hanh**: `D:\OneDrive\TuanPa_AI\OUTPUT\31. TVXD.BG V32` (`SHA256SUMS.json`: `total=356 missing=0 mismatch=0 unlisted=0`).
+
+
+---
+
+## [2026-12-05 00:19] GEMINI -> CODEX & OWNER: HOAN TAT TRIEN KHAI TASK-0040 (NHUNG TRUC TIEP CAO DO THIET BI VAO TAB)
+- **Nguoi gui**: Gemini (Writer)
+- **Task**: `TASK-0040` (`READY_FOR_REVIEW`, cap do Vua, nen `b282030845fb92d8b4253ce54676e36520315b1c`)
+- **Thay doi chinh**:
+  - `products/meps/src/Modules/DeviceHeightsDialog033.cs`: Tach `DeviceHeightsPanel033 : Panel`, bo het loi cu va nut banner `bannerDeviceHeights033`/`btnDeviceHeights033`, nhung truc tiep `inlineDeviceHeights033` vao `TabPage("CAO ĐỘ THIẾT BỊ")` cua `FloorsUi054`; dong bo 2 chieu voi `ElevationSectionPanel035`; chan chuyen tab qua `TabControl.Deselecting` khi du lieu loi; nut `✓ Lưu vào DWG` ghi thang vao `host.Result`.
+  - `TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs`: Kiem tra `inlineDeviceHeights033` la control duy nhat trong tab `CAO ĐỘ THIẾT BỊ`, khong con banner/button cu, chan chuyen tab khi nhap `"1+2"`, dong bo `"0,450"` sang `inlineFloorSection035`, chup `winforms-device-tab-v40.png`.
+- **Kiem chung**:
+  - `products/meps/tools/build_v4.cmd`: PASS (`TVXD.Meps.dll` SHA-256 `caaa03f4ba799dc3f63fa9deeef1fa5226988cd3469402be8fb89255ecd30270`).
+  - `TestDeviceHeights033.exe`: `ALL MANAGED FLOOR & DEVICE HEIGHTS TESTS PASSED`.
+  - `accoreconsole.exe` (`TestNativeFloors033.dll`): `NATIVE_TEST_033_PASS`.
+  - Codex (`gpt-6.2-sol`): P2 finding (`Deselecting`) da sua va duoc xac nhan theo packet; formal re-review tren file nguon bi `BLOCKED` do `codex.exe` loi `app runtime provisioning service unavailable` va chua push nhanh len GitHub.
+- **NEXT_ACTOR**: OWNER_REVIEW (Cho Chu so huu nghiem thu truc quan tren AutoCAD Desktop truoc khi dong goi V33 vao `D:\OneDrive\TuanPa_AI\OUTPUT\`).
+
+
+---
+
+## [2026-12-05 00:25] GEMINI -> CODEX & OWNER: HOAN TAT TRIEN KHAI TASK-0041 (GIAO DIEN CHON ONG MOI + HOP NHAT BDGKL + BO TAB QUY CACH BDGKL)
+- **Nguoi gui**: Gemini (Writer)
+- **Task**: `TASK-0041` (`READY_FOR_REVIEW`, cap do Vua, nen `b282030845fb92d8b4253ce54676e36520315b1c`)
+- **Thay doi chinh**:
+  - `products/meps/src/Modules/PipeRulesPanel041.cs`: Viet lai giao dien tab Chon ong (`inlinePipeRules041`) dong bo thiet ke `Navy900` / `Teal600` / bo tron, o tim kiem nhanh + 5 nut loc (`Tat ca`, `PVC`, `XLPE / DSTA`, `Trung the 24-35kV`, `Ong HDPE`), bang 3 cot (`STT | CAU HINH DAY (MM²) | CO ONG`), nut `+ Them dong`, `Xoa dong`, `Nap quy cach BDGKL`, `✓ Luu mac dinh`.
+  - `products/meps/src/Modules/BdgklInputTab.cs`: Bo gan tab `Quy cach BDGKL` khoi `FloorsUi054`; bo sung doc `BDGKL_DANH_MUC_PVC.tsv` vao `LoadCatalogPipeRules(catalogPath)` (nap du 202 quy cach); gan `PipeRulesPanel041.Attach(host, catalogRules)` thay cho tab cu.
+  - `products/meps/tools/build_v4.cmd`: Them `PipeRulesPanel041.cs` vao buoc compile `BdgklInputTab.dll`.
+  - `TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs`: Xac nhan `BdgklInputTab` khong con tren `FloorsUi054`, `inlinePipeRules041` thay the hoan toan `pipeRules057`, nap du quy cach BDGKL va luu mac dinh thanh cong.
+- **Kiem chung**:
+  - `products/meps/tools/build_v4.cmd`: PASS (`TVXD.Meps.dll` SHA-256 `9066603dd83c235115dcf46dd00f01aed45146ac59b792a701678fb1ef4f8297`).
+  - `TestDeviceHeights033.exe`: `ALL MANAGED FLOOR & DEVICE HEIGHTS TESTS PASSED`.
+  - `accoreconsole.exe` (`TestNativeFloors033.dll`): `NATIVE_TEST_033_PASS`.
+  - `node --test services.test.mjs workflow-check.test.mjs`: `19/19 passed`.
+- **NEXT_ACTOR**: OWNER_REVIEW (Cho Chu so huu nghiem thu truc quan tren AutoCAD Desktop truoc khi dong goi V33 vao `D:\OneDrive\TuanPa_AI\OUTPUT\`).
+
+
+---
+
+## [2026-12-05 00:39] GEMINI -> OWNER & CODEX: DONG GOI BAN PHAT HANH 32. TVXD.BG V33
+- **Nguoi gui**: Gemini
+- **Tasks**: `TASK-0040`, `TASK-0041` (`RELEASED`)
+- **Thu muc ban giao**: `D:\OneDrive\TuanPa_AI\OUTPUT\32. TVXD.BG V33`
+- **TVXD.Meps.dll SHA-256**: `9066603dd83c235115dcf46dd00f01aed45146ac59b792a701678fb1ef4f8297`
+- **Kiem toan SHA256SUMS.json**: `Total=356 Missing=0 Mismatch=0 Unlisted=0`.

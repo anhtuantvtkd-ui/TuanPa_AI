@@ -87,10 +87,56 @@ public sealed class TestNativeFloors033
                 }
 
                 var banner = host.Controls.Find("bannerDeviceHeights033", true).FirstOrDefault();
-                if (banner == null) throw new InvalidOperationException("Missing bannerDeviceHeights033 in FloorsUi054 tab");
+                if (banner != null) throw new InvalidOperationException("Legacy bannerDeviceHeights033 should NOT exist");
+                var devTopBtn = host.Controls.Find("btnDeviceHeights033", true).FirstOrDefault();
+                if (devTopBtn != null) throw new InvalidOperationException("Legacy btnDeviceHeights033 should NOT exist");
+
+                var inlineDevice = host.Controls.Find("inlineDeviceHeights033", true).FirstOrDefault() as DeviceHeightsPanel033;
+                if (inlineDevice == null) throw new InvalidOperationException("Missing inlineDeviceHeights033 in CAO ĐỘ THIẾT BỊ tab");
+                var deviceTab = inlineDevice.Parent as TabPage;
+                if (deviceTab == null || deviceTab.Controls.Count != 1)
+                    throw new InvalidOperationException("CAO ĐỘ THIẾT BỊ tab must contain only inlineDeviceHeights033 (legacy core removed)");
+
+                var tabCtrl = deviceTab.Parent as TabControl;
+                if (tabCtrl != null)
+                {
+                    tabCtrl.SelectedTab = deviceTab;
+                    Application.DoEvents();
+                    if (!inlineDevice.Visible) throw new InvalidOperationException("inlineDeviceHeights033 must be visible when CAO ĐỘ THIẾT BỊ tab is selected");
+                    using (var bmpDev = new System.Drawing.Bitmap(host.Width, host.Height))
+                    {
+                        host.DrawToBitmap(bmpDev, new System.Drawing.Rectangle(0, 0, host.Width, host.Height));
+                        bmpDev.Save(@"D:\TuanPa_AI\TEST\demo-cao-do-thiet-bi\winforms-device-tab-v40.png", System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                    // Verify invalid edit blocks tab switch and valid edit syncs to inlineSection on tab switch
+                    const BindingFlags dflags = BindingFlags.Instance | BindingFlags.NonPublic;
+                    var edMap = (System.Collections.Generic.Dictionary<string, TextBox>)typeof(DeviceHeightsPanel033)
+                        .GetField("editorBoxes", dflags).GetValue(inlineDevice);
+                    var ocBox = edMap[dOc.id];
+                    ocBox.Text = "1+2";
+                    tabCtrl.SelectedIndex = 0;
+                    Application.DoEvents();
+                    if (tabCtrl.SelectedTab != deviceTab)
+                        throw new InvalidOperationException("Invalid edit in inlineDeviceHeights033 must block tab switch");
+                    ocBox.Text = "0,450";
+                    tabCtrl.SelectedIndex = 0;
+                    Application.DoEvents();
+                    if (tabCtrl.SelectedTab == deviceTab)
+                        throw new InvalidOperationException("Valid edit in inlineDeviceHeights033 should allow tab switch");
+                    if (inlineSection.ResultModel.Height(dOc.id, null) != 0.450m)
+                        throw new InvalidOperationException("Edited device height 0.450m did not sync to inlineFloorSection035 on tab switch");
+                    // Restore 0.400m
+                    tabCtrl.SelectedTab = deviceTab;
+                    Application.DoEvents();
+                    edMap = (System.Collections.Generic.Dictionary<string, TextBox>)typeof(DeviceHeightsPanel033)
+                        .GetField("editorBoxes", dflags).GetValue(inlineDevice);
+                    edMap[dOc.id].Text = "0,400";
+                    tabCtrl.SelectedIndex = 0;
+                    Application.DoEvents();
+                }
 
                 var specTab = host.Controls.Find("BdgklInputTab", true).FirstOrDefault();
-                if (specTab == null) throw new InvalidOperationException("Missing BdgklInputTab on FloorsUi054");
+                if (specTab != null) throw new InvalidOperationException("Legacy BdgklInputTab should NOT exist on FloorsUi054");
 
                 // Exercise pending host grid edit + shared bridge CommitAndReadHost -> ApplyHostResult while host remains open
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -249,16 +295,18 @@ public sealed class TestNativeFloors033
                     host3.Show();
                     Application.DoEvents();
 
-                    var pipeGrid = host3.Controls.Find("pipeGrid057", true).FirstOrDefault() as DataGridView;
-                    if (pipeGrid == null || pipeGrid.Rows.Count != 125)
-                        throw new InvalidOperationException("CHỌN ỐNG should auto-load 125 filtered Chon ong tinh toan rows when file missing (got " + (pipeGrid == null ? -1 : pipeGrid.Rows.Count) + ")");
+                    var pipeView = host3.Controls.Find("pipeGridView041", true).FirstOrDefault() as DataGridView;
+                    if (pipeView == null || pipeView.Rows.Count < 125)
+                        throw new InvalidOperationException("CHỌN ỐNG should auto-load >= 125 BDGKL rows when file missing (got " + (pipeView == null ? -1 : pipeView.Rows.Count) + ")");
                     var tabs3 = host3.Controls.OfType<SplitContainer>().SelectMany(s => s.Panel2.Controls.OfType<TabControl>()).FirstOrDefault();
                     var pipeTab3 = host3.Controls.Find("pipeRules057", true).FirstOrDefault() as TabPage;
+                    if (pipeTab3 == null || pipeTab3.Controls.Count != 1 || pipeTab3.Controls[0].Name != "inlinePipeRules041")
+                        throw new InvalidOperationException("pipeRules057 must contain only inlinePipeRules041");
                     if (tabs3 != null && pipeTab3 != null) { tabs3.SelectedTab = pipeTab3; Application.DoEvents(); }
                     using (var bmp = new System.Drawing.Bitmap(host3.Width, host3.Height))
                     {
                         host3.DrawToBitmap(bmp, new System.Drawing.Rectangle(0, 0, host3.Width, host3.Height));
-                        bmp.Save(@"D:\TuanPa_AI\TEST\demo-cao-do-thiet-bi\winforms-chon-ong-v30.png", System.Drawing.Imaging.ImageFormat.Png);
+                        bmp.Save(@"D:\TuanPa_AI\TEST\demo-cao-do-thiet-bi\winforms-pipe-tab-v41.png", System.Drawing.Imaging.ImageFormat.Png);
                     }
                     host3.Close();
                 }
@@ -275,8 +323,8 @@ public sealed class TestNativeFloors033
                     host4.Show();
                     Application.DoEvents();
 
-                    var pipeGrid4 = host4.Controls.Find("pipeGrid057", true).FirstOrDefault() as DataGridView;
-                    if (pipeGrid4 == null || pipeGrid4.Rows.Count != 1)
+                    var pipeView4 = host4.Controls.Find("pipeGridView041", true).FirstOrDefault() as DataGridView;
+                    if (pipeView4 == null || pipeView4.Rows.Count != 1)
                         throw new InvalidOperationException("Existing custom pipe file should keep 1 row on open");
 
                     var tabs4 = host4.Controls.OfType<SplitContainer>().SelectMany(s => s.Panel2.Controls.OfType<TabControl>()).FirstOrDefault();
@@ -289,15 +337,19 @@ public sealed class TestNativeFloors033
                     loadBtn.PerformClick();
                     Application.DoEvents();
 
-                    if (pipeGrid4.Rows.Count != 125)
-                        throw new InvalidOperationException("Merge from BDGKL should yield 125 unique rows (got " + pipeGrid4.Rows.Count + ")");
-                    if (!object.Equals(pipeGrid4.Rows[0].Cells[1].Value, "D20"))
+                    if (pipeView4.Rows.Count < 125)
+                        throw new InvalidOperationException("Merge from BDGKL should yield >= 125 unique rows (got " + pipeView4.Rows.Count + ")");
+                    if (!object.Equals(pipeView4.Rows[0].Cells[2].Value, "D20"))
                         throw new InvalidOperationException("Existing custom override D20 should be preserved during merge");
 
-                    var savePipesMethod = typeof(FloorsUi054).GetMethod("SavePipes", BindingFlags.Instance | BindingFlags.NonPublic);
-                    bool saved = (bool)savePipesMethod.Invoke(host4, null);
-                    if (!saved)
-                        throw new InvalidOperationException("SavePipes failed after merging BDGKL catalog");
+                    var saveBtn4 = host4.Controls.Find("btnSavePipes041", true).FirstOrDefault() as Button;
+                    if (saveBtn4 == null) throw new InvalidOperationException("Missing btnSavePipes041");
+                    saveBtn4.PerformClick();
+                    Application.DoEvents();
+
+                    var hostGrid4 = (DataGridView)typeof(FloorsUi054).GetField("pipes", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(host4);
+                    if (hostGrid4 == null || hostGrid4.Rows.Count != pipeView4.Rows.Count)
+                        throw new InvalidOperationException("Host pipes grid count mismatch after save");
                     host4.Close();
                 }
             }

@@ -56,6 +56,78 @@ namespace Tvxd.Meps
 
     public sealed class DeviceHeightsDialog033 : Form
     {
+        private readonly DeviceHeightsPanel033 panel;
+
+        public Floors054 ResultModel { get { return panel.ResultModel; } }
+
+        public static void Attach(FloorsUi054 host)
+        {
+            if (host == null) return;
+            var tabs = FloorsHostBridge034.FindTabControl(host);
+            if (tabs == null) return;
+            var deviceTab = tabs.TabPages.Cast<TabPage>()
+                .FirstOrDefault(t => string.Equals(t.Text, "CAO ĐỘ THIẾT BỊ", StringComparison.OrdinalIgnoreCase));
+            if (deviceTab == null || deviceTab.Controls.Cast<Control>().Any(c => c.Name == "inlineDeviceHeights033"))
+                return;
+
+            foreach (Control oldCtrl in deviceTab.Controls.Cast<Control>().ToList())
+                oldCtrl.Visible = false;
+            deviceTab.Controls.Clear();
+            deviceTab.Padding = new Padding(0);
+
+            var inlinePanel = new DeviceHeightsPanel033(host)
+            {
+                Name = "inlineDeviceHeights033",
+                Dock = DockStyle.Fill
+            };
+            deviceTab.Controls.Add(inlinePanel);
+
+            host.MinimumSize = new Size(Math.Max(host.MinimumSize.Width, 1080), Math.Max(host.MinimumSize.Height, 620));
+            if (host.Width < 1140) host.Width = 1140;
+            if (host.Height < 660) host.Height = 660;
+        }
+
+        public DeviceHeightsDialog033(Floors054 source, string initialFloorId, string initialRoomId)
+        {
+            Text = "INPUT BKL / Cao độ thiết bị";
+            ClientSize = new Size(1080, 636);
+            MinimumSize = new Size(920, 560);
+            StartPosition = FormStartPosition.CenterParent;
+            BackColor = Color.White;
+            Font = new Font("Segoe UI", 9f);
+
+            panel = new DeviceHeightsPanel033(source, initialFloorId, initialRoomId)
+            {
+                Dock = DockStyle.Fill
+            };
+            Controls.Add(panel);
+            if (panel.InitialFocusControl != null)
+                ActiveControl = panel.InitialFocusControl;
+        }
+
+        public DeviceHeightsDialog033(Floors054 source)
+            : this(source, null, null)
+        {
+        }
+
+        internal static void ComputeCalloutLabelPositions(IList<PlottedDevice033> sortedTopToBottom, float minGap, float minTopY, float maxBottomY)
+        {
+            DeviceHeightsPanel033.ComputeCalloutLabelPositions(sortedTopToBottom, minGap, minTopY, maxBottomY);
+        }
+
+        public static void CopyRoomHeights(Floors054 targetModel, string sourceRoomId, IEnumerable<string> destinationRoomIds, bool overwriteInherited)
+        {
+            DeviceHeightsPanel033.CopyRoomHeights(targetModel, sourceRoomId, destinationRoomIds, overwriteInherited);
+        }
+
+        public static DeviceVisualStyle033 ClassifyDevice(string name)
+        {
+            return DeviceHeightsPanel033.ClassifyDevice(name);
+        }
+    }
+
+    public sealed class DeviceHeightsPanel033 : System.Windows.Forms.Panel
+    {
         private static readonly Color Navy900 = Color.FromArgb(15, 37, 68);
         private static readonly Color Navy800 = Color.FromArgb(22, 50, 92);
         private static readonly Color Navy700 = Color.FromArgb(30, 58, 95);
@@ -77,13 +149,16 @@ namespace Tvxd.Meps
         private static readonly Color DangerRed = Color.FromArgb(185, 28, 28);
         private static readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
 
-        private readonly Floors054 model;
+        private readonly FloorsUi054 host;
+        private Floors054 model;
         private bool roomMode;
         private string selectedFloorId;
         private string selectedRoomId;
         private string selectedDeviceId;
         private bool matrixViewActive;
         private bool suppressEvents;
+        private bool syncingFromHost;
+        private bool committingToHost;
 
         private Label headerScopePill;
         private Button btnModeCommon;
@@ -116,44 +191,32 @@ namespace Tvxd.Meps
         private readonly HashSet<string> dirtyEditors = new HashSet<string>();
 
         public Floors054 ResultModel { get { return model; } }
+        internal Control InitialFocusControl { get; private set; }
 
-        public static void Attach(FloorsUi054 host)
+        internal DeviceHeightsPanel033(FloorsUi054 hostForm)
         {
-            if (host == null) return;
-            FloorsHostBridge034.AddTopBarButton(host, "btnDeviceHeights033", "CAO ĐỘ THIẾT BỊ",
-                Teal600, delegate { OpenFromHost(host); });
-            FloorsHostBridge034.AddTabBanner(host, "CAO ĐỘ THIẾT BỊ", "bannerDeviceHeights033",
-                "Mở giao diện Cao độ thiết bị mới (Mặt cắt & So sánh phòng)", Teal600, delegate { OpenFromHost(host); });
+            if (hostForm == null) throw new ArgumentNullException("hostForm");
+            host = hostForm;
+            int floorIdx;
+            string roomId;
+            Floors054 live;
+            if (!FloorsHostBridge034.CommitAndReadHost(host, out live, out floorIdx, out roomId) || live == null)
+            {
+                live = ReadLiveModelSafe() ?? Floors054.New();
+                floorIdx = 0;
+                roomId = null;
+            }
+            string initFloorId = (floorIdx >= 0 && floorIdx < live.floors.Count) ? live.floors[floorIdx].id : live.floors[0].id;
+            InitializeState(live, initFloorId, roomId);
+            HookHostSync();
         }
 
-        private static void OpenFromHost(FloorsUi054 host)
+        public DeviceHeightsPanel033(Floors054 source, string initialFloorId, string initialRoomId)
         {
-            try
-            {
-                Floors054 copy;
-                int floorIdx;
-                string roomId;
-                if (!FloorsHostBridge034.CommitAndReadHost(host, out copy, out floorIdx, out roomId))
-                    return;
-
-                using (var dlg = new DeviceHeightsDialog033(copy, copy.floors[floorIdx].id, roomId))
-                {
-                    if (dlg.ShowDialog(host) != DialogResult.OK) return;
-                    int returnFloorIdx = dlg.ResultModel.floors.FindIndex(f => f.id == dlg.selectedFloorId);
-                    if (returnFloorIdx < 0) returnFloorIdx = 0;
-                    string returnRoomId = dlg.roomMode ? dlg.selectedRoomId : null;
-                    FloorsHostBridge034.ApplyHostResult(host, dlg.ResultModel, returnFloorIdx, returnRoomId,
-                        "ĐÃ CẬP NHẬT CAO ĐỘ THIẾT BỊ. BẤM LƯU VÀO DWG ĐỂ GHI BẢN VẼ.");
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(host, ex.GetBaseException().Message, "INPUT BKL / Cao độ thiết bị",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+            InitializeState(source, initialFloorId, initialRoomId);
         }
 
-        public DeviceHeightsDialog033(Floors054 source, string initialFloorId, string initialRoomId)
+        private void InitializeState(Floors054 source, string initialFloorId, string initialRoomId)
         {
             if (source == null) throw new ArgumentNullException("source");
             model = source.Clone();
@@ -184,20 +247,114 @@ namespace Tvxd.Meps
             RefreshAll();
             TextBox initDevBox;
             if (!string.IsNullOrEmpty(selectedDeviceId) && editorBoxes.TryGetValue(selectedDeviceId, out initDevBox))
-                ActiveControl = initDevBox;
+                InitialFocusControl = initDevBox;
         }
 
-        public DeviceHeightsDialog033(Floors054 source)
-            : this(source, null, null)
+        private void HookHostSync()
         {
+            var tabs = FloorsHostBridge034.FindTabControl(host);
+            if (tabs != null)
+            {
+                tabs.Deselecting += delegate(object s, TabControlCancelEventArgs e)
+                {
+                    var myTab = Parent as TabPage;
+                    if (myTab != null && e.TabPage == myTab && !syncingFromHost)
+                    {
+                        if (!CommitAllPendingInputs())
+                        {
+                            e.Cancel = true;
+                            return;
+                        }
+                        PushModelToHostIfAttached();
+                    }
+                };
+            }
+            VisibleChanged += delegate
+            {
+                if (Visible && !committingToHost)
+                {
+                    SyncFromHost();
+                }
+            };
+        }
+
+        private Floors054 ReadLiveModelSafe()
+        {
+            try
+            {
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var live = typeof(FloorsUi054).GetField("data", flags).GetValue(host) as Floors054;
+                if (live == null) return null;
+                var copy = live.Clone();
+                var datumBox = typeof(FloorsUi054).GetField("datum", flags).GetValue(host) as TextBox;
+                decimal dVal;
+                if (datumBox != null && decimal.TryParse(datumBox.Text.Trim().Replace(',', '.'),
+                    NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out dVal))
+                    copy.datum = dVal;
+                return copy;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public void SyncFromHost()
+        {
+            if (host == null || syncingFromHost) return;
+            syncingFromHost = true;
+            try
+            {
+                var latest = ReadLiveModelSafe();
+                if (latest == null) return;
+                latest.SeedDevices();
+                latest.Validate();
+                model = latest;
+
+                if (string.IsNullOrEmpty(selectedFloorId) || !model.floors.Any(f => f.id == selectedFloorId))
+                    selectedFloorId = model.floors[0].id;
+                var fl = model.floors.First(f => f.id == selectedFloorId);
+                if (string.IsNullOrEmpty(selectedRoomId) || !fl.rooms.Any(r => r.id == selectedRoomId))
+                    selectedRoomId = fl.rooms.Count > 0 ? fl.rooms[0].id : null;
+                if (string.IsNullOrEmpty(selectedDeviceId) || !model.devices.Any(d => d.id == selectedDeviceId))
+                    selectedDeviceId = model.devices.Count > 0 ? model.devices[0].id : null;
+
+                dirtyEditors.Clear();
+                RefreshAll();
+            }
+            finally
+            {
+                syncingFromHost = false;
+            }
+        }
+
+        private void PushModelToHostIfAttached()
+        {
+            if (host == null || syncingFromHost || committingToHost) return;
+            committingToHost = true;
+            try
+            {
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var copy = model.Clone();
+                typeof(FloorsUi054).GetField("data", flags).SetValue(host, copy);
+                var inlineSection = host.Controls.Find("inlineFloorSection035", true).FirstOrDefault() as ElevationSectionPanel035;
+                if (inlineSection != null)
+                    inlineSection.SyncFromHost(true, true);
+            }
+            finally
+            {
+                committingToHost = false;
+            }
+        }
+
+        private IWin32Window DialogOwner()
+        {
+            var f = FindForm();
+            return (IWin32Window)f ?? this;
         }
 
         private void BuildLayout()
         {
-            Text = "INPUT BKL / Cao độ thiết bị";
-            ClientSize = new Size(1080, 636);
-            MinimumSize = new Size(920, 560);
-            StartPosition = FormStartPosition.CenterParent;
             BackColor = Color.White;
             Font = new Font("Segoe UI", 9f);
 
@@ -223,7 +380,7 @@ namespace Tvxd.Meps
                 Padding = new Padding(0),
                 BackColor = Slate300
             };
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 498));
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 488));
             body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
             body.Controls.Add(BuildLeftPanel(), 0, 0);
@@ -238,7 +395,6 @@ namespace Tvxd.Meps
             var header = new System.Windows.Forms.Panel
             {
                 Dock = DockStyle.Fill,
-                Width = 1080,
                 BackColor = Navy900,
                 Padding = new Padding(16, 8, 16, 8)
             };
@@ -264,9 +420,7 @@ namespace Tvxd.Meps
                 TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Navy800,
                 ForeColor = Color.FromArgb(226, 232, 240),
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(header.Width - 212, 13)
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
             };
             headerScopePill.Paint += delegate(object s, PaintEventArgs e)
             {
@@ -282,15 +436,22 @@ namespace Tvxd.Meps
                 TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Color.FromArgb(19, 78, 74),
                 ForeColor = Color.FromArgb(204, 251, 241),
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(header.Width - 436, 13)
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
             };
             unitPill.Paint += delegate(object s, PaintEventArgs e)
             {
                 using (var pen = new Pen(Teal500, 1))
                     e.Graphics.DrawRectangle(pen, 0, 0, unitPill.Width - 1, unitPill.Height - 1);
             };
+
+            Action layoutPills = delegate
+            {
+                int w = header.ClientSize.Width;
+                headerScopePill.Location = new Point(Math.Max(title.Right + 12, w - headerScopePill.Width - 16), 13);
+                unitPill.Location = new Point(Math.Max(title.Right + 12, headerScopePill.Left - unitPill.Width - 8), 13);
+            };
+            header.Resize += delegate { layoutPills(); };
+            layoutPills();
 
             header.Controls.Add(title);
             header.Controls.Add(unitPill);
@@ -463,7 +624,7 @@ namespace Tvxd.Meps
 
             btnSave = new Button
             {
-                Text = "✓ Lưu cao độ",
+                Text = host != null ? "✓ Lưu vào DWG" : "✓ Lưu cao độ",
                 Size = new Size(124, 30),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Location = new Point(actionBar.Width - 124, 6),
@@ -732,6 +893,7 @@ namespace Tvxd.Meps
             {
                 suppressEvents = false;
             }
+            PushModelToHostIfAttached();
         }
 
         private void RefreshScopeControls()
@@ -909,7 +1071,7 @@ namespace Tvxd.Meps
                 if (model.devices.Count > 0 && !model.devices.Any(d => d.id == selectedDeviceId))
                     selectedDeviceId = model.devices[0].id;
 
-                int rowWidth = Math.Max(448, deviceListPanel.ClientSize.Width - 22);
+                int rowWidth = Math.Max(418, deviceListPanel.ClientSize.Width - 22);
                 foreach (var d in model.devices)
                 {
                     var dev = d;
@@ -1207,6 +1369,7 @@ namespace Tvxd.Meps
             {
                 suppressEvents = false;
             }
+            PushModelToHostIfAttached();
         }
 
         private bool CommitEditor(string deviceId, string rawText, bool force)
@@ -1224,6 +1387,7 @@ namespace Tvxd.Meps
                 decimal? parsed = FloorsHostBridge034.ParseStrictDecimal(rawText, false);
                 model.SetHeight(deviceId, room == null ? null : room.id, parsed);
                 dirtyEditors.Remove(deviceId);
+                PushModelToHostIfAttached();
                 return true;
             }
             catch (Exception ex)
@@ -1883,7 +2047,7 @@ namespace Tvxd.Meps
 
                 dlg.Controls.AddRange(new Control[] { info, list, overwriteCheck, applyBtn });
                 dlg.AcceptButton = applyBtn;
-                if (dlg.ShowDialog(this) == DialogResult.OK)
+                if (dlg.ShowDialog(DialogOwner()) == DialogResult.OK)
                     RefreshAll();
             }
         }
@@ -1958,7 +2122,7 @@ namespace Tvxd.Meps
                 };
                 dlg.Controls.AddRange(new Control[] { lbl, txt, ok });
                 dlg.AcceptButton = ok;
-                if (dlg.ShowDialog(this) == DialogResult.OK)
+                if (dlg.ShowDialog(DialogOwner()) == DialogResult.OK)
                     RefreshAll();
             }
         }
@@ -1969,7 +2133,7 @@ namespace Tvxd.Meps
             var fl = CurrentFloor();
             var room = CurrentRoom();
             if (room == null) return;
-            if (MessageBox.Show(this,
+            if (MessageBox.Show(DialogOwner(),
                 string.Format("Xóa phòng {0} và các cao độ riêng của phòng này?", room.name),
                 "Xác nhận xóa phòng", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 return;
@@ -2053,7 +2217,7 @@ namespace Tvxd.Meps
                 };
                 dlg.Controls.AddRange(new Control[] { lbl, txt, ok });
                 dlg.AcceptButton = ok;
-                if (dlg.ShowDialog(this) == DialogResult.OK) RefreshAll();
+                if (dlg.ShowDialog(DialogOwner()) == DialogResult.OK) RefreshAll();
             }
         }
 
@@ -2064,7 +2228,7 @@ namespace Tvxd.Meps
             if (dev == null) return;
             int count = model.floors.SelectMany(f => f.rooms).Count(r => r.heights.ContainsKey(dev.id));
             string msg = string.Format("Xóa loại \"{0}\" khỏi INPUT?\nSẽ bỏ {1} cao độ riêng của loại này trong các phòng.\nKhông xóa block trên bản vẽ.", dev.name, count);
-            if (MessageBox.Show(this, msg, "Xác nhận xóa", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
+            if (MessageBox.Show(DialogOwner(), msg, "Xác nhận xóa", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
                 return;
             model.RemoveDevice(dev.id);
             selectedDeviceId = model.devices.Count > 0 ? model.devices[0].id : null;
@@ -2077,12 +2241,29 @@ namespace Tvxd.Meps
             try
             {
                 model.Validate();
-                DialogResult = DialogResult.OK;
-                Close();
+                PushModelToHostIfAttached();
+                if (host != null)
+                {
+                    if (!host.ValidateChildren()) return;
+                    var copy = model.Clone();
+                    copy.Validate();
+                    host.Result = copy;
+                    host.DialogResult = DialogResult.OK;
+                    host.Close();
+                }
+                else
+                {
+                    var form = FindForm();
+                    if (form != null)
+                    {
+                        form.DialogResult = DialogResult.OK;
+                        form.Close();
+                    }
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Kiểm tra cao độ thiết bị", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(DialogOwner(), ex.Message, "Kiểm tra cao độ thiết bị", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

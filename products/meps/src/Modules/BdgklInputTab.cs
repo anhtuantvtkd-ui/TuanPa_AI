@@ -172,7 +172,6 @@ namespace Tvxd.Meps
         public static void AttachToFloorsForm(Form form)
         {
             if (form == null) return;
-            AttachToTabControl(FindFirstTabControl(form));
             var host = form as FloorsUi054;
             ElevationSection032.Attach(host);
             DeviceHeightsDialog033.Attach(host);
@@ -184,7 +183,7 @@ namespace Tvxd.Meps
             // Filtered from INPUT/BKL CAP DIEN DD/Chon ong tinh toan.xlsx (sheet CHỌN_ỐNG_HDPE):
             // - CU/PVC & CU/PVC/PVC up to 16mm2 with explicit prefix + mm2
             // - 4-core wires & all Cu/XLPE cables verbatim from Excel
-            return new List<PipeRule057>
+            var rules = new List<PipeRule057>
             {
                 new PipeRule057 { wire = "CU/PVC 2x(1x1.5)mm2", pipe = "D16" },
                 new PipeRule057 { wire = "CU/PVC 2x(1x1.5)-E1.5mm2", pipe = "D16" },
@@ -312,6 +311,22 @@ namespace Tvxd.Meps
                 new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x300 - 35kV", pipe = "HDPE 230/175" },
                 new PipeRule057 { wire = "Cu/XLPE/PVC/DSTA/PVC 3x400 - 35kV", pipe = "HDPE 230/175" }
             };
+            if (!string.IsNullOrEmpty(catalogPath) && File.Exists(catalogPath))
+            {
+                var seen = new HashSet<string>(rules.Select(r => PipeRules057.Key(r.wire)));
+                foreach (string line in File.ReadLines(catalogPath, Encoding.UTF8))
+                {
+                    if (line.Length == 0 || line.StartsWith("#")) continue;
+                    var parts = line.Split('\t');
+                    if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[0]) || string.IsNullOrWhiteSpace(parts[1])) continue;
+                    string w = parts[0].Trim();
+                    string p = parts[1].Trim();
+                    string k = PipeRules057.Key(w);
+                    if (!string.IsNullOrEmpty(k) && seen.Add(k))
+                        rules.Add(new PipeRule057 { wire = w, pipe = p });
+                }
+            }
+            return rules;
         }
 
         private static string ResolveCatalogPath()
@@ -391,67 +406,7 @@ namespace Tvxd.Meps
                 }
             }
 
-            var pipeTab = host.Controls.Find("pipeRules057", true).FirstOrDefault() as TabPage;
-            if (pipeTab != null)
-            {
-                var bar = pipeTab.Controls.OfType<FlowLayoutPanel>().FirstOrDefault();
-                if (bar != null && !bar.Controls.Cast<Control>().Any(c => c.Name == "btnLoadBdgklPipes037"))
-                {
-                    var loadBtn = new Button
-                    {
-                        Name = "btnLoadBdgklPipes037",
-                        Text = "NẠP QUY CÁCH BDGKL",
-                        AutoSize = false,
-                        Font = host.Font,
-                        Width = Math.Max(120, TextRenderer.MeasureText("NẠP QUY CÁCH BDGKL", host.Font).Width + 16),
-                        Height = 24,
-                        FlatStyle = FlatStyle.Flat,
-                        BackColor = Color.FromArgb(220, 233, 242),
-                        ForeColor = Color.FromArgb(35, 67, 87),
-                        Padding = new Padding(7, 2, 7, 2),
-                        Margin = new Padding(3),
-                        Cursor = Cursors.Hand
-                    };
-                    loadBtn.FlatAppearance.BorderSize = 0;
-                    loadBtn.Click += delegate
-                    {
-                        pipesGrid.EndEdit();
-                        var existing = new HashSet<string>();
-                        foreach (DataGridViewRow row in pipesGrid.Rows)
-                        {
-                            string k = PipeRules057.Key(Convert.ToString(row.Cells[0].Value));
-                            if (!string.IsNullOrEmpty(k)) existing.Add(k);
-                        }
-                        int added = 0;
-                        if (loadingField != null) loadingField.SetValue(host, true);
-                        try
-                        {
-                            foreach (var r in catalogRules)
-                            {
-                                string k = PipeRules057.Key(r.wire);
-                                if (existing.Add(k))
-                                {
-                                    pipesGrid.Rows.Add(r.wire, r.pipe);
-                                    added++;
-                                }
-                            }
-                        }
-                        finally
-                        {
-                            if (loadingField != null) loadingField.SetValue(host, false);
-                        }
-                        if (added > 0 && dirtyField != null) dirtyField.SetValue(host, true);
-                        if (noticeLbl != null)
-                        {
-                            noticeLbl.Text = (added > 0
-                                ? "ĐÃ NẠP BỔ SUNG " + added + " QUY CÁCH TỪ BDGKL · BẤM LƯU MẶC ĐỊNH."
-                                : "BẢNG ĐÃ CÓ ĐỦ QUY CÁCH TỪ BDGKL.").ToUpperInvariant();
-                            noticeLbl.ForeColor = Color.Teal;
-                        }
-                    };
-                    bar.Controls.Add(loadBtn);
-                }
-            }
+            PipeRulesPanel041.Attach(host, catalogRules);
         }
 
         private static TabControl FindFirstTabControl(Control parent)

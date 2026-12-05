@@ -1,0 +1,99 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0040",
+  "title": "Thay thế hoàn toàn lõi tab CAO ĐỘ THIẾT BỊ cũ bằng giao diện Cao độ thiết bị mới (inline)",
+  "status": "RELEASED",
+  "module": "cad",
+  "risk": "medium",
+  "classification": "Vừa",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Gemini 4 Hydrogen (Medium)",
+  "reviewer": "Codex (gpt-6.2-sol)",
+  "base_commit": "b282030845fb92d8b4253ce54676e36520315b1c",
+  "branch": "task/TASK-0040-inline-device-heights-tab",
+  "scope": [
+    "products/meps/src/Modules/DeviceHeightsDialog033.cs",
+    "TEST/demo-cao-do-thiet-bi/TestDeviceHeights033.cs",
+    "TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs",
+    "work-items/TASK-0040.json"
+  ],
+  "out_of_scope": [
+    "Không sửa meps_orig.il hoặc các module ToadoPart/TagSeqPart/VietchuPart đã khóa hash",
+    "Không tự đóng gói OUTPUT/ trước khi Chủ sở hữu nghiệm thu"
+  ],
+  "sources": [
+    "products/meps/src/Modules/DeviceHeightsDialog033.cs",
+    "products/meps/src/Modules/ElevationSection032.cs",
+    "products/meps/src/Modules/FloorsHeightsUi054.cs",
+    "products/meps/src/Modules/FloorsUi054.cs"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Bỏ hoàn toàn lõi cũ của tab CAO ĐỘ THIẾT BỊ (DataGridView cũ, thanh heightScope, thanh nút + LOẠI/ĐỔI TÊN/XÓA LOẠI/DÙNG CHUNG cũ) và bỏ nút banner mở popup 'Mở giao diện Cao độ thiết bị mới...'.",
+    "Nhúng trực tiếp giao diện Cao độ thiết bị mới (DeviceHeightsPanel033) vào trong TabPage 'CAO ĐỘ THIẾT BỊ' của FloorsUi054.",
+    "Đồng bộ hai chiều giữa tab MẶT CẮT TẦNG (ElevationSectionPanel035) và tab CAO ĐỘ THIẾT BỊ (DeviceHeightsPanel033); chặn chuyển tab khi dữ liệu đang lỗi; nút lưu ghi kết quả vào DWG sạch sẽ.",
+    "Build V4, TestDeviceHeights033, native accoreconsole TestNativeFloors033 và Codex review độc lập đạt PASS."
+  ],
+  "required_checks": [
+    "build_v4",
+    "device_heights_test",
+    "native_accoreconsole",
+    "codex_review"
+  ],
+  "evidence": [
+    {
+      "check": "build_v4",
+      "status": "PASS",
+      "commit": null,
+      "reference": "cmd.exe /d /c products\\meps\\tools\\build_v4.cmd exited 0. TVXD.Meps.dll SHA256: caaa03f4ba799dc3f63fa9deeef1fa5226988cd3469402be8fb89255ecd30270. SHA256SUMS.json updated (356 items)."
+    },
+    {
+      "check": "device_heights_test",
+      "status": "PASS",
+      "commit": null,
+      "reference": "TEST\\demo-cao-do-thiet-bi\\TestDeviceHeights033.exe -> ALL MANAGED FLOOR & DEVICE HEIGHTS TESTS PASSED."
+    },
+    {
+      "check": "native_accoreconsole",
+      "status": "PASS",
+      "commit": null,
+      "reference": "accoreconsole.exe (AutoCAD 2021 R.47.0.0) test_native_033.scr -> NATIVE_TEST_033_PASS (verifies inlineDeviceHeights033 sole control in CAO ĐỘ THIẾT BỊ tab, legacy banner/button removed, invalid edit '1+2' blocks tab switch via Deselecting, valid edit '0.450' syncs to inlineFloorSection035, plus winforms-device-tab-v40.png visual check)."
+    },
+    {
+      "check": "codex_review",
+      "status": "BLOCKED",
+      "commit": null,
+      "reference": "Codex gpt-6.2-sol sessions 01a2420c-d431-79c2-b39c-c3f42aa5dff6 (1 P2 finding: tab switch could discard invalid edit, fixed via TabControl.Deselecting) and 01a2420f-ca7a-7613-a871-22656de4b917 (confirmed P2 fix addresses issue, formal re-review blocked because codex.exe local exec failed with app runtime provisioning service unavailable and TASK-0040 is not yet pushed to GitHub)."
+    }
+  ],
+  "review": {
+    "reviewer": "Codex (gpt-6.2-sol)",
+    "status": "BLOCKED",
+    "sessions": [
+      "01a2420a-eb24-7e00-90a5-fefa06471fae",
+      "01a2420c-d431-79c2-b39c-c3f42aa5dff6",
+      "01a2420f-ca7a-7613-a871-22656de4b917"
+    ],
+    "resolved_findings": [
+      "P2: Replaced VisibleChanged-only commit with TabControl.Deselecting (e.Cancel = true) so invalid edits block tab switching instead of being silently discarded."
+    ],
+    "open_findings": [
+      "Formal Codex re-review blocked on local exec sandbox failure and unpushed working tree."
+    ]
+  },
+  "approval": {
+    "approver": "Phùng Anh Tuấn",
+    "status": "APPROVED",
+    "note": "Chủ sở hữu duyệt đóng gói bản mới (32. TVXD.BG V33)."
+  },
+  "release": {
+    "version": "TVXD.BG V33",
+    "package_dir": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\32. TVXD.BG V33",
+    "artifact_sha256": "9066603dd83c235115dcf46dd00f01aed45146ac59b792a701678fb1ef4f8297",
+    "checksum_audit": "Total=356 Missing=0 Mismatch=0 Unlisted=0"
+  },
+  "limitations": [
+    "Chưa thử bấm chuột trực tiếp trên giao diện AutoCAD Desktop thực tế (mới chạy accoreconsole + render WinForms DrawToBitmap) và chưa đóng gói vào D:\\OneDrive\\TuanPa_AI\\OUTPUT\\ (chờ Chủ sở hữu duyệt).",
+    "codex.exe exec không chạy được shell cục bộ trong môi trường hiện tại (app runtime provisioning service unavailable) nên formal review trên file nguồn đầy đủ bị BLOCKED cho tới khi commit/push nhánh hoặc chạy trong phiên Codex Desktop."
+  ]
+}
