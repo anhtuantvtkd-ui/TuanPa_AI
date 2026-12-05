@@ -199,6 +199,35 @@
       ],
       "fixture": "TEST/TASK-0042/step1-layers/TestLayers042.cs",
       "next": "Desktop preview and tag naming on the open CAP_DIEN.dwg are step 2; build trial has not been installed."
+    },
+    "v35_trial": {
+      "actor": "Codex",
+      "base_package": "TVXD.BG V34",
+      "base_package_commit": "6d9b1ae32c50d3366f1c76e5b9d7a1026b74339c",
+      "application_commit": "1d7db7a337bdfd3ba53864ecc2366b9389314b69",
+      "package": "D:/OneDrive/TuanPa_AI/OUTPUT/34. TVXD.BG V35",
+      "dll_sha256": "37460ed1fb4e604e3c7bea21341904146f01dc378dd8cc24da39cf38563330d6",
+      "changed_files": [
+        "CAI_DAT.cmd",
+        "DLL_BUILD.json",
+        "HUONG_DAN.txt",
+        "MEPS060/Export-BdgklTemplate.ps1",
+        "MEPS060/MEPSA1SCAN.lsp",
+        "MEPS060/RELEASE.json",
+        "MEPS060/TVXD.Meps.dll",
+        "PHIEN_BAN.json",
+        "SHA256SUMS.json"
+      ],
+      "evidence": [
+        "AutoCAD 2021 accoreconsole.exe /i SYNTHETIC-042.dwg /s profile.scr: BKL_LAYER_PROFILE_042_PASS and V35_LISP_PASS",
+        "VerifyInstallerPayload.exe on handoff copy: INSTALLER_VALIDATE_PAYLOAD_PASS",
+        "Get-FileHash on staged and OneDrive copies: 296 files matched, including manifest with 295 entries"
+      ],
+      "limitations": [
+        "Trial for desktop acceptance. The installer was not run against the installed AutoCAD.",
+        "Cross-boundary route allocation and final review of the corridor, lobby, and washbasin areas remain open."
+      ],
+      "next_action": "Owner tests INPUT BKL / VUNG BOC against the open A1 DWG and checks the exported BDGKL rows."
     }
   },
   "limitations": [
