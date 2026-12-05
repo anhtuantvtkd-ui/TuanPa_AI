@@ -232,6 +232,7 @@ class MergeMeps {
                     writer.WriteLine("  .method assembly hidebysig static float64 ProfilePlacementScale(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database db, class Tvxd.Meps.LibEntry entry) cil managed");
                     writer.WriteLine("  { .maxstack 2");
                     foreach (var pair in HtktStandards042.Categories) {
+                        if (!pair[0].StartsWith("HTKT — ", StringComparison.Ordinal)) continue;
                         writer.WriteLine("    ldarg.1\n    ldfld string Tvxd.Meps.LibEntry::category");
                         writer.WriteLine("    ldstr " + IlText(pair[0]));
                         writer.WriteLine("    call bool [mscorlib]System.String::op_Equality(string, string)");
@@ -255,6 +256,7 @@ class MergeMeps {
                     // with T-HTKT. Other families and the legend route stay independent.
                     writer.WriteLine("    IL_0018: nop");
                     foreach (var pair in HtktStandards042.Categories) {
+                        if (!pair[0].StartsWith("HTKT — ", StringComparison.Ordinal)) continue;
                         writer.WriteLine("    ldarg.1\n    ldfld string Tvxd.Meps.LibEntry::category");
                         writer.WriteLine("    ldstr " + IlText(pair[0]));
                         writer.WriteLine("    call bool [mscorlib]System.String::op_Equality(string, string)");

@@ -9,7 +9,7 @@ namespace Tvxd.Meps
             new[] { "HTKT — TRẠM BIẾN ÁP", "E-TU" },
             new[] { "HTKT — CỘT ĐIỆN", "E-COT" },
             new[] { "HTKT — BỂ CÁP", "E-BECAP" },
-            new[] { "HTKT — TIẾP ĐỊA", "E-TIEPDIA" }
+            new[] { "E-TIEPDIA", "E-TIEPDIA" }
         };
 
         // ACI 3 and Continuous follow the electrical profile. The lineweights follow
