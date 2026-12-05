@@ -255,6 +255,27 @@
         "A1 WC contours still require comparison against the approved contours. Actual lobby/corridor guides and V36 desktop UI have not been approved. No automatic splitting of takeoff routes between regions."
       ],
       "next": "Owner installs V36 trial and checks source selection, WC contours, and explicit closure guides on A1."
+    },
+    "v37_htkt_handoff": {
+      "actor": "Codex",
+      "application_commit": "0e76411a8d953124c70846e8caf272b9e830fda7",
+      "library_commit": "db4eb62d755272c873bff4d5dc239e07da991f38",
+      "package": "D:/OneDrive/TuanPa_AI/OUTPUT/36. TVXD.BG V37",
+      "dll_sha256": "d687d1fb2869f22966e5e48dc123420cb10cb786c5527cce17a80b74dc5d79a5",
+      "evidence": [
+        "build_v4.cmd pass",
+        "AutoCAD 2021 Core Console, v37-final.scr: 49 layers; 52/52 mm and 51/52 m for both placement paths",
+        "LEGACY_LEGEND_PASS symbols=2 rows=2",
+        "BKL_LAYER_PROFILE_042_PASS",
+        "INSTALLER_VALIDATE_PAYLOAD_PASS (295 entries)"
+      ],
+      "review": "Independent Codex review identified and verified the dedicated HTKT placement route and unit-conversion fixes.",
+      "limitations": [
+        "Only the E-TIEPDIA/DASHED ground rod is rejected in meter drawings by the existing profile.",
+        "Legacy DWG kept for old legend references.",
+        "No desktop installation performed."
+      ],
+      "next": "Owner installs V37 and checks Desktop workflow."
     }
   },
   "limitations": [
