@@ -154,6 +154,11 @@
       "gap_check": "Extending each sampled segment outward up to 10 mm did not close either warehouse or hallway; it lost the original confirmed security-room outline. Do not apply a global extension.",
       "xref_match": "505/505 filtered geometry segments in the T1.1 crop agreed after the measured translation in three electrical instances, including the lighting view with no shift and the power views shifted in Y by -87836.131 and -90278.424 mm.",
       "limits": "Only T1.1 geometry cross-checked with electrical attachment; hallway proposal and two warehouses need reviewed opening handling. No production change or release."
+    },
+    "clean_a1_unlabelled": {
+      "method": "Floor crop raster connected components, 20 mm cell, 0.40 m² minimum shown in demo, filtered architectural source. Subsequent AutoCAD TRACE checks on five unlabeled seeds.",
+      "finding": "20 enclosed geometry candidates shown, including 5 source-labeled zones and 15 unlabeled shapes, not 20 rooms. Narrow wall voids are present. V02 is the previously identified hallway; V11, V12, V14 and V15 are candidate spaces around the sanitary fixtures. AutoCAD closed V14 at 0.935 m²/16 vertices; other tested seeds did not return closed polylines. Do not assign WC names or merge stalls without owner confirmation.",
+      "remaining": "Use owner-approved room names and IDs for permanent BDGKL mapping. Ask for WC grouping and two KHO codes before validating ready-to-use zones."
     }
   },
   "limitations": [
