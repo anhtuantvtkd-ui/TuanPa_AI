@@ -154,7 +154,7 @@ namespace Tvxd.Meps {
   public static ObjectId Usable(Transaction tr,Database db,string name){var id=WireCad010.Live(tr,(LayerTable)tr.GetObject(db.LayerTableId,OpenMode.ForRead),name);if(id.IsNull)throw new InvalidOperationException("Chưa có layer chuẩn "+name+".");
    var l=(LayerTableRecord)tr.GetObject(id,OpenMode.ForRead);if(l.IsOff||l.IsFrozen||l.IsLocked||l.IsDependent)throw new InvalidOperationException("Layer chuẩn "+name+" đang "+(l.IsLocked?"khóa":l.IsFrozen?"đóng băng":l.IsOff?"tắt":"phụ thuộc xref")+"; MEPS không tự bật/mở khóa. Chưa thay đổi bản vẽ.");return id;}
   static string EntityIssue(Database db,Entity e,ObjectId layer){if(e.LayerId!=layer)return e.GetType().Name+" "+e.Handle+" trên layer "+e.Layer;if(e.Color.ColorMethod!=ColorMethod.ByLayer)return e.GetType().Name+" "+e.Handle+" màu "+e.Color;
-   if(e.LinetypeId!=db.ByLayerLinetype)return e.GetType().Name+" "+e.Handle+" kiểu nét "+e.Linetype;if(e.LineWeight!=LineWeight.ByLayer)return e.GetType().Name+" "+e.Handle+" độ đậm "+(int)e.LineWeight;return null;}
+   if(e.LinetypeId!=db.ByLayerLinetype)return e.GetType().Name+" "+e.Handle+" kiểu nét "+e.Linetype;if(e.LineWeight!=LineWeight.LineWeight013)return e.GetType().Name+" "+e.Handle+" độ đậm "+(int)e.LineWeight;return null;}
   static IEnumerable<ObjectId> Children(Entity e){var br=e as BlockReference;if(br!=null)foreach(ObjectId a in br.AttributeCollection)yield return a;
    if(e is Polyline2d||e is Polyline3d||e is PolyFaceMesh||e is PolygonMesh)foreach(ObjectId v in (System.Collections.IEnumerable)e)yield return v;}
   // First object of a definition closure (entities, attribute definitions, nested attribute references, old-polyline vertices) that is not on layer with
@@ -163,8 +163,8 @@ namespace Tvxd.Meps {
     var e=tr.GetObject(id,OpenMode.ForRead) as Entity;if(e==null)continue;string w=EntityIssue(db,e,layer);if(w!=null)return w;foreach(var c in Children(e)){var x=tr.GetObject(c,OpenMode.ForRead) as Entity;if(x==null)continue;w=EntityIssue(db,x,layer);if(w!=null)return w;}}
    return null;}
   static void Paint(Transaction tr,Database db,ObjectId id,ObjectId layer){var e=tr.GetObject(id,OpenMode.ForWrite,false,true) as Entity;if(e==null)return;if(e is ProxyEntity)throw new InvalidOperationException("Khối có proxy entity, không chuẩn hoá layer được; không đặt.");
-   e.LayerId=layer;e.Color=ByLayer;e.LinetypeId=db.ByLayerLinetype;e.LineWeight=LineWeight.ByLayer;
-   var dim=e as Dimension;if(dim!=null){dim.Dimclrd=ByLayer;dim.Dimclre=ByLayer;dim.Dimclrt=ByLayer;dim.Dimltype=db.ByLayerLinetype;dim.Dimltex1=db.ByLayerLinetype;dim.Dimltex2=db.ByLayerLinetype;dim.Dimlwd=LineWeight.ByLayer;dim.Dimlwe=LineWeight.ByLayer;}
+   e.LayerId=layer;e.Color=ByLayer;e.LinetypeId=db.ByLayerLinetype;e.LineWeight=LineWeight.LineWeight013;
+   var dim=e as Dimension;if(dim!=null){dim.Dimclrd=ByLayer;dim.Dimclre=ByLayer;dim.Dimclrt=ByLayer;dim.Dimltype=db.ByLayerLinetype;dim.Dimltex1=db.ByLayerLinetype;dim.Dimltex2=db.ByLayerLinetype;dim.Dimlwd=LineWeight.LineWeight013;dim.Dimlwe=LineWeight.LineWeight013;}
    foreach(var c in Children(e).ToList())Paint(tr,db,c,layer);}
   static Database Read(string path){var db=new Database(false,true);try{db.ReadDwgFile(path,FileOpenMode.OpenForReadAndAllShare,true,"");db.CloseInput(true);return db;}catch{db.Dispose();throw;}}
   public static ObjectId FindDef(Database db,string name){using(var tr=db.TransactionManager.StartTransaction()){var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);if(!bt.Has(name))throw new InvalidOperationException("File thư viện không chứa khối "+name+".");var id=bt[name];tr.Commit();return id;}}
@@ -203,7 +203,7 @@ namespace Tvxd.Meps {
    if(metadata!=null)try{using(var dry=db.TransactionManager.StartTransaction()){metadata(dry,db);dry.Abort();}}catch(Ex ex){throw new InvalidOperationException(ex.Message+" — lỗi dữ liệu bản vẽ, chưa chèn gì; "+Rollback(db,before)+".",ex);}
    var outer=db.TransactionManager.StartTransaction();
    try{report=Ensure(db,spec.name);ObjectId lid;using(var tr=db.TransactionManager.StartTransaction()){lid=Usable(tr,db,spec.name);tr.Commit();}
-    var style=new LibraryCad06.LayerStyle012{layer=lid,signature=Standards012.BlockSignature+"|"+spec.name+"|"+Standards012.Profile,normalize=(side,sideRoot,file,n)=>NormalizeSide(side,sideRoot,file,e.name,spec,n),reuseIssue=(tr,def)=>ClosureIssue(tr,db,def,lid)};
+    var style=new LibraryCad06.LayerStyle012{layer=lid,signature=Standards012.BlockSignature+"|"+spec.name+"|"+Standards012.Profile+"+BLOCK013_049",normalize=(side,sideRoot,file,n)=>NormalizeSide(side,sideRoot,file,e.name,spec,n),reuseIssue=(tr,def)=>ClosureIssue(tr,db,def,lid)};
 #if IDENTITY015
     // The identity schema is part of the signature, so only a 015 definition of this entry is ever reused under its readable name.
     style.rootName=code;style.signature+="|"+Identity015.Schema+"_"+Identity015.Version;

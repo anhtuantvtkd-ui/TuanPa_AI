@@ -1,7 +1,7 @@
 {
   "name": "TUVANXD.BG",
   "source_commit": "f73dbdf6c78692be9d891c0944f7c2f97a9b6164",
-  "dll_sha256": "413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2",
+  "dll_sha256":  "d02191fab201d7f579c1e21566138cb917738775a1c3060947fd89e8c6165437",
   "dll_patch_20261207": "TASK-0043 b1c00d3 tren nguon R5 codex/meps-v38-r5 60e5c0a: dat ky hieu HTKT khong kem bang/chu, gan nhan sau bang T-HTKTNHAN. IL chi khac DLL goc o 5 ham HTKT. DLL goc: d8021aaaeef3f2c1369ca1d61e9a9a505bf908b375fead8ca58560d9c4129326",
   "installer_source_commit": "ed35da35ab71e1c69c5df998e4b3a32d579e9409",
   "installer_sha256": "aced5b734ab51869b089ece676a2506f77b3100edeec9688551bb30d8628f4fb",
