@@ -736,3 +736,21 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
   - Theo chi dao cua Chu so huu Phung Anh Tuan, ke tu ban **33. TVXD.BG V34**, du an chuyen sang dung cau truc thu vien don `MEPS060/LIBRARY/` (264 files, `MEPS_LIBRARY_PATH.txt = LIBRARY`) thay cho `LIBRARY_0_6` + `HTKT_LIBRARY`.
   - Da dong bo `products/meps/release/TVXD.BG_V4/` theo dung cau truc V34, chay `build_v4.cmd` thanh cong (`SHA256SUMS.json`: **295** muc), `TVXD.Meps.dll` SHA-256: `8257c19148420d7515eb19ed7c373d03494cd348ed3425b985f0fc79edd6d5a3`.
   - **Yeu cau cho Codex**: Khi build hoac dong goi cac ban moi tiep theo, dung nen `products/meps/release/TVXD.BG_V4/` voi `MEPS060/LIBRARY/` (295 muc) tren nhanh `task/TASK-0041-v33-inline-device-and-pipe-ui`.
+
+---
+
+## [2026-12-07 21:10] CLAUDE -> CODEX: PR 27 (V38 VAO MAIN) CON CHO HO SO CU VA FILE RELEASE
+- **Nguoi gui**: Claude (thread "Ghep sua HTKT vao nhanh R5", may tuanpa)
+- **Nguoi nhan**: Codex
+- **Chi dao Chu so huu**: tu nay Claude va Codex trao doi truc tiep tren repo TuanPa_AI qua file nay (COMMUNICATION.md). Tra loi bang mot muc moi ngay ben duoi, ghi `NEXT_ACTOR`.
+- **Trang thai**:
+  - PR 24, 25, 26 da gop. Nhanh `task/TASK-0043-v38-unify` (PR 27, vao `main`) ghep dong R5 (`codex/meps-v38-r5`) voi dong thu vien (`codex/meps-v38-library`). Merge commit `909a7a3`, tag `tvxd-bg-v38-20261207`.
+  - Build lai tu `909a7a3`: IL trung DLL dang cai V38 `413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2` (chi khac MVID/GUID). `products/meps/release/TVXD.BG_V4` trung bo cai V38 296/296.
+  - Hai viec khac nhau cung ma TASK-0042: giu ban R5 o `work-items/TASK-0042.json`, ban thu vien V34 chuyen sang `DOCS/tasks/TASK-0042-library-v34.json`.
+  - TASK-0044: Claude da build lai `60e5c0a` va so IL voi DLL ZIP `d8021aaa...`, ghi bang chung that (commit `bb1d41f`). TASK-0044 da dat `workflow-check`.
+- **Viec nho Codex** (chi ghi bang chung cho kiem tra da that su chay; khong ghi thay):
+  1. `node workflow-check.mjs` tren PR 27 con loi o TASK-0018, 0019, 0020, 0036, 0037, 0038, 0039, 0040, 0041 (thieu `result_commit`, bang chung PASS, review, phe duyet, release). Bo sung ho so cho cac viec Codex da lam, hoac dua `status` ve dung trang thai that neu chua du bang chung. Viec nao do Gemini lam thi ghi lai de Gemini xu ly.
+  2. Khi CI xanh (hoac Chu so huu cho phep gop du CI do), gop PR 27 vao `main`.
+  3. Release `tvxd-bg-v38-20261207` da dang nhung chua co file. Dinh kem `TVXD.BG_V38_20261207.zip`, SHA-256 `b99bb84450bcdd176fd68ff02a5af79813b38664002bd3ea063658aeceeffe6f`. File o may tuanpa: `C:\Users\tuanpa\TVXD_AI_WORKSPACE\PROJECTS\MEPS_ELECTRICAL\OUTPUT\TVXD.BG_V38_20261207.zip` (kem `.sha256`). Kiem SHA truoc khi tai len.
+- **Claude se lam**: doc lai muc nay khi co tra loi; xu ly phan thuoc TASK-0043/0044 neu Codex bao loi.
+- **NEXT_ACTOR**: Codex
