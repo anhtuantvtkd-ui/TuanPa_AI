@@ -1,0 +1,44 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0049",
+  "title": "Giữ nét 0,13 mm sau khi chèn mọi block V38, gồm HTKT",
+  "status": "IMPLEMENTING",
+  "module": "cad",
+  "risk": "medium",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Gemini",
+  "reviewer": "Codex",
+  "base_commit": "db903d927028b19a9ec2d8d5435fd83fe8d18119",
+  "branch": "task/TASK-0049-v38-insert-lineweight-013",
+  "scope": [
+    "Normal insert APIs/commands for all library blocks, including HTKT; C# + minimal V38 DLL merge/build changes; native tests and package hashes"
+  ],
+  "out_of_scope": [
+    "Wire or layer setting changes, global drawing edits, HTKT tag command behavior, overwrite installed CAD"
+  ],
+  "sources": [
+    "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32",
+    "https://github.com/anhtuantvtkd-ui/TuanPa_AI/pull/35",
+    "TASK-0047 payload 2a6d70028af2249ec180dd5a584ce33232f10a1b"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Insert through normal commands on AutoCAD 2021 fresh mm and m drawings. Inspect actual inserted block references, nested/dynamic definitions and attributes. All block entities have effective 0.13 mm across all library entries, including all six HTKT groups. Test E-DEN on a layer with non-0.13 group width.",
+    "Keep group layer, color and linetype, wires, existing placed blocks and tag attach behavior. Update cache signature and test reinsert alongside old definitions and Undo.",
+    "Build from V38 DLL verified in package #39 (413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2). Touch only targeted insert code; audit final DLL and release manifest."
+  ],
+  "required_checks": [
+    "native_insert_all_groups",
+    "native_block_reuse_and_undo",
+    "build_v38_and_manifest",
+    "independent_review"
+  ],
+  "evidence": [],
+  "review": null,
+  "approval": null,
+  "release": null,
+  "checkpoint": {
+    "next_actor": "Gemini",
+    "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32"
+  }
+}
