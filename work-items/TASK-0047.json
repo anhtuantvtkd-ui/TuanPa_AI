@@ -1,0 +1,104 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0047",
+  "title": "Đưa toàn bộ nét block thư viện V38 về 0,13 mm",
+  "status": "READY_FOR_REVIEW",
+  "module": "cad",
+  "risk": "medium",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Gemini",
+  "reviewer": "Codex",
+  "base_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
+  "branch": "task/TASK-0047-library-block-lineweight-013",
+  "scope": [
+    "products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/blocks/*.dwg",
+    "products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/catalog.json",
+    "products/meps/release/TVXD.BG_V4/SHA256SUMS.json",
+    "work-items/TASK-0047.json"
+  ],
+  "out_of_scope": [
+    "Nét dây TASK-0046, màu và kiểu nét, chuẩn layer, BDGKL, mã block, bản vẽ người dùng và bộ cài"
+  ],
+  "sources": [
+    "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32",
+    "Release tvxd-bg-v38-20261207"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Mọi DWG block thuộc thư viện V38 được kiểm và độ dày nét đối tượng về 0,13 mm; xử lý block lồng/động và thuộc tính mà giữ cấu trúc.",
+    "Chỉ ghi DWG thực sự thay đổi và cập nhật SHA-256 tương ứng; các mục hash khác giữ nguyên.",
+    "Chèn đại diện điện công trình và HTKT ở mm/m, kiểm Undo, màu, kiểu nét, thuộc tính, trạng thái động và báo độ dày hiệu dụng sau chèn."
+  ],
+  "required_checks": [
+    "library_lineweight_audit",
+    "manifest_hash_audit",
+    "native_autocad_insert",
+    "independent_review"
+  ],
+  "evidence": [
+    {
+      "check": "library_lineweight_audit",
+      "status": "PASS",
+      "commit": "2a6d70028af2249ec180dd5a584ce33232f10a1b",
+      "reference": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/commit/2a6d70028af2249ec180dd5a584ce33232f10a1b",
+      "summary": "AutoCAD 2021 (.NET API) audited 123/123 DWGs (6336 entities, 58 dynamic, 90 AttributeDefinitions, 45 nested BlockReferences, 94 Hatch/Solid). Before: 4942x0.25mm, 25x0.30mm, 483x0.15mm, 40x0.13mm, 37x0.18mm, 804x0.09mm, 1x0.00mm, 4xByLayer. Modified 6296 entities across 123 DWGs to LineWeight013 (0.13mm). After: 6336/6336 entities at LineWeight013, 0 non-0.13mm, dynamic/attr/nested/hatch counts unchanged, DWG version AC1032 preserved."
+    },
+    {
+      "check": "manifest_hash_audit",
+      "status": "PASS",
+      "commit": "2a6d70028af2249ec180dd5a584ce33232f10a1b",
+      "reference": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/commit/2a6d70028af2249ec180dd5a584ce33232f10a1b",
+      "summary": "Updated 123 block SHA-256 entries, 122 entries[].fileSha256 in MEPS060/LIBRARY/catalog.json, and catalog.json SHA-256 to Git blob LF bytes (0a4b0413c76c9e5ba5a3f24632bc708e0538a56058773bc0e80d3d6d99ee97f5) in SHA256SUMS.json; 172 other entries untouched. Packaging rule: extract catalog.json via git archive / raw Git blob (LF) so SHA matches 0a4b0413c76c9e5ba5a3f24632bc708e0538a56058773bc0e80d3d6d99ee97f5 instead of CRLF worktree (5d358272...)."
+    },
+    {
+      "check": "native_autocad_insert",
+      "status": "PASS",
+      "commit": "2a6d70028af2249ec180dd5a584ce33232f10a1b",
+      "reference": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/commit/2a6d70028af2249ec180dd5a584ce33232f10a1b",
+      "summary": "Verified loaded TVXD.Meps.dll in AutoCAD 2021 has exact SHA-256 413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2 (matching products/meps/release/TVXD.BG_V4/MEPS060/TVXD.Meps.dll). Tested both direct DWG insert and TVXD.Meps.dll StandardsCad012.InsertAtomic in AutoCAD 2021 on fresh mm and m databases (without modifying open drawings or layers) for Dien (E-CT-1 dynamic, E-SDNL-DONGHO 5 attrs, E-OC-SAN-2 nested) and HTKT (Cot den don 8M dynamic, Tu ĐKCS dynamic). Library.Load + InsertAtomic passed all 10 cases; Undo rollback (abort via metadata) verified (undoRolledBack=true); color=BYLAYER, linetype=ByLayer, dynamic state and attributes preserved. Effective lineweight after InsertAtomic is governed by layer ByLayer (observed LineWeight018 / 0.18mm in V38 TVXD.Meps.dll), overriding the 0.13mm stored in library DWGs."
+    },
+    {
+      "check": "independent_review",
+      "status": "PASS",
+      "commit": "2a6d70028af2249ec180dd5a584ce33232f10a1b",
+      "reference": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/pull/35#pullrequestreview-6224849244",
+      "summary": "Codex verified 296 entries, including Git blob encoding and V38 baseline bytes; delta confined to library and task."
+    }
+  ],
+  "review": {
+    "task_id": "TASK-0047",
+    "reviewed_commit": "2a6d70028af2249ec180dd5a584ce33232f10a1b",
+    "reviewer": "Codex",
+    "model": "GPT-6.2 Sol",
+    "independent": true,
+    "verdict": "APPROVED",
+    "findings": [
+      {
+        "severity": "high",
+        "status": "resolved",
+        "summary": "Catalog manifest now uses committed LF bytes."
+      }
+    ],
+    "evidence": [
+      "https://github.com/anhtuantvtkd-ui/TuanPa_AI/pull/35#pullrequestreview-6224849244"
+    ],
+    "limitations": [
+      "layer_override_note: DWG library files store LineWeight013 (0.13mm), while StandardsCad012.InsertAtomic normalizes inserted closure entities and references to ByLayer on category layers (loaded TVXD.Meps.dll uses LineWeight018=0.18mm; repo Standards012.cs defines 0.15-0.30mm). Changing post-insert effective lineweight requires a separate task on Standards012/HtktStandards042.",
+      "Native evidence by Gemini. Undo evidence is transaction abort rollback, with no separate UI Undo test in the recorded results."
+    ]
+  },
+  "approval": null,
+  "release": null,
+  "checkpoint": {
+    "ref": "2a6d70028af2249ec180dd5a584ce33232f10a1b",
+    "next_actor": "Owner",
+    "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32",
+    "observation": "Đã đồng bộ hash catalog.json trong SHA256SUMS.json theo byte blob Git LF (0a4b0413c76c9e5ba5a3f24632bc708e0538a56058773bc0e80d3d6d99ee97f5). Quy tắc đóng gói: lấy catalog.json bằng git archive / raw blob. Đã xác minh 10 ca native dùng đúng TVXD.Meps.dll hash 413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2.",
+    "blocker": "Owner review of the V38 library payload is pending. No commercial install package has been published.",
+    "limits": "Core Console cục bộ từng lỗi thiết lập profile. Chạy native tại máy có AutoCAD 2021 hoạt động. Kiểm branch/base/scope bằng GitHub nếu task-gate không có trên ref.",
+    "assignment": "Chủ repo chỉ định Gemini sửa DWG, Codex kiểm độc lập và chuẩn bị gói bàn giao sau khi đủ điều kiện.",
+    "pr": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/pull/35",
+    "ci": "Unchanged legacy records from c6cd3c7 are reported as warnings. Fresh or modified invalid records remain blocking. Full npm test passed locally after the adjustment; see PR #35 for Actions."
+  },
+  "result_commit": "2a6d70028af2249ec180dd5a584ce33232f10a1b"
+}
