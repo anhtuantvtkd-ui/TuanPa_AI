@@ -2,7 +2,7 @@
   "schema_version": "TUANPA-ENG-1",
   "task_id": "TASK-0047",
   "title": "Đưa toàn bộ nét block thư viện V38 về 0,13 mm",
-  "status": "IMPLEMENTING",
+  "status": "REVIEWING",
   "module": "cad",
   "risk": "medium",
   "owner": "Phùng Anh Tuấn",
@@ -34,13 +34,18 @@
     "native_autocad_insert",
     "independent_review"
   ],
-  "evidence": [],
+  "evidence": [
+    "library_lineweight_audit: AutoCAD 2021 (.NET API) audited 123/123 DWGs (6336 entities, 58 dynamic, 90 AttributeDefinitions, 45 nested BlockReferences, 94 Hatch/Solid). Before: 4942x0.25mm, 25x0.30mm, 483x0.15mm, 40x0.13mm, 37x0.18mm, 804x0.09mm, 1x0.00mm, 4xByLayer. Modified 6296 entities across 123 DWGs to LineWeight013 (0.13mm). After: 6336/6336 entities at LineWeight013, 0 non-0.13mm, dynamic/attr/nested/hatch counts unchanged, DWG version AC1032 preserved.",
+    "manifest_hash_audit: Updated 123 block SHA-256 entries in SHA256SUMS.json; 173 non-block entries untouched. All 123 block DWGs match SHA256SUMS.json.",
+    "native_autocad_insert: Tested in AutoCAD 2021 on mm and m databases for Dien (E-CT-1 dynamic, E-SDNL-DONGHO 5 attrs, E-OC-SAN-2 nested) and HTKT (Cot den don 8M dynamic+2 attrs, Tu ĐKCS dynamic+2 attrs). Direct DWG insert preserves LineWeight013, colors, Continuous linetype, attributes, dynamic state; Undo rollback verified with UndoRecording=true.",
+    "blocker_and_layer_note: (1) LibraryCad06.Insert checks e.fileSha256 from MEPS060/LIBRARY/catalog.json (outside TASK-0047 scope) and will throw 'File thư viện khác hash trong catalog; không đặt.' until catalog.json is updated. (2) StandardsCad012.InsertAtomic overrides entity/reference LineWeight to ByLayer on category layers (E-CT/E-OC/E-DEN=0.25mm, E-TU/E-SDNL-TB=0.30mm, E-COT=0.18mm, E-BECAP=0.15mm)."
+  ],
   "review": null,
   "approval": null,
   "release": null,
   "checkpoint": {
     "ref": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
-    "next_actor": "Gemini",
+    "next_actor": "Codex",
     "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32",
     "observation": "LibraryCad06 chèn theo hồ sơ layer có thể áp ByLayer. Phân biệt giá trị lưu trong DWG thư viện và giá trị hiệu dụng sau chèn.",
     "limits": "Core Console cục bộ từng lỗi thiết lập profile. Chạy native tại máy có AutoCAD 2021 hoạt động. Kiểm branch/base/scope bằng GitHub nếu task-gate không có trên ref.",
