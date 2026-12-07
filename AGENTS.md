@@ -18,9 +18,9 @@ Quy trình duy nhất của repo này: WORKFLOW.md, revision TUANPA-ENG-1.
 - Không tự nâng gói, auto-merge, thay quyền, deploy sản phẩm kỹ thuật hay cài đè AutoCAD. Cloudflare bridge đang tự deploy main; thay đổi main có tác động thật.
 
 ## Đọc đúng phạm vi, tránh làm lại
-- Đầu phiên xác định repo/branch/commit và task; dùng bản đồ trong README.md để chọn vùng đọc. Đọc hướng dẫn áp dụng trong thư mục đích trước khi sửa.
+- Bắt đầu ở Issue GitHub và checkpoint của đúng task. Chốt repo, nhánh, SHA và writer theo `WORKFLOW.md` §8. Dùng README.md để định vị tệp khi checkpoint chưa đủ.
 - Chỉ đọc WORKFLOW.md một lần trong context hiện tại nếu chưa có; mở ROLES.md và template khi cần phân vai/tạo hồ sơ. Không tải toàn bộ tài liệu cho mỗi câu hỏi.
-- Tìm tên tệp trước (`rg --files <thư-mục>`), rồi tìm symbol với `rg -n` trong vùng liên quan; đọc đoạn quanh kết quả trước khi mở cả tệp. Mở rộng khi có dependency hoặc lỗi chưa giải thích được.
+- Xem danh sách tệp đổi trước, rồi tìm symbol trong tệp đã biết và đọc đoạn liên quan. Chỉ mở rộng khi tìm thấy phụ thuộc trực tiếp hoặc lỗi chưa giải thích được. Ghi lý do nếu phải mở thêm phạm vi.
 - Không mặc định đọc/quét products/meps/release/, products/meps/tools/base/, bản vẽ, binary, lockfile, node_modules, build output hoặc log lớn. Đây là giới hạn tìm kiếm ban đầu, không cấm đọc khi nhiệm vụ cần; không xóa hoặc thêm chúng vào .gitignore để tiết kiệm context.
 - Giữ kết quả tìm kiếm/log có giới hạn; nếu bị cắt, thu hẹp truy vấn. Không in cả cây repo hoặc toàn bộ diff lớn.
 - Tái dùng nội dung đã đọc khi commit/blob chưa đổi; sau sửa hoặc đổi nhánh phải kiểm lại phần bị ảnh hưởng. Khi dùng connector, chỉ định ref/SHA; MCP chỉ đọc main không đại diện cho nhánh task.
@@ -47,9 +47,9 @@ Quy trình duy nhất của repo này: WORKFLOW.md, revision TUANPA-ENG-1.
 - Quyết định kiến trúc hoặc quy trình quan trọng lưu trong `docs/decisions/`.
 - Dùng `RETROSPECTIVE.template.md` để tổng kết; liên kết task và commit cụ thể.
 
-## Tiếp tục đúng phiên bản (Codex và Gemini)
+## Tiếp tục đúng phiên bản (Codex, Claude và Gemini)
 - Khi nhận “tiếp tục”, “ghép vào”, một chỉnh sửa hoặc nhắc lại: đối chiếu hồ sơ cùng module ở thư mục gốc, nhánh PR và worktree liên quan (git worktree list). Đọc checkpoint và diff hẹp của phần đang sửa, kể cả thay đổi chưa commit của writer. Xác định task đang tiếp nối, SHA và writer trước khi ghi. Số task lớn nhất hoặc thư mục hiện hành riêng lẻ không đủ xác định bản mới nhất.
 - Khi hai task cùng sửa một vùng, ghi quan hệ kế thừa và phần đã duyệt vào checkpoint; tiếp tục trên bản của writer. Với câu hỏi giải thích, trả lời từ checkpoint nếu đủ.
 - Trước khi gọi CLI reviewer, kiểm kích thước UTF-8 theo WORKFLOW.md §8. Nếu reviewer không đọc được diff, sửa quyền đọc riêng cho đúng tệp hoặc chia diff; không gửi cả tệp nguồn qua prompt. Sau review ghi SHA và kết quả thực vào task. Trước khi test lại ghi rõ mã, môi trường hoặc lỗi nào đã thay đổi.
 
-Sau khi xác định checkpoint, chạy `node tools/task-gate.mjs start TASK-xxxx "writer trong hồ sơ" SHA` trước bước sửa. SHA là commit đã đối chiếu từ checkpoint/bàn giao, không tự thay bằng HEAD để vượt lỗi. Khi gọi reviewer dùng `node tools/task-gate.mjs review TASK-xxxx "writer trong hồ sơ" SHA đường-dẫn-diff gemini` (hoặc codex). Exit khác 0 thì xử lý sai khác trước khi tiếp tục. AI tự lấy các tham số, không yêu cầu chủ sở hữu nhập lệnh.
+Trước khi sửa, chạy `node tools/task-gate.mjs start TASK-xxxx "writer trong hồ sơ" SHA` nếu script có trên ref đang làm. Khi gọi CLI reviewer, dùng `node tools/task-gate.mjs review TASK-xxxx "writer trong hồ sơ" SHA đường-dẫn-diff gemini` (hoặc `codex`). Dùng SHA đã đối chiếu từ checkpoint. Nếu script vắng trên ref hoặc phiên chỉ có GitHub, thực hiện kiểm trước khi ghi theo §8 và ghi rõ giới hạn trên Issue. Sai nhánh, SHA, writer hoặc phạm vi thì dừng ghi cho đến khi đối chiếu xong. AI tự lấy tham số.
