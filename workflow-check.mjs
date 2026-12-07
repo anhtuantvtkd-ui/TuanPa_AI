@@ -1,9 +1,24 @@
+import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { resolve, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const states = ['NEEDS_INPUT','IMPLEMENTING','BLOCKED','READY_FOR_REVIEW','APPROVED','RELEASED'];
 const text = v => typeof v === 'string' && v.trim().length > 0;
 const sha = v => typeof v === 'string' && /^[a-f0-9]{40}$/i.test(v);
+// Only the unchanged legacy records observed on main at c6cd3c7 are exempt.
+// Normalize CRLF so Windows checkouts use the same fingerprints as CI.
+const legacyRecords = new Map([
+  ['TASK-0018.json', '9c3625ad7f1c11c68f7148630048d034d06d4ed52bf43ed6a0b4339a78a56ba4'],
+  ['TASK-0019.json', '28b8d1e43e0b136c922d65f573eb3e9d7debe34c7afba094a820f8135449fa2e'],
+  ['TASK-0020.json', '145b3c7f8b48238476842a01aba8fb30b0d3ee9ce1c23c996f46acf50ff431ff'],
+  ['TASK-0036.json', 'da67b0404d2d962e911ad0a3bcac5378af6d3883f68a500b4ecf2737de2bf271'],
+  ['TASK-0037.json', 'a06fdfa858b066b55a43b5db72c098b1650f5b0a4586e6651b074898269b525e'],
+  ['TASK-0038.json', '21df9897c74bd6cb3db05fd5622809f7e0954addbe5120a0871a6da9a035f5de'],
+  ['TASK-0039.json', '5b37e26841c71b79c81445b9a6cc52e0fb5566752cfd3d86b1d981a2f789738f'],
+  ['TASK-0040.json', 'b348489deabd56fd8313234a7093f99141f97ba7efcdd83b98289172e6b4dc7b'],
+  ['TASK-0041.json', 'd4a622ac764fbbe853aa1b45ad0caca42544014be99aa1192e3ff2d686435319'],
+]);
+
 export function validateTask(t) {
   const errors = [];
   const need = (ok,msg) => { if (!ok) errors.push(msg); };
@@ -45,23 +60,31 @@ export function validateTask(t) {
   }
   return errors;
 }
-export async function checkDirectory(root) {
+export async function checkDirectory(root, knownLegacyRecords = legacyRecords) {
   let files;
   try { files = await readdir(resolve(root,'work-items')); }
-  catch (e) { if(e.code === 'ENOENT') return {count:0,errors:[]}; throw e; }
-  const errors=[]; let count=0;
+  catch (e) { if(e.code === 'ENOENT') return {count:0,errors:[],legacy:[]}; throw e; }
+  const errors=[]; const legacy=[]; let count=0;
   for (const f of files.filter(f => f.endsWith('.json')).sort()) {
     count++;
     try {
-      const t=JSON.parse(await readFile(resolve(root,'work-items',f),'utf8'));
+      const content=await readFile(resolve(root,'work-items',f),'utf8');
+      const t=JSON.parse(content);
       if(basename(f,'.json') !== t.task_id) errors.push(f + ': filename must match task_id');
-      errors.push(...validateTask(t).map(e => f + ': ' + e));
+      const findings=validateTask(t);
+      const expected=knownLegacyRecords.get(f);
+      if (findings.length && expected === createHash('sha256').update(content.replace(/\r\n/g,'\n')).digest('hex')) {
+        legacy.push(f);
+      } else {
+        errors.push(...findings.map(e => f + ': ' + e));
+      }
     } catch(e) { errors.push(f + ': ' + e.message); }
   }
-  return {count,errors};
+  return {count,errors,legacy};
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const result = await checkDirectory(process.cwd());
+  if (result.legacy.length) console.warn('Unchanged legacy records with known findings: ' + result.legacy.join(', '));
   if(result.errors.length) { console.error(result.errors.join('\n')); process.exitCode=1; }
   else console.log('Workflow records valid: ' + result.count + (result.count ? '' : ' (no active tasks; no product acceptance implied)'));
 }
