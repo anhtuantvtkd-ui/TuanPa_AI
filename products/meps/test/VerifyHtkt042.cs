@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -19,7 +19,7 @@ public static class VerifyHtkt042 {
                 throw new InvalidOperationException("Expected 49 layers, including E-COT and E-BECAP");
             string path=Environment.GetEnvironmentVariable("TVXD_HTKT_LIBRARY");
             var entries=Library.Load(path).entries.Where(e=>e.category.StartsWith("HTKT",StringComparison.Ordinal)).ToArray();
-            if(entries.Length!=52)throw new InvalidOperationException("Expected 52 HTKT entries");
+            if(entries.Length!=51)throw new InvalidOperationException("Expected 51 HTKT entries");
             int pass=0,fail=0;
             foreach(var unit in new[]{UnitsValue.Millimeters,UnitsValue.Meters}){
                 foreach(var e in entries){
