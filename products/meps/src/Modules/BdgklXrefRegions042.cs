@@ -25,6 +25,130 @@ namespace Tvxd.Meps
             public int Cell;
         }
 
+        sealed class Segment
+        {
+            public readonly Point3d Start, End;
+            public Segment(Point3d start, Point3d end) { Start = start; End = end; }
+        }
+
+        sealed class DesignGeometry
+        {
+            public readonly List<Segment> Walls = new List<Segment>();
+            public readonly List<Segment> Thresholds = new List<Segment>();
+            readonly double millimetre;
+
+            public DesignGeometry(double units) { millimetre = units / 1000; }
+
+            public void CloseDoorways(Grid grid)
+            {
+                foreach (var opening in Thresholds)
+                {
+                    var along = opening.End - opening.Start;
+                    if (along.Length < 500 * millimetre || along.Length > 3500 * millimetre) continue;
+                    along = along.GetNormal();
+                    var left = Jambs(opening.Start, along, false).ToArray();
+                    var right = Jambs(opening.End, along, true).ToArray();
+                    var match = (from a in left from b in right
+                                 where ((a - opening.Start) - (b - opening.End)).Length <= 2 * millimetre
+                                 select new Segment(a, b)).FirstOrDefault();
+                    if (match == null) continue;
+                    grid.Line(match.Start, match.End);
+                    Walls.Add(match);
+                }
+            }
+
+            IEnumerable<Point3d> Jambs(Point3d at, Vector3d along, bool facingEnd)
+            {
+                double tolerance = 2 * millimetre;
+                foreach (var wall in Walls)
+                {
+                    Point3d far;
+                    if (wall.Start.DistanceTo(at) <= tolerance) far = wall.End;
+                    else if (wall.End.DistanceTo(at) <= tolerance) far = wall.Start;
+                    else continue;
+                    var offset = far - at;
+                    if (offset.Length < 60 * millimetre || offset.Length > 500 * millimetre ||
+                        Math.Abs(offset.DotProduct(along)) > tolerance) continue;
+                    if (Walls.Any(face => ExtendsAway(face, far, along, facingEnd, tolerance))) yield return far;
+                }
+            }
+
+            static bool ExtendsAway(Segment segment, Point3d at, Vector3d along, bool forward, double tolerance)
+            {
+                var a = segment.Start - at;
+                var b = segment.End - at;
+                double u = a.DotProduct(along), v = b.DotProduct(along);
+                return (a - along * u).Length <= tolerance && (b - along * v).Length <= tolerance &&
+                    Math.Min(u, v) <= tolerance && Math.Max(u, v) >= -tolerance &&
+                    (forward ? Math.Max(u, v) > tolerance : Math.Min(u, v) < -tolerance);
+            }
+
+            public List<Point2d> Snap(List<Point2d> original, double gridStep)
+            {
+                double tolerance = gridStep * 1.65;
+                var axes = new double[original.Count];
+                var vertical = new bool[original.Count];
+                for (int i = 0; i < original.Count; i++)
+                {
+                    var a = original[i];
+                    var b = original[(i + 1) % original.Count];
+                    vertical[i] = a.X == b.X;
+                    axes[i] = vertical[i]
+                        ? NearestAxis(a.X, (a.Y + b.Y) / 2, tolerance, true)
+                        : NearestAxis(a.Y, (a.X + b.X) / 2, tolerance, false);
+                }
+                var snapped = new List<Point2d>();
+                for (int i = 0; i < original.Count; i++)
+                {
+                    int previous = (i + original.Count - 1) % original.Count;
+                    if (vertical[previous] == vertical[i]) return original;
+                    var next = vertical[i] ? new Point2d(axes[i], axes[previous]) : new Point2d(axes[previous], axes[i]);
+                    if (snapped.Count == 0 || snapped[snapped.Count - 1] != next) snapped.Add(next);
+                }
+                if (snapped.Count > 1 && snapped[0] == snapped[snapped.Count - 1]) snapped.RemoveAt(snapped.Count - 1);
+                if (snapped.Count < 4 || snapped.Distinct().Count() != snapped.Count) return original;
+                var corners = new List<Point2d>();
+                for (int i = 0; i < snapped.Count; i++)
+                {
+                    var a = snapped[(i + snapped.Count - 1) % snapped.Count];
+                    var b = snapped[i];
+                    var c = snapped[(i + 1) % snapped.Count];
+                    if (a.X != b.X && a.Y != b.Y) return original;
+                    if ((a.X == b.X && b.X == c.X) || (a.Y == b.Y && b.Y == c.Y)) continue;
+                    corners.Add(b);
+                }
+                return corners.Count >= 4 ? corners : original;
+            }
+
+            public bool IsDoorSwing(Entity entity)
+            {
+                if (entity is Arc) return true;
+                var poly = entity as Polyline;
+                if (poly == null || !poly.Closed || poly.NumberOfVertices != 4) return false;
+                var edges = Enumerable.Range(0, 4).Select(index =>
+                    poly.GetPoint2dAt(index).GetDistanceTo(poly.GetPoint2dAt((index + 1) % 4))).ToArray();
+                double shortest = edges.Min();
+                return shortest > 0 && shortest <= 150 * millimetre && edges.Max() >= 8 * shortest;
+            }
+
+            double NearestAxis(double axis, double along, double tolerance, bool vertical)
+            {
+                double best = tolerance;
+                double snapped = axis;
+                foreach (var wall in Walls)
+                {
+                    double p = vertical ? wall.Start.X : wall.Start.Y, q = vertical ? wall.End.X : wall.End.Y;
+                    if (Math.Abs(p - q) > .01 * millimetre || Math.Abs(p - axis) >= best) continue;
+                    double u = vertical ? wall.Start.Y : wall.Start.X, v = vertical ? wall.End.Y : wall.End.X;
+                    if (Math.Abs(u - v) <= .01 * millimetre || along < Math.Min(u, v) - tolerance ||
+                        along > Math.Max(u, v) + tolerance) continue;
+                    best = Math.Abs(p - axis);
+                    snapped = p;
+                }
+                return snapped;
+            }
+        }
+
         sealed class Grid
         {
             public readonly Point3d Origin;
@@ -32,8 +156,9 @@ namespace Tvxd.Meps
             public readonly int Width, Height;
             public readonly byte[] Cells;
             public readonly List<Label> Names = new List<Label>();
+            public readonly DesignGeometry Geometry;
 
-            public Grid(Extents3d ext, double units)
+            public Grid(Extents3d ext, double units, bool design)
             {
                 Origin = ext.MinPoint;
                 Step = units * .02;
@@ -44,6 +169,13 @@ namespace Tvxd.Meps
                 Width = (int)width;
                 Height = (int)height;
                 Cells = new byte[Width * Height];
+                if (design) Geometry = new DesignGeometry(units);
+            }
+
+            public bool Near(Point3d a, Point3d b)
+            {
+                return Math.Max(a.X, b.X) >= Origin.X - Step && Math.Min(a.X, b.X) <= Origin.X + Width * Step &&
+                    Math.Max(a.Y, b.Y) >= Origin.Y - Step && Math.Min(a.Y, b.Y) <= Origin.Y + Height * Step;
             }
 
             public Point2d Local(Point3d p)
@@ -106,8 +238,19 @@ namespace Tvxd.Meps
         internal static List<Area> FindWithGuides(Database db, ObjectId instance, Extents3d bounds,
             double units, IReadOnlyList<Point3d> guides)
         {
+            return FindAreas(db, instance, bounds, units, guides, false);
+        }
+
+        internal static List<Area> FindDesignRooms(Database db, ObjectId instance, Extents3d bounds, double units)
+        {
+            return FindAreas(db, instance, bounds, units, new Point3d[0], true);
+        }
+
+        static List<Area> FindAreas(Database db, ObjectId instance, Extents3d bounds,
+            double units, IReadOnlyList<Point3d> guides, bool design)
+        {
             if (guides.Count % 2 != 0) throw new ArgumentException("Mỗi đoạn khép ranh cần hai điểm.", "guides");
-            var grid = new Grid(bounds, units);
+            var grid = new Grid(bounds, units, design);
             using (var tr = db.TransactionManager.StartOpenCloseTransaction())
             {
                 var placement = instance.IsNull ? null : tr.GetObject(instance, OpenMode.ForRead) as BlockReference;
@@ -119,17 +262,18 @@ namespace Tvxd.Meps
                 if (layers.UseDefaultNames)
                     layers = BdgklXrefLayers042.SuggestForSource(tr, definition, inherited) ?? layers;
                 Walk(tr, definition, placement == null ? Matrix3d.Identity : placement.BlockTransform,
-                    inherited, grid, layers, new HashSet<ObjectId>(), 0);
+                    inherited, grid, layers, new HashSet<ObjectId>(), 0, design);
             }
+            if (grid.Geometry != null) grid.Geometry.CloseDoorways(grid);
             if (!grid.Cells.Contains((byte)1))
                 throw new InvalidOperationException("Không thấy các lớp kiến trúc trong phạm vi đã chọn.");
             for (int i = 0; i < guides.Count; i += 2)
                 grid.Line(guides[i], guides[i + 1]);
-            return Regions(grid);
+            return Regions(grid, design);
         }
 
         static void Walk(Transaction tr, ObjectId definition, Matrix3d transform, string inherited,
-            Grid grid, BdgklXrefLayers042 layers, HashSet<ObjectId> path, int depth)
+            Grid grid, BdgklXrefLayers042 layers, HashSet<ObjectId> path, int depth, bool design)
         {
             if (depth > 8 || !path.Add(definition)) return;
             try
@@ -144,11 +288,19 @@ namespace Tvxd.Meps
                     var child = e as BlockReference;
                     if (child != null)
                     {
-                        Walk(tr, child.BlockTableRecord, transform * child.BlockTransform, layer, grid, layers, path, depth + 1);
+                        Walk(tr, child.BlockTableRecord, transform * child.BlockTransform, layer, grid, layers, path, depth + 1, design);
                         continue;
                     }
                     try
                     {
+                        bool door = design && DoorLayer.IsMatch(BdgklXrefLayers042.ShortName(layer));
+                        var threshold = door ? e as Line : null;
+                        if (threshold != null)
+                        {
+                            var a = threshold.StartPoint.TransformBy(transform);
+                            var b = threshold.EndPoint.TransformBy(transform);
+                            if (grid.Near(a, b)) grid.Geometry.Thresholds.Add(new Segment(a, b));
+                        }
                         if (layers.IsLabel(layer))
                         {
                             var text = e as DBText;
@@ -156,14 +308,27 @@ namespace Tvxd.Meps
                             if (text == null && rich == null) continue;
                             string name = string.Join(" ", (text == null ? rich.Text : text.TextString)
                                 .Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+                            if (design)
+                            {
+                                var styleId = text == null ? rich.TextStyleId : text.TextStyleId;
+                                var style = tr.GetObject(styleId, OpenMode.ForRead) as TextStyleTableRecord;
+                                name = DesignLabel(name, style == null ? "" : style.FileName);
+                            }
                             if (name.Length < 1 || name.Length > 60) continue;
                             var ext = e.GeometricExtents;
                             grid.AddLabel(name, (ext.MinPoint + (ext.MaxPoint - ext.MinPoint) / 2).TransformBy(transform));
                         }
                         else if (layers.IsBoundary(layer))
                         {
+                            if (door && grid.Geometry.IsDoorSwing(e)) continue;
                             var curve = e as Curve;
-                            if (curve is Line) grid.Line(curve.StartPoint.TransformBy(transform), curve.EndPoint.TransformBy(transform));
+                            if (curve is Line)
+                            {
+                                var a = curve.StartPoint.TransformBy(transform);
+                                var b = curve.EndPoint.TransformBy(transform);
+                                grid.Line(a, b);
+                                if (design && !door && grid.Near(a, b)) grid.Geometry.Walls.Add(new Segment(a, b));
+                            }
                             else if (curve is Polyline || curve is Arc)
                             {
                                 var poly = curve as Polyline;
@@ -179,6 +344,8 @@ namespace Tvxd.Meps
                                             : curve.GetPointAtParameter(curve.StartParam + (curve.EndParam - curve.StartParam) * fraction))
                                             .TransformBy(transform);
                                         grid.Line(a, b);
+                                        if (design && !door && divisions == 1 && grid.Near(a, b))
+                                            grid.Geometry.Walls.Add(new Segment(a, b));
                                         a = b;
                                     }
                                 }
@@ -196,7 +363,41 @@ namespace Tvxd.Meps
             finally { path.Remove(definition); }
         }
 
-        static List<Area> Regions(Grid grid)
+        const string Tcvn3 = "µ¸¶·¹¨»¾¼½Æ©ÇÊÈÉË®ÌÐÎÏÑªÒÕÓÔÖ×ÝØÜÞßãáâä«åèæçé¬êíëìîïóñòô­õøö÷ùúýûüþ";
+        const string Vietnamese = "àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ";
+        static readonly System.Text.RegularExpressions.Regex DoorLayer = new System.Text.RegularExpressions.Regex(
+            @"(?:^|[^a-z0-9])(?:cua|cửa|door)(?=$|[^a-z0-9])", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        static readonly System.Text.RegularExpressions.Regex RoomLabel = new System.Text.RegularExpressions.Regex(
+            @"^(?:phong|p\s*\.|pn(?=\s*\d)|wc(?:\s*[-.]?\s*\d+[a-z]?)?|ve sinh|kho|bep|tam|van phong|ky thuat|ktv|thu vien|hoi truong|lop hoc|y te|khu thay do|gym|studio|hanh lang|cau thang|thang bo|sanh)(?:\b|(?<=\.))",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        static string DesignLabel(string name, string font)
+        {
+            name = NormalizeRoomText(name, font);
+            string normalized = name.Normalize(System.Text.NormalizationForm.FormD);
+            string key = new string(normalized.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) !=
+                System.Globalization.UnicodeCategory.NonSpacingMark).ToArray()).Replace('đ', 'd').Replace('Đ', 'D');
+            return RoomLabel.IsMatch(key) ? name : "";
+        }
+
+        internal static string NormalizeRoomText(string name, string font)
+        {
+            bool legacyFont = (font ?? "").IndexOf(".vn", StringComparison.OrdinalIgnoreCase) >= 0;
+            // Accents such as Ò and Ô can be real Unicode Vietnamese, even in drawings with older text styles.
+            bool legacyText = name.IndexOfAny("µ¸¶·¹¨»¾¼½Æ©ÇË®ÐÎÏÑªÖ×ØÜÞßä«åæç¬ëîïñö÷üþ".ToCharArray()) >= 0;
+            bool unicodeVietnamese = name.Any(c => c == 'Ă' || c == 'ă' || c == 'Đ' || c == 'đ' ||
+                c == 'Ơ' || c == 'ơ' || c == 'Ư' || c == 'ư' || (c >= '\u1EA0' && c <= '\u1EF9'));
+            if (legacyText || (legacyFont && !unicodeVietnamese))
+            {
+                name = new string(name.Select(c => {
+                    int index = Tcvn3.IndexOf(c);
+                    return index < 0 ? c : Vietnamese[index];
+                }).ToArray());
+            }
+            return name.Trim().Normalize().ToUpperInvariant();
+        }
+
+        static List<Area> Regions(Grid grid, bool design)
         {
             var result = new List<Area>();
             var pixels = new List<int>();
@@ -246,6 +447,11 @@ namespace Tvxd.Meps
                 };
                 if (area.Outline == null) area.Note = "Biên phức tạp hoặc có vùng lồng nhau; chọn một polyline kín đã duyệt.";
                 result.Add(area);
+                if (design && names.Length > 1)
+                {
+                    foreach (var label in labels.GroupBy(item => item.Text, StringComparer.OrdinalIgnoreCase).Select(group => group.First()))
+                        result.Add(new Area { Name = label.Text, Seed = grid.World(label.Cell), Note = "Nhiều nhãn cùng một ranh." });
+                }
             }
             foreach (var label in grid.Names.Where(l => !returnedLabels.Contains(l)))
                 result.Add(new Area { Name = label.Text, Seed = grid.World(label.Cell),
@@ -302,6 +508,7 @@ namespace Tvxd.Meps
                     grid.Origin.Y + (b / stride) * grid.Step));
             }
             if (points.Count < 4) return null;
+            if (grid.Geometry != null) points = grid.Geometry.Snap(points, grid.Step);
             var poly = new Polyline(points.Count) { Closed = true };
             for (int i = 0; i < points.Count; i++) poly.AddVertexAt(i, points[i], 0, 0, 0);
             return poly;

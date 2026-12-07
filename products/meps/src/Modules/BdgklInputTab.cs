@@ -493,6 +493,12 @@ namespace Tvxd.Meps
         [CommandMethod("MEPS_BKL_ZONE")]
         public static void DefineZones() { BdgklZones042.Run(); }
 
+        [LispFunction("TVXD_R5_ACCEPT")]
+        public static ResultBuffer AcceptR5Zones(ResultBuffer arguments) { return BdgklZones042.AcceptR5(arguments); }
+
+        [CommandMethod("MEPS_R5_THIET_LAP")]
+        public static void R5Setup() { BdgklZones042.RunR5Setup(); }
+
         [CommandMethod("MEPS_BKL_ZONE_CHECK")]
         public static void CheckZones() { BdgklZones042.CheckFloor(); }
 
