@@ -2,12 +2,12 @@
   "schema_version": "TUANPA-ENG-1",
   "task_id": "TASK-0048",
   "title": "Kích hoạt Gemini từ Issue GitHub",
-  "status": "IMPLEMENTING",
+  "status": "READY_FOR_REVIEW",
   "module": "workflow",
   "risk": "medium",
   "owner": "Phùng Anh Tuấn",
   "writer": "Codex",
-  "reviewer": "Claude (dự kiến)",
+  "reviewer": "Codex (reviewer độc lập, phiên chỉ đọc)",
   "base_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
   "branch": "task/TASK-0048-gemini-github-handoff",
   "scope": [
@@ -45,6 +45,12 @@
       "status": "PASS",
       "commit": "f4063baab87656b8e30f2bdf5aeb5e40e95c7e75",
       "reference": "Node offline PASS: thiếu key, HTTP 429, Gemini trả đề xuất, giữ SHA và gửi dự kiến về Issue #32."
+    },
+    {
+      "check": "independent_review",
+      "status": "PASS",
+      "commit": "f4063baab87656b8e30f2bdf5aeb5e40e95c7e75",
+      "reference": "Reviewer độc lập đọc 138390533ce533eae4fad040c2e20fbaccb347f7; xác nhận phân quyền hai job, điều kiện owner/label và đúng REF Issue #32. Không chạy live."
     }
   ],
   "review": null,
@@ -53,10 +59,12 @@
   "checkpoint": {
     "ref": "f4063baab87656b8e30f2bdf5aeb5e40e95c7e75",
     "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/33",
-    "next_actor": "Claude",
+    "next_actor": "OWNER_REVIEW",
     "scope_decision": "Hai job tách gọi Gemini và ghi bình luận. Workflow tự động nhận và chuyển yêu cầu; phần sửa DWG thực hiện trên môi trường có AutoCAD.",
     "limits": "Task-gate vắng trên ref GitHub. Dùng GitHub Compare xác minh đúng ref, writer và phạm vi trước khi ghi.",
-    "live_status": "Chưa gọi API thật. GitHub chỉ nhận issues:labeled sau khi workflow có trên nhánh mặc định; cần GEMINI_API_KEY."
+    "live_status": "Chưa gọi API thật. GitHub chỉ nhận issues:labeled sau khi workflow có trên nhánh mặc định; cần GEMINI_API_KEY.",
+    "independent_review_ref": "138390533ce533eae4fad040c2e20fbaccb347f7",
+    "yaml_validation": "PASS: phân tích YAML, label owner, quyền chỉ ghi Issue và tách Secret."
   },
   "result_commit": "f4063baab87656b8e30f2bdf5aeb5e40e95c7e75"
 }
