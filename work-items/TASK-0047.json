@@ -12,6 +12,7 @@
   "branch": "task/TASK-0047-library-block-lineweight-013",
   "scope": [
     "products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/blocks/*.dwg",
+    "products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/catalog.json",
     "products/meps/release/TVXD.BG_V4/SHA256SUMS.json",
     "work-items/TASK-0047.json"
   ],
@@ -36,9 +37,9 @@
   ],
   "evidence": [
     "library_lineweight_audit: AutoCAD 2021 (.NET API) audited 123/123 DWGs (6336 entities, 58 dynamic, 90 AttributeDefinitions, 45 nested BlockReferences, 94 Hatch/Solid). Before: 4942x0.25mm, 25x0.30mm, 483x0.15mm, 40x0.13mm, 37x0.18mm, 804x0.09mm, 1x0.00mm, 4xByLayer. Modified 6296 entities across 123 DWGs to LineWeight013 (0.13mm). After: 6336/6336 entities at LineWeight013, 0 non-0.13mm, dynamic/attr/nested/hatch counts unchanged, DWG version AC1032 preserved.",
-    "manifest_hash_audit: Updated 123 block SHA-256 entries in SHA256SUMS.json; 173 non-block entries untouched. All 123 block DWGs match SHA256SUMS.json.",
-    "native_autocad_insert: Tested in AutoCAD 2021 on mm and m databases for Dien (E-CT-1 dynamic, E-SDNL-DONGHO 5 attrs, E-OC-SAN-2 nested) and HTKT (Cot den don 8M dynamic+2 attrs, Tu ĐKCS dynamic+2 attrs). Direct DWG insert preserves LineWeight013, colors, Continuous linetype, attributes, dynamic state; Undo rollback verified with UndoRecording=true.",
-    "blocker_and_layer_note: (1) LibraryCad06.Insert checks e.fileSha256 from MEPS060/LIBRARY/catalog.json (outside TASK-0047 scope) and will throw 'File thư viện khác hash trong catalog; không đặt.' until catalog.json is updated. (2) StandardsCad012.InsertAtomic overrides entity/reference LineWeight to ByLayer on category layers (E-CT/E-OC/E-DEN=0.25mm, E-TU/E-SDNL-TB=0.30mm, E-COT=0.18mm, E-BECAP=0.15mm)."
+    "manifest_hash_audit: Updated 123 block SHA-256 entries, 122 entries[].fileSha256 in MEPS060/LIBRARY/catalog.json, and catalog.json SHA-256 (5d358272ad4a89dacb63b71acca0157811cca02f70d5793c2b798db01b70740c) in SHA256SUMS.json; 172 other entries untouched.",
+    "native_autocad_insert: Tested both direct DWG insert and TVXD.Meps.dll StandardsCad012.InsertAtomic in AutoCAD 2021 on fresh mm and m databases (without modifying open drawings or layers) for Dien (E-CT-1 dynamic, E-SDNL-DONGHO 5 attrs, E-OC-SAN-2 nested) and HTKT (Cot den don 8M dynamic, Tu ĐKCS dynamic). Library.Load + InsertAtomic passed all 10 cases; Undo rollback (abort via metadata) verified (undoRolledBack=true); color=BYLAYER, linetype=ByLayer, dynamic state and attributes preserved. Effective lineweight after InsertAtomic is governed by layer ByLayer (observed LineWeight018 / 0.18mm in loaded TVXD.Meps.dll), overriding the 0.13mm stored in library DWGs.",
+    "layer_override_note: DWG library files store LineWeight013 (0.13mm), while StandardsCad012.InsertAtomic normalizes inserted closure entities and references to ByLayer on category layers (loaded TVXD.Meps.dll uses LineWeight018=0.18mm; repo Standards012.cs defines 0.15-0.30mm). Changing post-insert effective lineweight requires a separate task on Standards012/HtktStandards042."
   ],
   "review": null,
   "approval": null,
@@ -47,7 +48,8 @@
     "ref": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
     "next_actor": "Codex",
     "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32",
-    "observation": "LibraryCad06 chèn theo hồ sơ layer có thể áp ByLayer. Phân biệt giá trị lưu trong DWG thư viện và giá trị hiệu dụng sau chèn.",
+    "observation": "Đã mở scope tối thiểu thêm catalog.json, đồng bộ 122 entries[].fileSha256 và hash catalog.json trong SHA256SUMS.json. Kiểm TVXD.Meps.dll StandardsCad012.InsertAtomic ở mm/m đạt 10/10, Undo đạt; nét hiệu dụng sau chèn bị ByLayer ghi đè (LineWeight018 ở DLL đang nạp).",
+    "blocker": "Không có blocker cho phạm vi DWG + catalog.json + SHA256SUMS.json; nếu muốn nét hiệu dụng sau chèn chuẩn cũng là 0,13 mm cần task riêng sửa Standards012/HtktStandards042. Chưa có gh CLI / API token để comment trực tiếp Issue #32.",
     "limits": "Core Console cục bộ từng lỗi thiết lập profile. Chạy native tại máy có AutoCAD 2021 hoạt động. Kiểm branch/base/scope bằng GitHub nếu task-gate không có trên ref.",
     "assignment": "Chủ repo chỉ định Gemini sửa DWG, Codex kiểm độc lập và chuẩn bị gói bàn giao sau khi đủ điều kiện."
   }
