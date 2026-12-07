@@ -1,0 +1,67 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0043",
+  "title": "Khôi phục đặt ký hiệu HTKT riêng và truy vết nguồn V38",
+  "status": "NEEDS_INPUT",
+  "module": "cad",
+  "risk": "high",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex",
+  "reviewer": "reviewer độc lập",
+  "base_commit": "f73dbdf6c78692be9d891c0944f7c2f97a9b6164",
+  "branch": "task/TASK-0043-meps-v38-htkt-symbol",
+  "scope": [
+    "products/meps/tools/merge_toado.cs",
+    "products/meps/test",
+    "work-items/TASK-0043.json"
+  ],
+  "out_of_scope": [
+    "Đổi tên hàng loạt khi chưa đối chiếu bảng Mục 3",
+    "Không phát hành từ DLL chưa khớp nguồn"
+  ],
+  "sources": [
+    "V38 ZIP ngày 2026-12-07",
+    "products/meps/tools/base/meps_orig.il"
+  ],
+  "missing_inputs": [
+    "URL và quyền ghi kho GitHub/Forgejo đích; GitHub trả 404 với tuvanxdbg-crypto/MEPS qua Git lẫn connector",
+    "Nguồn bổ sung phần Vùng thiết kế để tái dựng DLL ZIP 07/12; nguồn commit bộ cài ed35da35… chưa có trong Git cục bộ",
+    "Mục 3: bảng tên block cũ sang tên E-"
+  ],
+  "acceptance_criteria": [
+    "Chèn 6 nhóm HTKT chỉ có ký hiệu; bảng có thể gắn sau, giữ phần tô đặc, một bước Undo",
+    "Giữ khác biệt giữa baseline f73dbdf và DLL trong ZIP kèm hash và bằng chứng"
+  ],
+  "required_checks": [
+    "build_v4",
+    "native_accoreconsole",
+    "independent_review"
+  ],
+  "evidence": [],
+  "review": null,
+  "approval": null,
+  "release": null,
+  "classification": "Khó",
+  "checkpoint": {
+    "writer": "Codex",
+    "base_commit": "f73dbdf6c78692be9d891c0944f7c2f97a9b6164",
+    "zip_manifest": "296 verified; no missing, mismatch or unlisted; compared to prior Vung thiet ke ZIP, exactly 8 changed library files",
+    "archive_dll": "d8021aaaeef3f2c1369ca1d61e9a9a505bf908b375fead8ca58560d9c4129326",
+    "reproduced_base_dll": "bd20b2043e3a49089a87c314a685ae26a413f14083935deef38a9545518edeb3",
+    "patched_application_dll": "e7ac03113e412fd9086a9707da5a7e43f19774231a244040ec131f8660bc2679",
+    "discrepancy": "73 ZIP-only named methods, including R5 and region editing, and different module MVID",
+    "evidence": [
+      "build_v4.cmd passed",
+      "AutoCAD 2021 Core Console with ZIP library: 6/6 symbol placement without text/panel, one solid hatch retained for 9c043d660b2e, 5/5 source panels attached with data round trip, Bể cáp 4876610c1341 has no panel template, U passed",
+      "19/19 Node tests plus type-check passed; global workflow has pre-existing issues"
+    ],
+    "review": "Independent Codex review: symbolOnly/filter order, standard versus legacy appearance checks, and scope of IL anchors; narrowed panel hook to one HtktPanel080.Apply occurrence.",
+    "next": "Obtain destination access, source patch for R5/ZIP and naming table section 3. Integrate with the proper ZIP source and re-run acceptance before opening PR."
+  },
+  "changed_files": [
+    "products/meps/tools/merge_toado.cs",
+    "products/meps/tools/BUILD_V38.md",
+    "products/meps/test/CheckSymbol0043.cs",
+    "work-items/TASK-0043.json"
+  ]
+}
