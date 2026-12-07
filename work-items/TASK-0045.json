@@ -39,23 +39,23 @@
     {
       "check": "scope_and_links",
       "status": "PASS",
-      "commit": "3d27dc59f6c1837c35b13081b58543d55d4477f1",
-      "reference": "GitHub Compare c6cd3c7...3d27dc5: 3 đường dẫn đúng allowlist, nhánh tiếp nối base và nội dung đọc lại khớp. Mục §8 và §9 xuất hiện đúng một lần."
+      "commit": "97a16cfc8602b214a9ec9e57871151198ea80e7a",
+      "reference": "GitHub Compare từ c6cd3c7: đúng ba đường dẫn, ref tiếp nối base. Đọc lại hai tệp tài liệu khớp thay đổi và các liên kết Issue/PR."
     },
     {
       "check": "workflow_schema",
       "status": "PASS",
-      "commit": "3d27dc59f6c1837c35b13081b58543d55d4477f1",
-      "reference": "validateTask trên checkpoint GitHub không có lỗi; kiểm lại sau khi thêm evidence."
+      "commit": "97a16cfc8602b214a9ec9e57871151198ea80e7a",
+      "reference": "validateTask trên JSON cuối trước khi đưa checkpoint lên nhánh, không có lỗi."
     }
   ],
   "review": null,
   "approval": null,
   "release": null,
   "checkpoint": {
-    "result_commit": "3d27dc59f6c1837c35b13081b58543d55d4477f1",
+    "result_commit": "97a16cfc8602b214a9ec9e57871151198ea80e7a",
     "next_actor": "Claude",
-    "decision": "Đối chiếu với Claude Ultra trên đúng phiên TuanPA. Dùng Issue làm kênh bàn giao đang hoạt động, PR cho đoạn thay đổi; COMMUNICATION.md lưu lịch sử. Kho không kích hoạt agent chỉ vì có commit.",
+    "decision": "Claude (Fable 5.2, phiên TuanPA trên máy tuanpa) review chỉ đọc tại 3f1481ef6f46ba050cc1a95e045aafac0f43e24e. Codex đã xử lý 4 góp ý trong hai tệp tài liệu.",
     "limits": "Task-gate chưa có trên ref GitHub. Checkout cục bộ khác nhánh, trả BRANCH_MISMATCH. Với lượt tài liệu GitHub-only, đối chiếu Issue/nhánh/SHA/writer qua GitHub trước mỗi lượt ghi; không ghi PASS cho task-gate.",
     "findings": [
       "PR #27 hợp nhất hai dòng mã và kéo 398 tệp; hồ sơ bàn giao nằm trên nhánh đã merge.",
@@ -63,7 +63,17 @@
     ],
     "tests": [
       "Tài liệu: không áp dụng build MEPS hoặc AutoCAD; giữ nguyên CI."
-    ]
+    ],
+    "claude_review": {
+      "ref": "3f1481ef6f46ba050cc1a95e045aafac0f43e24e",
+      "source": "https://claude.ai/code/project/chan_015EVVgDWirwhhdX3dF9ATrJ?thread=cmsg_015EVVgDWirwhhdX3dF9ATrJBb2xHJAuUAhEe9y7ZosxSA",
+      "findings_addressed": [
+        "Khôi phục bảo vệ TagSeq V15 và T-TOADO V16.",
+        "Ghi đúng danh tính và phiên reviewer.",
+        "Đưa Issue/PR vào bước kích hoạt mặc định.",
+        "Chỉ rõ người điều phối ping đúng luồng Claude."
+      ]
+    }
   },
-  "result_commit": "3d27dc59f6c1837c35b13081b58543d55d4477f1"
+  "result_commit": "97a16cfc8602b214a9ec9e57871151198ea80e7a"
 }
