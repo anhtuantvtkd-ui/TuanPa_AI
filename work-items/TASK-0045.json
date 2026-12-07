@@ -7,7 +7,7 @@
   "risk": "low",
   "owner": "Phùng Anh Tuấn",
   "writer": "Codex",
-  "reviewer": "Claude (đối chiếu nguyên nhân); chủ repo duyệt tài liệu",
+  "reviewer": "Claude (phiên TuanPA trên máy tuanpa)",
   "base_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
   "branch": "task/TASK-0045-github-scope-workflow",
   "scope": [
@@ -54,8 +54,8 @@
   "release": null,
   "checkpoint": {
     "result_commit": "97a16cfc8602b214a9ec9e57871151198ea80e7a",
-    "next_actor": "Claude",
-    "decision": "Claude (Fable 5.2, phiên TuanPA trên máy tuanpa) review chỉ đọc tại 3f1481ef6f46ba050cc1a95e045aafac0f43e24e. Codex đã xử lý 4 góp ý trong hai tệp tài liệu.",
+    "next_actor": "OWNER_REVIEW",
+    "decision": "Claude (phiên TuanPA trên máy tuanpa) review chỉ đọc tại 3f1481ef6f46ba050cc1a95e045aafac0f43e24e. Codex đã xử lý 4 góp ý trong hai tệp tài liệu.",
     "limits": "Task-gate chưa có trên ref GitHub. Checkout cục bộ khác nhánh, trả BRANCH_MISMATCH. Với lượt tài liệu GitHub-only, đối chiếu Issue/nhánh/SHA/writer qua GitHub trước mỗi lượt ghi; không ghi PASS cho task-gate.",
     "findings": [
       "PR #27 hợp nhất hai dòng mã và kéo 398 tệp; hồ sơ bàn giao nằm trên nhánh đã merge.",
@@ -72,7 +72,9 @@
         "Ghi đúng danh tính và phiên reviewer.",
         "Đưa Issue/PR vào bước kích hoạt mặc định.",
         "Chỉ rõ người điều phối ping đúng luồng Claude."
-      ]
+      ],
+      "delta_ref": "df9d0466ca936c5408a31074f39562a22e763a16",
+      "verdict": "PASS về nội dung; đã bỏ tên model chưa xác minh trong hồ sơ."
     }
   },
   "result_commit": "97a16cfc8602b214a9ec9e57871151198ea80e7a"
