@@ -192,6 +192,13 @@ class MergeMeps {
         int htktStyleHooks = 0;
         bool insideNormalizeSide = false;
         int htktEarthHooks = 0;
+        bool insideStandardCad = false;
+        bool insideNormalizeDelegate = false;
+        bool insideStandardInsert = false;
+        bool insideHtktPanel = false;
+        bool insideHtktPanelApply = false;
+        int htktSymbolOnlyHooks = 0;
+        int htktPanelStyleHooks = 0;
         bool insideHtktPlacement = false;
         int htktPlacementHooks = 0;
         int htktScaleHooks = 0;
@@ -218,6 +225,92 @@ class MergeMeps {
             string pendingReturn = null;
             bool insideFloorsUi = false;
             while ((line = reader.ReadLine()) != null) {
+                if (line.StartsWith(".class ") && line.EndsWith(" Tvxd.Meps.HtktPanel080"))
+                    insideHtktPanel = true;
+                if (insideHtktPanel && line.Contains("void  Apply(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database db,"))
+                    insideHtktPanelApply = true;
+                if (insideHtktPanelApply && line.Trim() == "IL_0397:  ldloc.s    V_5") {
+                    // Only standard placements need the standard-colour reference;
+                    // keep the existing equality check and the legacy style branch.
+                    writer.WriteLine("    IL_0397: ldloc.3\n    brfalse PANEL_legacy_style");
+                    writer.WriteLine("    ldloc.3\n    ldlen\n    conv.i4\n    ldc.i4.7\n    blt PANEL_legacy_style");
+                    writer.WriteLine("    ldloc.3\n    ldc.i4.6\n    ldelem.ref\n    dup\n    brtrue.s PANEL_signature\n    pop\n    br PANEL_legacy_style");
+                    writer.WriteLine("    PANEL_signature: ldstr \"L012_CATEGORY_BYLAYER_V1|\"\n    ldc.i4.4");
+                    writer.WriteLine("    callvirt instance bool [mscorlib]System.String::StartsWith(string, valuetype [mscorlib]System.StringComparison)\n    brfalse PANEL_legacy_style");
+                    writer.WriteLine("    ldloc.s V_19\n    ldloc.s V_21\n    ldloc.s V_8\n    ldfld string Tvxd.Meps.PanelSource094::root");
+                    writer.WriteLine("    ldloc.0\n    ldfld string Tvxd.Meps.LibEntry::file\n    call string Tvxd.Meps.Library::SafePath(string, string)");
+                    writer.WriteLine("    ldloc.0\n    ldfld string Tvxd.Meps.LibEntry::name\n    ldloc.0\n    ldfld string Tvxd.Meps.LibEntry::category");
+                    writer.WriteLine("    call string Tvxd.Meps.Standards012::LayerFor(string)\n    call class Tvxd.Meps.StdLayer012 Tvxd.Meps.Standards012::Layer(string)");
+                    writer.WriteLine("    newobj instance void class [mscorlib]System.Collections.Generic.List`1<string>::.ctor()\n    ldc.i4.1");
+                    writer.WriteLine("    call void Tvxd.Meps.StandardsCad012::NormalizePlacement(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId, string, string, class Tvxd.Meps.StdLayer012, class [mscorlib]System.Collections.Generic.List`1<string>, bool)");
+                    writer.WriteLine("    br IL_03ac\n    PANEL_legacy_style: ldloc.s V_5");
+                    // The unchanged short jump immediately before this block used to
+                    // land here; it still lands on the first instruction above.
+                    htktPanelStyleHooks++;
+                    continue;
+                }
+                if (line.Contains("end of method HtktPanel080::Apply")) insideHtktPanelApply = false;
+                if (line.Contains("end of class Tvxd.Meps.HtktPanel080")) insideHtktPanel = false;
+                if (line.StartsWith(".class ") && line.EndsWith(" Tvxd.Meps.StandardsCad012"))
+                    insideStandardCad = true;
+                if (insideStandardCad && line.Contains("'<InsertAtomic>b__32'(class"))
+                    insideNormalizeDelegate = true;
+                if (insideNormalizeDelegate && line.Contains("IL_0016:  call") && line.Contains("StandardsCad012::NormalizeSide(")) {
+                    writer.WriteLine("    IL_0016: ldarg.0");
+                    writer.WriteLine("    ldfld class Tvxd.Meps.LibEntry Tvxd.Meps.StandardsCad012/'<>c__DisplayClass35'::e");
+                    writer.WriteLine("    call bool Tvxd.Meps.Htkt077::IsEntry(class Tvxd.Meps.LibEntry)");
+                    writer.WriteLine("    call void Tvxd.Meps.StandardsCad012::NormalizePlacement(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId, string, string, class Tvxd.Meps.StdLayer012, class [mscorlib]System.Collections.Generic.List`1<string>, bool)");
+                    while (!line.TrimEnd().EndsWith(")")) line = reader.ReadLine();
+                    htktSymbolOnlyHooks++;
+                    continue;
+                }
+                if (line.Contains("end of method '<>c__DisplayClass35'::'<InsertAtomic>b__32'"))
+                    insideNormalizeDelegate = false;
+                if (insideStandardCad && line.Contains("InsertAtomic(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database db,"))
+                    insideStandardInsert = true;
+                if (insideStandardInsert && line.TrimStart().StartsWith(".maxstack"))
+                    line = "    .maxstack 9";
+                if (insideStandardInsert && line.Contains("IL_0240:  call") && line.Contains("LibraryCad06::Insert(")) {
+                    writer.WriteLine("    IL_0240: ldarg.2");
+                    writer.WriteLine("    call bool Tvxd.Meps.Htkt077::IsEntry(class Tvxd.Meps.LibEntry)");
+                    writer.WriteLine("    call valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId Tvxd.Meps.LibraryCad06::Insert(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database, string, class Tvxd.Meps.LibEntry, valuetype [Acdbmgd]Autodesk.AutoCAD.Geometry.Point3d, float64, float64, class [mscorlib]System.Collections.Generic.List`1<string>, class Tvxd.Meps.LibraryCad06/LayerStyle012, bool)");
+                    while (!line.TrimEnd().EndsWith(")")) line = reader.ReadLine();
+                    htktSymbolOnlyHooks++;
+                    continue;
+                }
+                if (line.Contains("end of method StandardsCad012::InsertAtomic")) insideStandardInsert = false;
+                if (insideStandardCad && line.Contains("void  NormalizeSide(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database side,")) {
+                    line = line.Replace("NormalizeSide(", "NormalizePlacement(");
+                    writer.WriteLine(line);
+                    do {
+                        line = reader.ReadLine();
+                        writer.WriteLine(line.Replace(" notes) cil managed", " notes, bool symbolOnly) cil managed"));
+                    } while (!line.Contains(" notes) cil managed"));
+                    insideNormalizeSide = true;
+                    htktSymbolOnlyHooks++;
+                    continue;
+                }
+                if (insideNormalizeSide && line.Trim() == "IL_0209:  nop") {
+                    // Apply the same filter to the owned reference database before
+                    // verifying shapes. Detach uses the original source layer names.
+                    writer.WriteLine("    IL_0209: ldarg.s symbolOnly");
+                    writer.WriteLine("    brfalse.s IL_020a");
+                    writer.WriteLine("    ldloc.s V_9\n    ldloc.s V_9\n    ldarg.3");
+                    writer.WriteLine("    call valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId Tvxd.Meps.StandardsCad012::FindDef(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database, string)");
+                    writer.WriteLine("    call void Tvxd.Meps.HtktSymbol077::Detach(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)");
+                    htktSymbolOnlyHooks++;
+                    continue;
+                }
+                if (insideStandardCad && line.Contains("end of method StandardsCad012::NormalizeSide")) {
+                    writer.WriteLine("  } // end of method StandardsCad012::NormalizePlacement");
+                    writer.WriteLine("  .method public hidebysig static void NormalizeSide(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database side, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId root, string file, string entryName, class Tvxd.Meps.StdLayer012 spec, class [mscorlib]System.Collections.Generic.List`1<string> notes) cil managed");
+                    writer.WriteLine("  { .maxstack 7\n    ldarg.0\n    ldarg.1\n    ldarg.2\n    ldarg.3\n    ldarg.s spec\n    ldarg.s notes\n    ldc.i4.0");
+                    writer.WriteLine("    call void Tvxd.Meps.StandardsCad012::NormalizePlacement(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId, string, string, class Tvxd.Meps.StdLayer012, class [mscorlib]System.Collections.Generic.List`1<string>, bool)");
+                    writer.WriteLine("    ret\n  }");
+                    insideNormalizeSide = false;
+                    continue;
+                }
+                if (line.Contains("end of class Tvxd.Meps.StandardsCad012")) insideStandardCad = false;
                 if (line.StartsWith(".class ") && line.EndsWith(" Tvxd.Meps.HtktSymbol077"))
                     insideHtktSymbol = true;
                 if (insideHtktSymbol && line.Trim() == "IL_006d:  ldc.r8     1.") {
@@ -662,6 +755,10 @@ class MergeMeps {
 
         Console.WriteLine(string.Format("Done! Replaced Toado ({0}), Vietchu ({1}), TagSeq ({2}), Injected ModernTheme ({3}), Hooked ArrangeActions ({4}), Height ({5}), Titles ({6}), Buttons ({7}), Fixed nan ({8}), inf ({9}), RouteStats076 ({10}), HtktLayer ({11}), HtktKnown ({12}), WireEnsure ({13}), WireCheck ({14}), WireStyle ({15}).",
             replacedToado, replacedVietchu, replacedTagSeq, injectedModernTheme, hookedArrangeActions, replacedSectionHeight, replacedTitles, replacedButtons, nanCount, infCount, patchedRouteStatsCommands, patchedHtktLayer, patchedHtktKnown, patchedWireEnsure, patchedWireCheck, patchedWireStyle));
+        if (htktSymbolOnlyHooks != 4)
+            throw new InvalidDataException("Unexpected HTKT symbol-only hook count: " + htktSymbolOnlyHooks);
+        if (htktPanelStyleHooks != 1)
+            throw new InvalidDataException("Unexpected HTKT panel style hook count: " + htktPanelStyleHooks);
         if (htktStandardHooks != 3 || htktStyleHooks != 1 || htktEarthHooks != 1 || htktPlacementHooks != 1 || htktScaleHooks != 1)
             throw new InvalidDataException("Unexpected HTKT hook counts: " + htktStandardHooks + "/" + htktStyleHooks + "/" + htktEarthHooks + "/" + htktPlacementHooks + "/" + htktScaleHooks);
         Console.WriteLine("HTKT standards hooks: " + htktStandardHooks);
