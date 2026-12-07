@@ -1,0 +1,48 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0045",
+  "title": "Phối hợp trên GitHub và giới hạn phạm vi đọc/sửa",
+  "status": "IMPLEMENTING",
+  "module": "workflow",
+  "risk": "low",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex",
+  "reviewer": "Claude (đối chiếu nguyên nhân); chủ repo duyệt tài liệu",
+  "base_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
+  "branch": "task/TASK-0045-github-scope-workflow",
+  "scope": [
+    "AGENTS.md",
+    "WORKFLOW.md",
+    "work-items/TASK-0045.json"
+  ],
+  "out_of_scope": [
+    "Mã MEPS, bản cài, CI và hồ sơ lịch sử",
+    "Quyền ứng dụng và thiết lập bảo vệ nhánh"
+  ],
+  "sources": [
+    "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/29",
+    "https://github.com/anhtuantvtkd-ui/TuanPa_AI/pull/27",
+    "WORKFLOW.md §8",
+    "COMMUNICATION.md trên nhánh task/TASK-0043-v38-unify"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Issue của task chứa trao đổi và checkpoint trỏ đúng nhánh/SHA; PR chứa delta và bằng chứng.",
+    "Quy tắc đọc theo SHA, bỏ qua tệp không đổi và kiểm danh sách tệp trước push rõ ràng.",
+    "Giữ ngân sách prompt/diff, một writer, cổng review và quyền quyết định của chủ repo."
+  ],
+  "required_checks": [
+    "scope_and_links",
+    "workflow_schema"
+  ],
+  "evidence": [],
+  "review": null,
+  "approval": null,
+  "release": null,
+  "checkpoint": {
+    "result_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
+    "next_actor": "Codex",
+    "decision": "Đối chiếu với Claude Ultra trên đúng phiên TuanPA. Dùng Issue làm kênh bàn giao đang hoạt động, PR cho đoạn thay đổi; COMMUNICATION.md lưu lịch sử. Kho không kích hoạt agent chỉ vì có commit.",
+    "limits": "Task-gate chưa có trên ref GitHub. Checkout cục bộ khác nhánh, trả BRANCH_MISMATCH. Với lượt tài liệu GitHub-only, đối chiếu Issue/nhánh/SHA/writer qua GitHub trước mỗi lượt ghi; không ghi PASS cho task-gate."
+  }
+}
