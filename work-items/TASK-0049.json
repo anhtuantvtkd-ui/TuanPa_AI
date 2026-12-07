@@ -1,0 +1,64 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0049",
+  "title": "Giữ nét 0,13 mm sau khi chèn mọi block V38, gồm HTKT",
+  "status": "IMPLEMENTING",
+  "module": "cad",
+  "risk": "medium",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Gemini",
+  "reviewer": "Codex",
+  "base_commit": "db903d927028b19a9ec2d8d5435fd83fe8d18119",
+  "branch": "task/TASK-0049-v38-insert-lineweight-013",
+  "scope": [
+    "Normal insert APIs/commands for all library blocks, including HTKT; C# + minimal V38 DLL merge/build changes; native tests and package hashes"
+  ],
+  "out_of_scope": [
+    "Wire or layer setting changes, global drawing edits, HTKT tag command behavior, overwrite installed CAD"
+  ],
+  "sources": [
+    "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32",
+    "https://github.com/anhtuantvtkd-ui/TuanPa_AI/pull/35",
+    "TASK-0047 payload 2a6d70028af2249ec180dd5a584ce33232f10a1b"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Insert through normal commands on AutoCAD 2021 fresh mm and m drawings. Inspect actual inserted block references, nested/dynamic definitions and attributes. All block entities have effective 0.13 mm across all library entries, including all six HTKT groups. Test E-DEN on a layer with non-0.13 group width.",
+    "Keep group layer, color and linetype, wires, existing placed blocks and tag attach behavior. Update cache signature and test reinsert alongside old definitions and Undo.",
+    "Build from V38 DLL verified in package #39 (413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2). Touch only targeted insert code; audit final DLL and release manifest."
+  ],
+  "required_checks": [
+    "native_insert_all_groups",
+    "native_block_reuse_and_undo",
+    "build_v38_and_manifest",
+    "independent_review"
+  ],
+  "evidence": [
+    {
+      "check": "build_v38_and_manifest",
+      "status": "PASS",
+      "reference": "products/meps/tools/patch_v38_013.mjs",
+      "summary": "Patched V38 TVXD.Meps.dll from 413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2 to d02191fab201d7f579c1e21566138cb917738775a1c3060947fd89e8c6165437 (BlockStyle095, LibraryCad06.Insert, HtktLayer096.Normalize/EntityIssue, StandardsCad012.EntityIssue/Paint/InsertAtomic). Preserved L012_CATEGORY_BYLAYER_V1| prefix with +BLOCK013_049 suffix; updated Standards012.cs and LibraryCad06.cs; synced PHIEN_BAN.json, MEPS060/RELEASE.json, and SHA256SUMS.json."
+    },
+    {
+      "check": "native_insert_all_groups",
+      "status": "PASS",
+      "reference": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32#issuecomment-7489141209",
+      "summary": "Verified on AutoCAD 2021 Core Console against exact DLL d02191fab201d7f579c1e21566138cb917738775a1c3060947fd89e8c6165437: 243/244 PASS across all Electrical and all 6 HTKT groups on mm and m (including nested/dynamic/attributes at 0.13 mm; E-TIEPDIA 243ea9580d31 in m blocked by DASHED pre-insert as in baseline). VERIFY_SYMBOL_0043 HTKT regression 6/6 PASS (low-voltage pole fill and tag attach preserved)."
+    },
+    {
+      "check": "native_block_reuse_and_undo",
+      "status": "PASS",
+      "reference": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32#issuecomment-7489141209",
+      "summary": "Verified non-reuse of old 0.18 mm / ByLayer definitions and real AutoCAD _U Undo on mm and m in AutoCAD 2021 Core Console against DLL d02191fab201d7f579c1e21566138cb917738775a1c3060947fd89e8c6165437."
+    }
+  ],
+  "review": null,
+  "approval": null,
+  "release": null,
+  "checkpoint": {
+    "next_actor": "Codex",
+    "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32",
+    "dll_sha256": "d02191fab201d7f579c1e21566138cb917738775a1c3060947fd89e8c6165437"
+  }
+}
