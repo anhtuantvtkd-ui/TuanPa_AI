@@ -1,0 +1,47 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0048",
+  "title": "Kích hoạt Gemini từ Issue GitHub",
+  "status": "IMPLEMENTING",
+  "module": "workflow",
+  "risk": "medium",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex",
+  "reviewer": "Claude (dự kiến)",
+  "base_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
+  "branch": "task/TASK-0048-gemini-github-handoff",
+  "scope": [
+    ".github/workflows/gemini-handoff.yml",
+    "work-items/TASK-0048.json"
+  ],
+  "out_of_scope": [
+    "Quyền repo, Secret thực, CI cũ, Cloudflare và AutoCAD native"
+  ],
+  "sources": [
+    "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/33",
+    "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows",
+    "https://aistudio.google.com/api-reference/generate-content"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Chỉ nhãn gemini:ready do chủ repo gắn mới gọi Gemini trên Issue đã giao đúng writer.",
+    "Giới hạn đầu vào, dùng quyền bình luận Issue cho bước đăng kết quả; nội dung không được thực thi.",
+    "Thiếu GEMINI_API_KEY hoặc API lỗi thì ghi BLOCKED; Gemini có kết quả thì trả đề xuất ngắn ngay trên Issue."
+  ],
+  "required_checks": [
+    "event_and_scope_test",
+    "mock_llm_and_comment_test",
+    "independent_review"
+  ],
+  "evidence": [],
+  "review": null,
+  "approval": null,
+  "release": null,
+  "checkpoint": {
+    "ref": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
+    "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/33",
+    "next_actor": "Codex",
+    "scope_decision": "Hai job tách gọi Gemini và ghi bình luận. Workflow tự động nhận và chuyển yêu cầu; phần sửa DWG thực hiện trên môi trường có AutoCAD.",
+    "limits": "Task-gate vắng trên ref GitHub. Dùng GitHub Compare xác minh đúng ref, writer và phạm vi trước khi ghi."
+  }
+}
