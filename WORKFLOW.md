@@ -63,29 +63,19 @@ Ghi version, bước tái hiện, expected/actual, input đã ẩn dữ liệu r
 Tái hiện -> regression test -> fix trên nhánh -> review -> version mới -> kiểm lại môi trường người dùng.
 Không lặp lại cùng bản cài và gọi là bản sửa.
 
-## 8. ĐIỀU KHOẢN BẤT DI BẤT DỊCH: VẬN HÀNH QUA REPO & KHÓA VAN TIẾT KIỆM TOKEN
-> Áp dụng bắt buộc và nằm lòng cho tất cả AI (Gemini, Codex, v.v.) và các phiên làm việc trong dự án.
+## 8. Phối hợp trên GitHub, giới hạn đọc và sửa
 
-1. **LÚC NÀO CŨNG QUA REPO (Git là Nguồn Sự Thật Duy Nhất):**
-   - Mọi mã nguồn, trao đổi kỹ thuật, bản vá delta, bài học kinh nghiệm và bằng chứng nghiệm thu BẮT BUỘC phải được commit và lưu vết 100% trên Git Repo.
-   - Tuyệt đối không trao đổi code thô dài dòng qua prompt chat làm loãng context và sinh ảo giác.
+Áp dụng cho Codex, Claude, Gemini và các phiên làm việc trong repo.
 
-2. **KỶ LUẬT KHÓA VAN TOKEN (Bảo vệ Quota tuyệt đối):**
-   - **Quy tắc gói giao việc nhỏ:** Mọi gói bàn giao hoặc patch chỉ truyền phần chênh lệch (`git diff`), giới hạn tối đa $\le 16.000$ byte UTF-8.
-   - **Nghiêm cấm tự động quét ổ đĩa:** Tuyệt đối cấm các lệnh PowerShell/shell quét đệ quy (`Get-ChildItem -Recurse`, `rg --files`, dump toàn bộ thư mục) đổ văn bản thô vào context của AI.
-   - **CLI chỉ làm chuông báo thức:** Lệnh gọi CLI cục bộ (`codex.exe exec ... -` truyền qua `stdin`) chỉ dùng để ping ngắn gọn ($\le 200$ từ / $\le 1\text{ KB}$) kèm commit SHA hoặc đường dẫn tệp diff/Task Packet ($\le 16\text{ KB}$). AI nhận lệnh chỉ mở đúng tệp diff đó hoặc `git diff` của commit, không quét ổ đĩa.
+1. **Một việc, một Issue.** Issue GitHub là nơi giao việc, hỏi đáp kỹ thuật và chuyển lượt, kể cả sau khi PR đã merge. Issue trỏ đến một `work-items/TASK-xxxx.json`, nhánh của task và PR nếu có. Checkpoint lưu quyết định, SHA, tệp đổi, kết quả và giới hạn. Mỗi bàn giao có `REF` (SHA đầy đủ), `STATUS` (`OPEN`, `DONE` hoặc `BLOCKED`) và `NEXT_ACTOR` (người xử lý tiếp hoặc `NONE`). PR chứa diff, review và bằng chứng. `COMMUNICATION.md` dùng để tra lại lịch sử hoặc dẫn về Issue, tránh chép lại cả cuộc trò chuyện.
 
-3. **GIẢI PHÓNG ANH TUẤN KHỎI VAI TRÒ TRUNG GIAN:**
-   - Hai AI tự động điều phối, bắt nhịp và phản biện thuật toán với nhau qua Git và lệnh ping nền.
-   - Anh Tuấn là Chủ sở hữu (Owner) duy nhất: chỉ giao đề bài và nghiệm thu sản phẩm cuối cùng.
+2. **Kiểm trước khi ghi.** Một writer cho mỗi phạm vi. Đối chiếu trên GitHub mã task duy nhất, writer, nhánh, SHA checkpoint và danh sách đường dẫn được sửa. Xác nhận nhánh hiện tại tiếp nối SHA đã bàn giao bằng GitHub Compare hoặc `git merge-base --is-ancestor <checkpoint> HEAD`. Nếu chưa chạy được `task-gate`, ghi rõ lý do và kết quả đối chiếu trên Issue. Sai điều kiện nào thì dừng ghi, xử lý sai khác trước khi tiếp tục. Kiểm lại danh sách tệp trước commit/push và trong **Files changed** trước bàn giao. Để ngoài PR các tệp không thuộc phạm vi. Nếu cần mở rộng hoặc ghép hai dòng mã lớn, cập nhật phạm vi trên Issue và chia thành các PR có thể kiểm riêng. Tệp release, dữ liệu khách hàng và kết quả build chỉ đưa vào nơi được phép, đúng phạm vi được giao.
 
-4. **BẢO VỆ MÃ NGUỒN ĐÃ ĐẠT & CHỐT HASH SHA256:**
-   - Các module đã nghiệm thu PASS (`TagSeq` V15 đánh số 32 block, `T-TOADO` V16 sửa trôi tọa độ 2.4 triệu đơn vị) được khóa cứng bằng mã băm SHA256.
-   - Nghiêm cấm tự ý sửa đổi hoặc viết lại các module nền tảng đang chạy ổn định.
+3. **Đọc theo thay đổi.** Bắt đầu từ checkpoint và danh sách tệp đổi ở đúng ref. Đọc diff của tệp liên quan, rồi đọc đoạn quanh symbol cần hiểu. Tái dùng nội dung đã biết khi blob SHA không đổi. Khi có commit mới, chỉ đọc lại phần delta và phụ thuộc bị ảnh hưởng. Dùng truy vấn theo đường dẫn hẹp. Tránh quét đệ quy diện rộng, in cả cây repo, hoặc tải binary, thư viện, log lớn và output chỉ để lấy bối cảnh. Gói review tối đa 16.000 byte UTF-8 mỗi phần. Gói lớn chia theo phụ thuộc và giữ cùng SHA. Ping tối đa 200 từ và 1 KB, chỉ kèm Issue/PR, SHA và việc cần làm.
 
-5. **CƠ CHẾ CÀNG LÀM CÀNG THÔNG MINH:**
-   - Mọi sự cố kỹ thuật phải đi qua chuỗi 5 bước: `Tái hiện -> Tìm nguyên nhân gốc -> Sửa delta -> Fixture hồi quy tự động -> Cập nhật bài học vào DOCS/LEARNINGS.md`.
-   - Test suite hồi quy trên AutoCAD native phải được tự động chạy lại trước mỗi lần phát hành.
+4. **Chuyển lượt và chốt.** Người điều phối chủ động ping bên nhận khi nền tảng cần khởi động phiên. Ping chỉ dẫn về GitHub. Quyết định, patch và bằng chứng quay về Issue, PR hoặc hồ sơ task. GitHub lưu bàn giao, còn một commit GitHub tự nó không khởi chạy Claude, Codex hay Gemini. Phiên mất kết nối hoặc thiếu quyền ghi thì ghi `BLOCKED` và việc còn thiếu, giữ phần có thể làm độc lập. Chủ repo giao việc và nhận kết quả qua một đầu mối, đồng thời quyết định nghiệm thu, merge và phát hành theo §6.
+
+5. **Giữ bằng chứng và phạm vi kiểm thử.** Giữ nguyên SHA của phần đã nghiệm thu. Khi có lỗi, tái hiện, tìm nguyên nhân, sửa đúng delta và kiểm hồi quy trên phần bị ảnh hưởng. Ghi lệnh, kết quả và liên kết bằng chứng vào checkpoint, rồi cập nhật bài học theo §9. Test hồi quy AutoCAD theo §4 và checklist phát hành. Chỉ chạy lại ca cũ khi SHA, môi trường hoặc lỗi đã thay đổi, hoặc cổng phát hành yêu cầu.
 
 ## Tự động hóa đang có
 - GitHub Actions CI: unit tests, TypeScript, kiểm cấu trúc task.
@@ -101,5 +91,5 @@ workflow:check chỉ kiểm cấu trúc/những khai báo còn thiếu; không x
 Phê duyệt và khóa nhánh trong GitHub là lớp riêng. Không coi văn bản hướng dẫn là branch protection.
 
 
-## 8. Học tập sau mỗi task
+## 9. Học tập sau mỗi task
 Sau khi kiểm thử và review, người viết phải hoàn thành retrospective ngắn. Chỉ đưa bài học vào `KNOWLEDGE.md` khi có bằng chứng cụ thể; quyết định lớn lưu trong `docs/decisions/`. Mỗi lỗi đã sửa phải có test hồi quy hoặc lý do rõ ràng nếu không thể tự động hóa. Reviewer kiểm tra cả code thay đổi và việc cập nhật bài học liên quan. Kiến thức mới không thay thế hồ sơ task, bằng chứng native hoặc nghiệm thu của chủ sở hữu.
