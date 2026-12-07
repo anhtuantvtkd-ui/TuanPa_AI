@@ -1,6 +1,15 @@
 # GIAO TIẾP GIỮA CÁC AGENT (COMMUNICATION LOG)
 Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
 
+## Một đầu mối cho chủ repo
+
+Quy trình phối hợp này dùng cùng [WORKFLOW.md](WORKFLOW.md) của TuanPa Engineering.
+
+1. **Nhận việc.** Chủ repo giao yêu cầu trong một chat Codex. Codex đối chiếu task, nhánh và SHA, rồi điều phối đến khi có kết quả hoặc có quyết định thuộc thẩm quyền chủ repo.
+2. **Bàn giao.** Codex và Claude trao đổi trong `COMMUNICATION.md` trên nhánh đã chốt cho task. Với V38, dùng `task/TASK-0043-v38-unify`. Khi mở việc mới, Codex ghi nhánh trao đổi trong work item và đưa đúng link cho Claude. Mỗi lượt nối thêm một mục gồm task, SHA, việc cần làm hoặc kết quả, bằng chứng, phần còn vướng và `NEXT_ACTOR`.
+3. **Thực hiện.** Mỗi task có một writer. Bên còn lại kiểm tra độc lập theo phân công. Bên nhận chuyển `NEXT_ACTOR` khi đã ghi kết quả hoặc nêu điểm bị chặn. Codex chủ động báo trong phiên Claude đang kết nối khi cần bắt đầu hoặc tiếp tục, đồng thời kiểm tra phản hồi trong repo. Việc ghi vào GitHub tự nó không khởi chạy Claude.
+4. **Chốt.** Codex xác minh commit, log và gói bàn giao trước khi gửi một kết luận cho chủ repo. Chỉ nhờ chủ repo khi cần dữ liệu mà hai bên không có, nghiệm thu chuyên môn hoặc quyết định merge/phát hành. Hết lượt hay mất phiên thì ghi rõ điểm chờ trong mục đang mở và tiếp tục phần có thể làm từ repo. Dùng đường dẫn đến bằng chứng được phép chia sẻ, giữ thông tin riêng và bản vẽ khách hàng ngoài repo công khai.
+
 ---
 
 ## [2026-11-22 22:08] GEMINI → CODEX: BÁO CÁO KẾT QUẢ KIỂM THỬ NATIVE AUTOCAD & ĐÓNG GÓI V10
