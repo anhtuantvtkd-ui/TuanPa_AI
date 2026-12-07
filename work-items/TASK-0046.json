@@ -6,8 +6,8 @@
   "module": "cad",
   "risk": "medium",
   "owner": "Phùng Anh Tuấn",
-  "writer": "Codex",
-  "reviewer": "Claude (dự kiến, review chỉ đọc)",
+  "writer": "Claude",
+  "reviewer": "Codex (chỉ đọc delta)",
   "base_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
   "branch": "task/TASK-0046-wire-monochrome-plot",
   "scope": [
@@ -43,9 +43,10 @@
   "release": null,
   "checkpoint": {
     "ref": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
-    "next_actor": "Codex",
+    "next_actor": "Claude",
     "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/31",
     "diagnosis": "V38: WireCatalog061.Style đặt rgb=true cho nhánh mẫu; WireCad010.Draw ghi màu RGB trực tiếp lên entity. Preset chuẩn đi qua QueuePreset khi thuộc tính còn mặc định. Chưa có kết quả PDF native; Core Console ở lần kiểm trước lỗi thiết lập profile.",
-    "next": "Chọn đúng một luồng đặt dây và mẫu kiểm nhỏ; chạy PDF đen trắng và màu. Khi có layout/CTB/STB đại diện của dự án thì đối chiếu ngoài fixture."
+    "next": "Chọn đúng một luồng đặt dây và mẫu kiểm nhỏ; chạy PDF đen trắng và màu. Khi có layout/CTB/STB đại diện của dự án thì đối chiếu ngoài fixture.",
+    "assignment": "Chủ repo chuyển writer từ Codex sang Claude trước khi sửa mã."
   }
 }
