@@ -2,7 +2,7 @@
   "schema_version": "TUANPA-ENG-1",
   "task_id": "TASK-0046",
   "title": "Chuẩn hóa nét dây TVXD.BG V38 khi in đen trắng",
-  "status": "IMPLEMENTING",
+  "status": "NEEDS_INPUT",
   "module": "cad",
   "risk": "medium",
   "owner": "Phùng Anh Tuấn",
@@ -25,7 +25,9 @@
     "Release tvxd-bg-v38-20261207",
     "https://help.autodesk.com/cloudhelp/2021/ENU/AutoCAD-Core/files/GUID-929FE8EC-EFE3-43BB-A79F-4FF509A91D5A.htm"
   ],
-  "missing_inputs": [],
+  "missing_inputs": [
+    "Một DWG (đã ẩn dữ liệu) cùng layout và tệp CTB mà nét dây MEPS vẫn ra màu khi in monochrome.ctb; DLL V38 hiện vẽ mọi nét dây bằng màu ACI và in đen trên mẫu tổng hợp, nên chưa tái hiện được lỗi"
+  ],
   "acceptance_criteria": [
     "Nét dây của các preset có sẵn và GIỮ MẪU ra nét đen với monochrome.ctb, không cần sửa màu tay từng dây.",
     "Giữ chữ/mẫu nét, scale, độ dày, mã dây BDGKL, Undo và phân biệt nhóm khi in màu.",
@@ -37,7 +39,20 @@
     "color_plot_regression",
     "independent_review"
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "check": "mono_pdf_autocad_2021",
+      "status": "PASS",
+      "commit": "be3fea80558d8300debb90c5f593d3b60fff25f5",
+      "reference": "Claude, 2026-12-07, máy tuanpa: AutoCAD 2021 Core Console, acadiso.dwt, DLL V38 đang phát hành SHA-256 413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2 (chưa sửa), fixture WirePlot0046 13 hàng, -PLOT DWG To PDF.pc3 + monochrome.ctb. mono.pdf SHA-256 1f02237591acb7b5499e6612a2cbe1904eb617976e27c6231520172b567dd8eb: mọi nét dây MEPS (8 hàng danh mục gồm vàng/cyan/xanh/HDPE/màu tự chọn/2 GIỮ MẪU/preset đổi màu, preset chuẩn, mẫu RGB lấy trực tiếp, kiểu cũ rgb=true) in #000000; chỉ hai đường tham chiếu TrueColor không phải MEPS in màu."
+    },
+    {
+      "check": "color_plot_regression",
+      "status": "PASS",
+      "commit": "be3fea80558d8300debb90c5f593d3b60fff25f5",
+      "reference": "Cùng lượt chạy, acad.ctb: color.pdf SHA-256 11ebc0d432a787aa9b31c087ec4f3ff9ebdd466bb60a07d690209726ddcf0bc0; các nhóm giữ màu ACI riêng (#FFFF00, #00FFFF, #0000FF, #FF7F00, #00A5DD, #DD8A6E, #00BFFF)."
+    }
+  ],
   "review": null,
   "approval": null,
   "release": null,
@@ -47,6 +62,21 @@
     "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/31",
     "diagnosis": "V38: WireCatalog061.Style đặt rgb=true cho nhánh mẫu; WireCad010.Draw ghi màu RGB trực tiếp lên entity. Preset chuẩn đi qua QueuePreset khi thuộc tính còn mặc định. Chưa có kết quả PDF native; Core Console ở lần kiểm trước lỗi thiết lập profile.",
     "next": "Chọn đúng một luồng đặt dây và mẫu kiểm nhỏ; chạy PDF đen trắng và màu. Khi có layout/CTB/STB đại diện của dự án thì đối chiếu ngoài fixture.",
-    "assignment": "Chủ repo chuyển writer từ Codex sang Claude trước khi sửa mã."
+    "assignment": "Chủ repo chuyển writer từ Codex sang Claude trước khi sửa mã.",
+    "claude_20261207": {
+      "actor": "Claude (phiên dự án TuanPA trên máy tuanpa)",
+      "ref": "be3fea80558d8300debb90c5f593d3b60fff25f5",
+      "finding": "Chẩn đoán cũ đọc từ src/Modules/WireCatalog061.cs và WireCad010.cs, nhưng build_v4.cmd không biên dịch hai tệp này: lớp dây nằm trong tools/base/meps_orig.il. Trong IL, WireCatalog061::Style gọi WireAci155::FromHex và đặt rgb=false/aci; WireCad010::ColorTo và ColorFrom gọi WireAci155::NearestAci. Vì vậy V38 vẽ mọi nét dây bằng ACI gần nhất; WireAci155 có trong IL từ lần nhập 2f7cdc8 (2026-11-22). Hai tệp src là bản tham chiếu cũ, lệch với IL.",
+      "native": "Kết quả fixture: xem evidence. Thuộc tính entity (wires.tsv SHA-256 3d245c2c105c7e9c9c3cb2a02b01d70f143da8fc3dd82ca8208190d99e925f57): danh mục giữ linetype, ltscale, lineweight và layer TVXD_WIRE_*/layer preset; preset chuẩn ByLayer trên E-DAY-PVC-1P5.",
+      "code_change": "Không sửa mã: không có delta nào làm nét dây đen hơn mà chưa có ca lỗi. Undo/BDGKL không bị ảnh hưởng vì không đổi mã.",
+      "not_run": "DWG/layout/CTB thật của dự án; dây tạo bằng phiên bản MEPS trước WireAci155 (nếu có) chưa có mẫu để kiểm.",
+      "evidence_files": "Máy tuanpa, không đưa lên repo công khai: PROJECTS\\MEPS_ELECTRICAL\\WORK\\MEPS_V38_BUILD\\evidence_0046\\v38_run2 (mono.pdf, color.pdf, wires.tsv, wires.dwg, pdf_colors.txt, console.txt) và run_v38_2.scr.",
+      "proposal": "Khi có DWG lỗi: xác định nguồn màu (TrueColor trên entity cũ, layer, xref, CTB bị sửa hoặc layout không gán CTB). Nếu là dây cũ TrueColor thì thêm lệnh chuẩn hóa theo vùng chọn, chỉ đổi màu entity MEPS sang ACI gần nhất bằng WireAci155. Việc riêng: đồng bộ src dây với IL hoặc ghi rõ src chỉ để tham chiếu."
+    },
+    "changed_files": [
+      "products/meps/test/WirePlot0046.cs",
+      "products/meps/test/wire_pdf_colors_0046.py",
+      "work-items/TASK-0046.json"
+    ]
   }
 }
