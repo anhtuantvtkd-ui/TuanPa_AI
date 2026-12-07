@@ -56,7 +56,32 @@
       "19/19 Node tests plus type-check passed; global workflow has pre-existing issues"
     ],
     "review": "Independent Codex review: symbolOnly/filter order, standard versus legacy appearance checks, and scope of IL anchors; narrowed panel hook to one HtktPanel080.Apply occurrence.",
-    "next": "Obtain destination access, source patch for R5/ZIP and naming table section 3. Integrate with the proper ZIP source and re-run acceptance before opening PR."
+    "next": "Obtain destination access, source patch for R5/ZIP and naming table section 3. Integrate with the proper ZIP source and re-run acceptance before opening PR.",
+    "integration": {
+      "actor": "Claude Sonnet 5.5 (claude.ai Project session, at owner request); not the task writer and not an independent reviewer",
+      "merge_commit": "099d569283f9cdb880e1014db6206634581736d3",
+      "parents": [
+        "60e5c0ac880f5c8424a6ec815019fa8f1a9205de codex/meps-v38-r5 (TASK-0044)",
+        "b1c00d3b564ac4f5360edf2e746dc005364edabc task/TASK-0043-meps-v38-htkt-symbol"
+      ],
+      "merge_base": "f73dbdf6c78692be9d891c0944f7c2f97a9b6164",
+      "result": "No conflicts, no manual edits; the branches change disjoint files; HTKT and R5 changes both kept. No force-push; main untouched.",
+      "checked_on_merged_code": [
+        "node --test services.test.mjs workflow-check.test.mjs: 19/19 pass",
+        "node workflow-check.mjs: exit 1, output identical to the codex/meps-v38-r5 baseline (pre-existing record gaps in TASK-0036/0037/0038/0039/0044); no TASK-0043 finding",
+        "Static: R5 sources (BdgklInputTab, BdgklXrefRegions042, BdgklZones042) do not reference HtktPanel080, StandardsCad012, Htkt077, HtktSymbol077 or LibraryCad06; those classes are defined in Standards012.cs, which R5 does not touch. merge_toado.cs hook-count checks still fail the build loudly on a mismatch",
+        "Release manifest: same state as the R5 baseline. Listed TVXD.Meps.dll hash 7ea09b9d60497de4c970c02f22781dbaa86c72c0886051f6fbe2ffe86d11a122 equals the file, and the file is unchanged from f73dbdf, so the committed DLL contains neither HTKT nor R5 changes. RANH_PHONG_R5.lsp matches its manifest hash after LF to CRLF. 2 files (Export-BdgklTemplate.ps1, MEPSA1SCAN.lsp) differ from the manifest on both the baseline and this merge"
+      ],
+      "not_run_here": [
+        "npm ci and npm run type-check: no node_modules and no network in this session (type-check stops on missing @cloudflare/workers-types); neither branch changes TS or package files",
+        "build_v4.cmd, ILDASM comparison, accoreconsole fixture CheckSymbol0043 with TVXD_LIB0043, R5 acceptance on the merged DLL: need Windows, AutoCAD 2021, .NET Framework 4.8 and ILDASM",
+        "Independent review of the merge commit",
+        "tools/task-gate.mjs: not present in this branch lineage",
+        "Owner reports a passing trial build on the tuanpa machine; it is not tied to this commit here (no DLL SHA-256 or source commit was provided)"
+      ],
+      "open": "Block rename table (section 3) is awaiting the owner; no rename done.",
+      "next": "On the tuanpa machine: check out the merge commit, run build_v4.cmd and record the DLL SHA-256 with the commit; rerun CheckSymbol0043 (6 groups symbol-only, 5 panels, one-step Undo) and R5 acceptance; compare with the trial build already passed there."
+    }
   },
   "changed_files": [
     "products/meps/tools/merge_toado.cs",
