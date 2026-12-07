@@ -41,8 +41,11 @@ jobs:
             process.exit(0);
           }
           
+          const taskRef = issue.body.match(/\*\*REF\*\*:?[ \t]+`([a-f0-9]{40})`/i)?.[1];
           let packet;
-          if (!process.env.GEMINI_API_KEY) {
+          if (!taskRef) {
+            packet = { status: "BLOCKED", text: "Issue chưa có REF là SHA đầy đủ của task." };
+          } else if (!process.env.GEMINI_API_KEY) {
             packet = { status: "BLOCKED", text: "Chưa cấu hình Secret GEMINI_API_KEY." };
           } else {
             const request = {
@@ -86,7 +89,7 @@ jobs:
             }
           }
           appendFileSync(process.env.GITHUB_OUTPUT, "packet=" +
-            Buffer.from(JSON.stringify(packet), "utf8").toString("base64") + "\n");
+            Buffer.from(JSON.stringify({ ...packet, taskRef }), "utf8").toString("base64") + "\n");
           GEMINI_PLAN
 
   publish:
@@ -118,13 +121,14 @@ jobs:
           const note = packet.text.slice(0, 3000)
             .replaceAll("@", "＠").replaceAll("<", "‹").replaceAll(">", "›")
             .split(/\r?\n/).map(line => "> " + line).join("\n");
+          const safeRef = /^[a-f0-9]{40}$/i.test(packet.taskRef ?? "") ? packet.taskRef : "chưa có SHA task";
           const next = packet.status === "OPEN" ? "Gemini (phiên triển khai)" : "Codex";
           const body = [
             "### Gemini · Đề xuất triển khai",
             "",
             note,
             "",
-            "**REF** `" + process.env.GITHUB_SHA + "` (workflow)",
+            "**REF** `" + safeRef + "`",
             "**STATUS** `" + packet.status + "`",
             "**NEXT_ACTOR** " + next
           ].join("\n");
