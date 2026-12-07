@@ -1,0 +1,290 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0042",
+  "title": "Khoanh ranh và gắn tag vùng bóc khối lượng theo tầng",
+  "status": "IMPLEMENTING",
+  "module": "meps",
+  "risk": "high",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex",
+  "reviewer": "Codex GPT-6 Astra",
+  "base_commit": "192bd979d6fb6beef16cb2e005fe6bd924b17d88",
+  "branch": "task/TASK-0042-bdgkl-room-boundaries",
+  "scope": [
+    "products/meps/src/Modules/BdgklZones042.cs",
+    "products/meps/src/Modules/BdgklInputTab.cs",
+    "products/meps/tools/build_v4.cmd",
+    "TEST/TASK-0042/TestZones042.cs",
+    "work-items/TASK-0042.json"
+  ],
+  "out_of_scope": [
+    "Sửa DWG nguồn trong kiểm thử; phát hành hoặc ghi đè AutoCAD đang dùng"
+  ],
+  "sources": [
+    "TASK-0031",
+    "TASK-0040",
+    "TASK-0041",
+    "RoomCad037",
+    "Mẫu BDGKL A1"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Khoanh vùng phòng/hành lang dựa trên ranh CAD và tên đã duyệt",
+    "Ranh và tag trên layer không in, bật/tắt được; tag nhỏ và nằm trong vùng",
+    "Vùng có mã ổn định để nhận diện khi quét theo tầng; báo vùng không xác định"
+  ],
+  "required_checks": [
+    "cad_compile",
+    "autocad_native",
+    "independent_review"
+  ],
+  "evidence": [
+    {
+      "check": "cad_compile",
+      "status": "PASS",
+      "reference": "build_v4.cmd exit 0 in isolated worktree; synthetic payload DLL SHA256 61b0b3ed6dcc44be08229182276c57816a45a7b4f64dd7a7f602832dce48e6ca.",
+      "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
+    },
+    {
+      "check": "autocad_native",
+      "status": "PASS",
+      "reference": "AutoCAD Core Console 2021 R.47.0.0; TEST_ZONES_042_PASS and TEST_ZONES_042_TRACE_PASS on a synthetic acadiso drawing. Verified FloorsUi tab, room identity, nonplot layer, on/off, hidden-layer scan, overlap rollback and closed TraceBoundary. Mã phòng T1.1 được ghép đúng với nhãn đầy đủ T1.1-Phòng tổ KD.",
+      "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
+    },
+    {
+      "check": "node_unit",
+      "status": "PASS",
+      "reference": "node --test services.test.mjs workflow-check.test.mjs, 19/19, TEMP/TMP in worktree.",
+      "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
+    },
+    {
+      "check": "type-check",
+      "status": "PASS",
+      "reference": "Bundled workspace TypeScript compiler --noEmit, worktree CWD.",
+      "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
+    },
+    {
+      "check": "workflow",
+      "status": "FAIL",
+      "reference": "node workflow-check.mjs: pre-existing TASK-0018, TASK-0019, TASK-0020, and TASK-0036 through TASK-0039 record failures.",
+      "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
+    },
+    {
+      "check": "integration_v33_build",
+      "status": "PASS",
+      "reference": "build_v4.cmd exit 0 with UI/source snapshot from TASK-0040/0041"
+    },
+    {
+      "check": "integration_v33_native",
+      "status": "PASS",
+      "reference": "AutoCAD Core Console 2021: NATIVE_TEST_033_PASS, TEST_ZONES_042_PASS, TEST_ZONES_042_TRACE_PASS including duplicate name and closed region extending beyond the scan window."
+    },
+    {
+      "check": "integration_v33_review",
+      "status": "PASS",
+      "reference": "Codex GPT-6 Astra reviewed exact 2942-byte V33 diff, no actionable finding. Gemini independently reviewed three synthetic scenarios without access to project files."
+    },
+    {
+      "check": "demo_v33",
+      "status": "PASS",
+      "reference": "DEMO_ZONES_V33_PASS via native render. Demo PNGs 01-nut-vung-boc.png and 02-khung-xem-truoc-t1.png are preliminary review artifacts."
+    }
+  ],
+  "review": {
+    "reviewer": "Codex GPT-6 Astra",
+    "independent": true,
+    "verdict": "APPROVED",
+    "findings": [
+      {
+        "description": "Sắp xếp bảng có thể gán nhầm hình học và tên; đã dùng DataGridViewRow.Tag.",
+        "status": "resolved"
+      },
+      {
+        "description": "Chưa xem được hình học trước khi duyệt; đã bổ sung sơ đồ toàn vùng quét và tô nổi ranh đang chọn.",
+        "status": "resolved"
+      }
+    ],
+    "reference": "Codex GPT-6 Astra, kiểm tra cục bộ độc lập hai phần diff gốc và phần sửa 8169 byte. Hai phát hiện đã xử lý, không có blocker mới trong phần sửa.",
+    "limitations": [
+      "Xem trước hiện dùng các ranh đã dò và điểm seed; nghiệm thu hình học và thao tác Desktop trên bản vẽ A1 còn mở."
+    ],
+    "reviewed_commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
+  },
+  "approval": null,
+  "release": null,
+  "classification": "Khó",
+  "checkpoint": {
+    "commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24",
+    "writer": "Codex",
+    "decision": "Worktree riêng trên V32. TASK-0040 và TASK-0041 của Gemini có thay đổi chưa commit trong checkout chính. TASK-0031 là nguồn nghiệp vụ BDGKL, chưa được tích hợp vào V32.",
+    "changed_files": [
+      "products/meps/src/Modules/BdgklZones042.cs",
+      "products/meps/src/Modules/BdgklInputTab.cs",
+      "products/meps/tools/build_v4.cmd",
+      "TEST/TASK-0042/TestZones042.cs",
+      "work-items/TASK-0042.json",
+      "products/meps/src/Modules/DeviceHeightsDialog033.cs",
+      "products/meps/src/Modules/PipeRulesPanel041.cs",
+      "TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs"
+    ],
+    "integration": {
+      "checkpoint": "42fb9fb3ec4ba4e73f1bfe68d9c252b4f707e4ec",
+      "base_v33_dll_sha256": "9066603dd83c235115dcf46dd00f01aed45146ac59b792a701678fb1ef4f8297",
+      "integrated_dll_sha256": "1d98a8adff102d18c98ab3bfca7473a2c6ba61465677544f277dd75042d07f02",
+      "decision": "TASK-0040/TASK-0041 (Gemini 4 Hydrogen Medium) source snapshot from checkout main working tree. Source SHA printed in V33 manifest predates the two updates. Root release DLL and owner package match SHA exactly. V33 changes copied in isolated worktree, zone-only delta reviewed against those files."
+    },
+    "a1_boundary_probe": {
+      "commit": "85a5547ae5b6630de53ebaed2866b1eaf0cbce0c",
+      "status": "VERIFIED_ONE_ROOM",
+      "room": "T1.1",
+      "case": "Read-only native extraction on a temporary copy of the A1 electrical DWG, then AutoCAD TraceBoundary on filtered geometry in synthetic drawing.",
+      "findings": [
+        "A1 repeats the T1.1 Model annotation in several drawings; the tested electrical label is outside the room, and the internal nested architectural annotation center is inside.",
+        "All nested geometry splits the intended room into a half room. Filtering A-Finish, cat (T&D), A-Door, A-Line View, and thay (T&D) produced the same 37.633 m² polyline with 55 vertices from three internal seed points in AutoCAD 2021.",
+        "Independent raster crosscheck at 10 mm produced 37.37 m² for the two electrical view transforms and 18.51 m² with the full set. Raster values are diagnostic, not design measurements.",
+        "The corridor seed reached the edge of the local crop. Hallway extents require a complete floor scope, and any unclosed ends require review."
+      ],
+      "next_action": "Use selected floor/view identity, traverse nested architecture with transforms, use room annotation center, filter the selected architectural layers, and validate boundaries before saving. Preserve area identity across lighting and power views. Keep this separate from future duct takeoff."
+    },
+    "clean_a1_probe": {
+      "base_checkpoint": "b6d148d037021fed609c828a44984731977265bd",
+      "source": "Owner-designated clean XR.NHA A1.dwg, temporary read-only copy, millimetres.",
+      "native": "AutoCAD 2021 direct extraction: six labels on A-Text at floor 1. TraceBoundary from filtered extracted architecture gave P. GIAO DICH 38.240 m², P. TT TO KD 37.633 m², BAO VE 5.685 m². Two KHO, DE XE and three hallway seeds yielded no native polyline.",
+      "preview": "20 mm occupancy grid produced tentative outlines for two separate KHO positions and one identical 65.31 m² hallway region from five seeds. DE XE reached the crop edge. Raster area is approximate and not approved.",
+      "gap_check": "Extending each sampled segment outward up to 10 mm did not close either warehouse or hallway; it lost the original confirmed security-room outline. Do not apply a global extension.",
+      "xref_match": "505/505 filtered geometry segments in the T1.1 crop agreed after the measured translation in three electrical instances, including the lighting view with no shift and the power views shifted in Y by -87836.131 and -90278.424 mm.",
+      "limits": "Only T1.1 geometry cross-checked with electrical attachment; hallway proposal and two warehouses need reviewed opening handling. No production change or release."
+    },
+    "clean_a1_unlabelled": {
+      "method": "Floor crop raster connected components, 20 mm cell, 0.40 m² minimum shown in demo, filtered architectural source. Subsequent AutoCAD TRACE checks on five unlabeled seeds.",
+      "finding": "20 enclosed geometry candidates shown, including 5 source-labeled zones and 15 unlabeled shapes, not 20 rooms. Narrow wall voids are present. V02 is the previously identified hallway; V11, V12, V14 and V15 are candidate spaces around the sanitary fixtures. AutoCAD closed V14 at 0.935 m²/16 vertices; other tested seeds did not return closed polylines. Do not assign WC names or merge stalls without owner confirmation.",
+      "remaining": "Confirm the permanent names and extents of the separate WC areas and the two KHO codes. The owner can mark these on the Xref or the preview.",
+      "owner_decision": "Owner confirmed separate takeoff for each sanitary area. Give each confirmed area a distinct, owner-approved room name and zone ID before transfer to BDGKL. Keep unresolved outlines provisional and do not infer WC Nam / WC Nữ from fixtures. Distinguish a room boundary from an internal cabin or wall void."
+    },
+    "final_a1_installation": {
+      "base_checkpoint": "fcd34ffd80a03a7d3225099d19a3206be0079b5b",
+      "latest_package": "32. TVXD.BG V33",
+      "dll_sha256": "2695b2e4c8f85244a58047427912bbdc2801154c70ce658e636ee0b1813536bd",
+      "changed": [
+        "BdgklXrefRegions042.cs",
+        "BdgklZones042.cs",
+        "BdgklInputTab.cs",
+        "build_v4.cmd",
+        "MEPSA1SCAN.lsp",
+        "Export-BdgklTemplate.ps1",
+        "TestXref042.cs"
+      ],
+      "results": [
+        "Build V4 PASS. Xref integrated native TEST_XREF_A1_042_PASS: 17 polygon proposals; 12 unnamed; T1.1 diagnostic area 37.0936 m² from the 20 mm raster, compared with 37.633 m² native prior exact trace.",
+        "ZONE_TAG_PARSE_PASS and ZONE_LINE_CHECK_PASS in AutoCAD 2021: inside accepts, concave crossing and boundary contact reject. Recomputed A1 mappings 16,17,18,20,21 are inside T1.1; 24 requires review.",
+        "A1 E2E_SCOPE_REJECT_PASS with row 24 included and no output; E2E_SCOPE_EXPORT_PASS with five selected rows; native Excel COM exported 5/208. Reopened workbook and CSV match rows and N values; totals 46.1 m cable route, 18.1 m horizontal pipe, 8.4 m vertical pipe.",
+        "Gemini independently checked abstract acceptance and freshness/common-pipe invariants; no private files shared. Local independent Codex GPT-6 Astra flagged contour holes/corners (corrected) and reviewed final 7,189-byte Lisp diff with no actionable findings."
+      ],
+      "limitations": [
+        "Raster proposals require name and boundary approval, particularly WC. User still needs to confirm permanent names/positions for each separate WC and two KHO labels.",
+        "Measured export currently uses the approved TSV mappings and explicit shared-conduit allowances, rejects unsupported arcs and any contact/crossing. Does not infer new circuit mappings or automatically deduplicate physical shared pipe.",
+        "No automatic propagation of a previously approved area to multiple electrical placements or freshness invalidation when the Xref model changes. The C# detector accepts a selected attached source and traverses its block transformations; the actual A1 test used the measured view translation for the second sheet.",
+        "No install/packaging; desktop clicking and whole-floor production takeoff remain outstanding."
+      ]
+    },
+    "architectural_layer_profile": {
+      "base_checkpoint": "26b0ff5c8853cf93903c21c552d1d44dd15458a0",
+      "decision": "Step 1 only. Add a DWG-local Xrecord with separately selected boundary/door and text layers. Exact qualified layer names after save; unconfigured A1 defaults preserve suffix-based compatibility. No drawing settings written to the live CAP_DIEN.dwg.",
+      "build_dll_sha256": "37460ed1fb4e604e3c7bea21341904146f01dc378dd8cc24da39cf38563330d6",
+      "evidence": [
+        "Build V4 pass after namespacing BDGKL ILDasm global data labels in merge_toado.cs.",
+        "AutoCAD 2021 BKL_LAYER_PROFILE_042_PASS: save/reopen profile, preserve qualified identities across duplicate suffixes, isolate different DWGs, respect selected wall/door/text layers, exclude unrelated wire layer.",
+        "A1 fallback TEST_XREF_A1_042_PASS (17 regions, 12 unnamed, T1.1 diagnostic 37.0936 m²) and ZONE_LSP_LOAD_PASS.",
+        "Independent Codex GPT-6 Astra reviewed updated qualified matching and merge change, no actionable issue remaining."
+      ],
+      "fixture": "TEST/TASK-0042/step1-layers/TestLayers042.cs",
+      "next": "Desktop preview and tag naming on the open CAP_DIEN.dwg are step 2; build trial has not been installed."
+    },
+    "v35_trial": {
+      "actor": "Codex",
+      "base_package": "TVXD.BG V34",
+      "base_package_commit": "6d9b1ae32c50d3366f1c76e5b9d7a1026b74339c",
+      "application_commit": "1d7db7a337bdfd3ba53864ecc2366b9389314b69",
+      "package": "D:/OneDrive/TuanPa_AI/OUTPUT/34. TVXD.BG V35",
+      "dll_sha256": "37460ed1fb4e604e3c7bea21341904146f01dc378dd8cc24da39cf38563330d6",
+      "changed_files": [
+        "CAI_DAT.cmd",
+        "DLL_BUILD.json",
+        "HUONG_DAN.txt",
+        "MEPS060/Export-BdgklTemplate.ps1",
+        "MEPS060/MEPSA1SCAN.lsp",
+        "MEPS060/RELEASE.json",
+        "MEPS060/TVXD.Meps.dll",
+        "PHIEN_BAN.json",
+        "SHA256SUMS.json"
+      ],
+      "evidence": [
+        "AutoCAD 2021 accoreconsole.exe /i SYNTHETIC-042.dwg /s profile.scr: BKL_LAYER_PROFILE_042_PASS and V35_LISP_PASS",
+        "VerifyInstallerPayload.exe on handoff copy: INSTALLER_VALIDATE_PAYLOAD_PASS",
+        "Get-FileHash on staged and OneDrive copies: 296 files matched, including manifest with 295 entries"
+      ],
+      "limitations": [
+        "Trial for desktop acceptance. The installer was not run against the installed AutoCAD.",
+        "Cross-boundary route allocation and final review of the corridor, lobby, and washbasin areas remain open."
+      ],
+      "next_action": "Owner tests INPUT BKL / VUNG BOC against the open A1 DWG and checks the exported BDGKL rows."
+    },
+    "v36_trial": {
+      "application_commit": "6295032fc0e739662a1731b02e3f82c98069a2b0",
+      "writer": "Codex",
+      "base_package": "TVXD.BG V35",
+      "package": "D:/OneDrive/TuanPa_AI/OUTPUT/35. TVXD.BG V36",
+      "dll_sha256": "a23d1d0d821bebb9d123ff1db6cc25ae1901b60d0b5c451da3146b4a12dccc17",
+      "decision": "Automatically suggest layers from the selected source. Show only suggested or selected layers in the compact picker. Open regions use explicit temporary guide segments in the scan. Existing DWG layer profiles still override suggestions.",
+      "evidence": [
+        "RTK AutoCAD status and DLL hash confirmed V35 on the open CAP_DIEN.dwg. Bounds and default-layer failures reproduced with DBMOD=0.",
+        "build_v4.cmd pass",
+        "AutoCAD 2021: BKL_LAYER_PROFILE_042_PASS, V36_GUIDE_PASS, V36_INHERITED_LAYER_PASS, V36_A1_DEFAULT_PASS (40 closed proposals, nine named, two separate WC candidates)",
+        "Node tests: 19 passed; type-check passed; workflow:check reported existing findings in other tasks",
+        "Installer payload validator and final delivered DLL hash pass; 295 manifest entries"
+      ],
+      "review": {
+        "actor": "Independent Codex GPT-6.2 Astra",
+        "findings": [
+          "Keep manually chosen roles available in the expanded picker",
+          "Inherit the selected block reference layer for layer 0 geometry"
+        ],
+        "status": "Both resolved and reviewed again on the final diff. Gemini Antigravity denied headless read permission. Legacy Gemini CLI rejected the client."
+      },
+      "limitations": [
+        "A1 WC contours still require comparison against the approved contours. Actual lobby/corridor guides and V36 desktop UI have not been approved. No automatic splitting of takeoff routes between regions."
+      ],
+      "next": "Owner installs V36 trial and checks source selection, WC contours, and explicit closure guides on A1."
+    },
+    "v37_htkt_handoff": {
+      "actor": "Codex",
+      "application_commit": "0e76411a8d953124c70846e8caf272b9e830fda7",
+      "library_commit": "db4eb62d755272c873bff4d5dc239e07da991f38",
+      "package": "D:/OneDrive/TuanPa_AI/OUTPUT/36. TVXD.BG V37",
+      "dll_sha256": "d687d1fb2869f22966e5e48dc123420cb10cb786c5527cce17a80b74dc5d79a5",
+      "evidence": [
+        "build_v4.cmd pass",
+        "AutoCAD 2021 Core Console, v37-final.scr: 49 layers; 52/52 mm and 51/52 m for both placement paths",
+        "LEGACY_LEGEND_PASS symbols=2 rows=2",
+        "BKL_LAYER_PROFILE_042_PASS",
+        "INSTALLER_VALIDATE_PAYLOAD_PASS (295 entries)"
+      ],
+      "review": "Independent Codex review identified and verified the dedicated HTKT placement route and unit-conversion fixes.",
+      "limitations": [
+        "Only the E-TIEPDIA/DASHED ground rod is rejected in meter drawings by the existing profile.",
+        "Legacy DWG kept for old legend references.",
+        "No desktop installation performed."
+      ],
+      "next": "Owner installs V37 and checks Desktop workflow."
+    }
+  },
+  "limitations": [
+    "Chưa kiểm tra thao tác chọn tầng và seed qua giao diện Desktop trên A1; accoreconsole chỉ kiểm UI khởi tạo và ca hình học tổng hợp.",
+    "Chưa có ghép từ các vùng đã gắn tag sang phép tính dây/ống và xuất BDGKL; tiếp tục tích hợp với TASK-0031 trên bản INPUT BKL đã chốt từ TASK-0040/TASK-0041.",
+    "Auto-review từ chối gửi diff chưa commit sang Gemini vì thiếu ủy quyền cụ thể cho payload này. Đã dùng reviewer Codex độc lập trong workspace.",
+    "AutoCAD Core Console terminated with a stack overflow during the attempted modal-dialog screenshot; photos show rendered WinForms tab and native preview renderer separately. Interactive dialog and doors on A1 still require Desktop verification.",
+    "The V33 predecessor regression writes LAST_INPUT.meps-input.json in user local app data. Current and .bak both contain synthetic WC-01 test data. A verified earlier user template was unavailable. Future runs must isolate or snapshot and restore this test side effect."
+  ],
+  "next_action": "Confirm perimeter and official names for each WC and warehouse. Finish source freshness and view-placement reuse and review row 24/remaining T1.1 paths, then validate before release.",
+  "result_commit": "9e3587406c7b5db8fbb5187c442fc1bf3b51ac24"
+}

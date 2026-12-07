@@ -34,8 +34,8 @@ namespace Tvxd.Meps {
    R(62,"E-SDNL-GC",8,"Continuous",13,1,"So do nguyen ly, net ke bang"),R(63,"E-PHUTRO",8,"Continuous",9,0,"Net giong, net dung - KHONG IN")};
   public static readonly string[] KeepSourceColor={"E-GHICHU","E-BANG","E-SDNL-GC","E-PHUTRO"};
   // Library category (Library.Category: name prefix) → profile layer. E-AT and E-X have no own source layer: generic E-TB ("Thiet bi dien khac").
-  public static readonly string[][] CategoryMap={new[]{"E-DEN","E-DEN"},new[]{"E-QUAT","E-QUAT"},new[]{"E-CT","E-CT"},new[]{"E-OC","E-OC"},new[]{"E-TU","E-TU"},new[]{"E-NHE","E-NHE"},
-   new[]{"E-DH","E-DH"},new[]{"E-DAY","E-DAY-CS"},new[]{"E-SDNL","E-SDNL-TB"},new[]{"E-AT","E-TB"},new[]{"E-X","E-TB"}};
+  public static readonly string[][] CategoryMap=new[]{new[]{"E-DEN","E-DEN"},new[]{"E-QUAT","E-QUAT"},new[]{"E-CT","E-CT"},new[]{"E-OC","E-OC"},new[]{"E-TU","E-TU"},new[]{"E-NHE","E-NHE"},
+   new[]{"E-DH","E-DH"},new[]{"E-DAY","E-DAY-CS"},new[]{"E-SDNL","E-SDNL-TB"},new[]{"E-AT","E-TB"},new[]{"E-X","E-TB"}}.Concat(HtktStandards042.Categories).ToArray();
   // Wire / pipe / earth / trunk presets of the compact wire panel, in display order.
   public static readonly string[][] PresetMap={new[]{"E-DAY-CS","Dây chiếu sáng"},new[]{"E-DAY-OC","Dây ổ cắm"},new[]{"E-DAY-DL","Dây điều hoà, động lực"},new[]{"E-DAY-TRUC","Cáp trục, cấp nguồn"},
    new[]{"E-ONG","Ống luồn"},new[]{"E-TIEPDIA","Tiếp địa"}};
@@ -56,6 +56,9 @@ namespace Tvxd.Meps {
    // TVXD-MEPS-CABLES-024: count follows the catalogue (21 + 26 = 47); a fixed 40 would refuse the 7 new XLPE 4-core rows at runtime.
    if(l.Count!=21+Cable016.Count)throw new InvalidOperationException("Hồ sơ layer phải có "+(21+Cable016.Count)+" layer (21 + "+Cable016.Count+" cáp).");
 #endif
+   for(int i=0;i<HtktStandards042.Names.Length;i++)
+    l.Add(new StdLayer012{name=HtktStandards042.Names[i],description=HtktStandards042.Descriptions[i],linetype=Continuous,
+     sourceAci=OverlayAci,aci=OverlayAci,weight=HtktStandards042.Weights[i],plot=true,provenance=HtktStandards042.Provenance[i]});
    if(l.Select(x=>x.name.ToUpperInvariant()).Distinct().Count()!=l.Count)throw new InvalidOperationException("Hồ sơ layer trùng tên.");
    int[] weights={0,5,9,13,15,18,20,25,30,35,40,50,53,60,70,80,90,100,106,120,140,158,200,211};
    foreach(var x in l)if(!weights.Contains(x.weight)||x.aci<1||x.aci>255||string.IsNullOrEmpty(x.linetype))throw new InvalidOperationException("Hồ sơ layer "+x.name+" không hợp lệ.");
@@ -168,7 +171,11 @@ namespace Tvxd.Meps {
   // In the side copy (never saved): every object of the closure goes to the category layer with Color/Linetype/Lineweight ByLayer. Geometry, texts, fonts,
   // attribute data, widths, transforms and extents are then compared with the untouched library file (LibraryCad.VerifyShape: layer and definition names
   // left out) and the closure is read back; any difference stops the insertion before anything reaches the drawing.
-  public static void NormalizeSide(Database side,ObjectId root,string file,string entryName,StdLayer012 s,List<string> notes){if(Standards012.NeedsMetric(s))throw new InvalidOperationException("Layer nhóm ký hiệu "+s.name+" không phải nét liền; hồ sơ 012 chỉ đặt khối trên layer nét liền.");
+  public static void NormalizeSide(Database side,ObjectId root,string file,string entryName,StdLayer012 s,List<string> notes){
+   // The destination layer has already passed Ensure. The side copy uses ByLayer
+   // and reuses the verified destination layer when its definitions are cloned.
+   if(Standards012.NeedsMetric(s)&&!(s.name=="E-TIEPDIA"&&s.linetype=="DASHED"))
+    throw new InvalidOperationException("Layer nhóm ký hiệu "+s.name+" không được hỗ trợ đặt khối theo hồ sơ.");
    ObjectId lid;
    using(var tr=side.TransactionManager.StartTransaction()){var lt=(LayerTable)tr.GetObject(side.LayerTableId,OpenMode.ForRead);lid=WireCad010.Live(tr,lt,s.name);
     if(lid.IsNull){var cont=WireCad010.Live(tr,(LinetypeTable)tr.GetObject(side.LinetypeTableId,OpenMode.ForRead),Standards012.Continuous);lt.UpgradeOpen();var rec=new LayerTableRecord{Name=s.name,Color=Color.FromColorIndex(ColorMethod.ByAci,(short)s.aci),LinetypeObjectId=cont,LineWeight=(LineWeight)s.weight,IsPlottable=s.plot};lid=lt.Add(rec);tr.AddNewlyCreatedDBObject(rec,true);}

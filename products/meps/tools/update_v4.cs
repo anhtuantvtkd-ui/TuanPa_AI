@@ -75,6 +75,17 @@ class FixV4Checksums {
             }
         }
 
+        foreach (string asset in new[] {
+            "MEPS060/BDGKL_DANH_MUC_PVC.tsv",
+            "MEPS060/MEPSA1SCAN.lsp",
+            "MEPS060/Export-BdgklTemplate.ps1"
+        }) {
+            if (entries.Exists(entry => entry.StartsWith("{\"path\":\"" + asset + "\"", StringComparison.Ordinal)))
+                continue;
+            string assetHash = HashFile(Path.Combine(releaseDir, asset.Replace('/', Path.DirectorySeparatorChar)));
+            entries.Add(string.Format("{{\"path\":\"{0}\",\"sha256\":\"{1}\"}}", asset, assetHash));
+        }
+
         string newSums = "[" + string.Join(",", entries.ToArray()) + "]";
         File.WriteAllText(sumsPath, newSums, Encoding.UTF8);
         Console.WriteLine(string.Format("SHA256SUMS.json written with {0} items ({1} hashes updated).", entries.Count, updated));

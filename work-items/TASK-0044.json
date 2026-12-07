@@ -1,0 +1,59 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0044",
+  "title": "Nhập nguồn tích hợp R5 của DLL V38 Vùng thiết kế",
+  "status": "READY_FOR_REVIEW",
+  "module": "cad",
+  "risk": "medium",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex",
+  "reviewer": "unassigned",
+  "base_commit": "f73dbdf6c78692be9d891c0944f7c2f97a9b6164",
+  "branch": "task/TASK-0044-import-v38-r5",
+  "scope": [
+    "Các tệp C# và script ghép IL của V38 R5",
+    "LISP R5 cần để chạy"
+  ],
+  "out_of_scope": [
+    "Bản vẽ dự án, bộ cài và dữ liệu chạy thử"
+  ],
+  "sources": [
+    "Thu03 C# đã xác minh với DLL_BUILD.json",
+    "V38 ZIP 07/12"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Nhập đúng delta và đối chiếu lại build"
+  ],
+  "required_checks": [
+    "build_v4",
+    "il_provenance"
+  ],
+  "result_commit": "60e5c0ac880f5c8424a6ec815019fa8f1a9205de",
+  "evidence": [
+    {
+      "check": "build_v4",
+      "status": "PASS",
+      "commit": "60e5c0ac880f5c8424a6ec815019fa8f1a9205de",
+      "reference": "Claude, 2026-12-07, tuanpa machine: clean detached checkout of 60e5c0a, products/meps/tools/build_v4.cmd with ILDASM pointed at the local NuGet ildasm 8.0.0 (only change), exit 0 'BUILD V4 COMPLETED SUCCESSFULLY'. Rebuilt TVXD.Meps.dll SHA-256 0257a90b968c39d22e593c8d7d3c8ac608e5580e937dbf8809b2a35b21ec668c."
+    },
+    {
+      "check": "il_provenance",
+      "status": "PASS",
+      "commit": "60e5c0ac880f5c8424a6ec815019fa8f1a9205de",
+      "reference": "Claude, 2026-12-07: ildasm /utf8 of the rebuilt DLL and of the V38 ZIP 07/12 DLL (SHA-256 d8021aaaeef3f2c1369ca1d61e9a9a505bf908b375fead8ca58560d9c4129326): both 858247 lines; 8 lines differ, all MVID, image base, compiler-generated <PrivateImplementationDetails> GUID names or the ildasm resource-path comment; no code line differs."
+    }
+  ],
+  "review": null,
+  "approval": null,
+  "release": null,
+  "classification": "Vừa",
+  "checkpoint": {
+    "writer": "Codex",
+    "provenance": "Thu03 source matches metadata for BdgklZones042 and BdgklXrefRegions042; original R5 Lisp and DLL hashes match ZIP 07/12.",
+    "build": "build_v4.cmd PASS; rebuilt DLL SHA-256 14c57b2734497070fc498aac9bee642bc049bc30e6a7d217240dcfca83790dbf",
+    "verification": "ILDASM exact after ignoring generated MVID, image base, output resource path and GUID of compiler-generated private static data class.",
+    "known_issue": "Rebuild is not byte-identical. TASK-0043 stays on its separate branch.",
+    "next": "Review source branch before merging; no release requested."
+  }
+}

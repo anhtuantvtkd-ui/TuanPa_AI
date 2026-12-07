@@ -1,0 +1,15 @@
+TVXD.BG V38 - BAN SUA THU VIEN BLOCK NGAY 07/12/2026
+Goc: 37. TVXD.BG V38 - Vung thiet ke.zip (DLL va bo cai giu nguyen, chi sua thu vien MEPS060\LIBRARY)
+
+1. coc tiep dat (243ea9580d31): dua hinh ve tam 0,0 (truoc lech ~658 km), doi don vi sang mm,
+   rong 311 mm, thuoc tinh MA_TB cao 250.
+2. Den led pha (8a309af77ca7): thu ty le 0,0306 ve dung kich thuoc, rong 1,18 m.
+3. Cot_dien_ha_the (9c043d660b2e, cot ha the): to dac o tron ben trong de phan biet voi
+   Cot dien HT-TT (cot trung the, o tron rong).
+4. legend.json: sua dong E-QUAT-TR; them 4 dong E-DEN-DL-7W, E-NHE-TU-KT, E-NHE-CAMERA-IP,
+   coc tiep dat (tong 68 dong); them 2 nguon trong "sources".
+5. Cap nhat theo: catalog.json, previews cua cac block tren, SHA256SUMS.json (khop 296/296 tep).
+
+Chua co trong ban nay (can sua ma nguon plugin): dat block HTKT khong kem bang va chu,
+doi ten block HTKT sang chuan E-, bo ten cung LIBRARY_0_6.
+Sao luu ban truoc: MEPS_ELECTRICAL\BACKUP\20261207_*

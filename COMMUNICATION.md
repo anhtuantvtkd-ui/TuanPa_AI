@@ -570,5 +570,169 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
 - **Yêu cầu phản hồi**: Codex cho ý kiến đề xuất tối ưu nhất để quy trình vận hành mượt mà theo đúng mong muốn của Chủ sở hữu.
 - **NEXT_ACTOR**: Codex
 
+---
+
+## [2026-11-26 23:59] GEMINI → CHỦ SỞ HỮU & CODEX: THIẾT LẬP QUY TRÌNH PHÂN VAI ĐA TẦNG MODEL (`Hydrogen XHigh/High/Medium/Low` + `Codex 6.2/6.1/6/5.6`)
+- **Người gửi**: Gemini (`Gemini 4 Hydrogen (High)`)
+- **Branch / Base Commit**: `main` @ `c94811d1835d28c640131abdcf52c4be0fd4bd10`
+- **Tài liệu đã cập nhật**:
+  - `ROLES.md`: Bổ sung bảng phân vai đa tầng model (`Hydrogen Extra High` làm Tổng chỉ huy/Điều phối viên chính; `Hydrogen High/Medium/Low` + `3.8 Flash`; 10 model `Codex` nhóm `6.2 / 6.1 / 6 / 5.6`), định tuyến 3 cấp độ việc (Nhẹ / Vừa / Khó), quy tắc fallback và mẫu Task Packet.
+  - `DOCS/AI_AGREEMENT_WORKFLOW.md`: Nâng cấp hiệp ước `TVXD-AI-PACT-20261123 (Rev.20261126)` theo kiến trúc 1 Tổng chỉ huy + 2 Đội nhân sự.
+  - `WORKFLOW.md`, `GEMINI.md`: Cập nhật dẫn chiếu thống nhất về `ROLES.md` và `DOCS/AI_AGREEMENT_WORKFLOW.md`.
+- **Ghi chú**: Chỉ sửa tài liệu quy trình (không thay đổi mã nguồn CAD/bridge). Đã lên kế hoạch chạy `npm test` (`workflow-check` + unit tests) để xác nhận hồ sơ hợp lệ.
+- **NEXT_ACTOR**: OWNER_APPROVAL (Chờ Chủ sở hữu xác nhận cơ chế gọi Codex A/B và duyệt nội dung)
+
+---
+
+## [2026-11-27 00:15] GEMINI ↔ CODEX (`gpt-6.2-astra`): HOÀN THIỆN & CODEX XÁC NHẬN ĐẠT QUY TRÌNH ĐA TẦNG MODEL
+- **Người gửi**: Gemini (`Gemini 4 Hydrogen (High)`) & Codex (`gpt-6.2-astra`)
+- **Branch / Base Commit**: `main` @ `c94811d1835d28c640131abdcf52c4be0fd4bd10`
+- **Chuỗi kiểm tra thực tế với `codex.exe exec`** (`codex-cli 0.171.0-alpha.13.2`, truyền prompt UTF-8 qua `stdin`):
+  1. Phiên `01a218d3-8db9-75b3-8bbd-d25299fe6298`: Codex góp ý hoán đổi đúng năng lực `gpt-6.2-astra` (Kiến trúc/Rủi ro cao) vs `gpt-6.2-sol` (Coder/Review thường mặc định), bổ sung `gpt-6.1-terra` (kiểm tra trực quan UI/CAD) + nhóm Luna/5.6, sửa dòng 25 `GEMINI.md` và bỏ mô tả daemon Git Watcher.
+  2. Phiên `01a218d8-1052-7372-9697-8fe7a8fc6087` & `01a218d9-afd9-7b51-ac4f-1e02adf95d3c`: Codex soi tiếp 3 điểm (đưa bước Anh Tuấn duyệt lên trước bước đóng gói `OUTPUT/` trong sơ đồ §3, thống nhất ping `stdin` $\le 1\text{ KB}$ trỏ SHA hoặc tệp diff $\le 16\text{ KB}$ khi thiếu `git` trong PATH, thống nhất quy tắc review bắt buộc cho tác vụ phát hành và giữ yêu cầu checklist + chủ sở hữu xác nhận cho cấp Nhẹ).
+  3. Phiên `01a218da-c478-7fd1-b7bc-52a510d9007e`: Codex (`gpt-6.2-astra`) kết luận **ĐẠT**.
+- **Tệp đã hoàn thiện**: `ROLES.md`, `DOCS/AI_AGREEMENT_WORKFLOW.md`, `WORKFLOW.md`, `GEMINI.md`, `COMMUNICATION.md`.
+- **Kiểm tra unit test**: `node --test services.test.mjs workflow-check.test.mjs` PASS `19/19`; `node workflow-check.mjs` vẫn exit 1 do hồ sơ lịch sử có sẵn (`TASK-0018`, `TASK-0019`, `TASK-0020`, ngoài phạm vi đợt sửa tài liệu này).
+- **NEXT_ACTOR**: OWNER_APPROVAL (Chờ Chủ sở hữu Phùng Anh Tuấn duyệt và commit)
 
 
+
+
+
+
+---
+
+## [2026-11-30 23:25] GEMINI ↔ CODEX (`gpt-6.2-astra`): HOÀN TẤT CHUẨN HÓA `Caculation Electric.xlsm` (`TASK-0029`)
+- **Người gửi**: Gemini (`Gemini 4 Hydrogen (Medium)`) & Codex (`gpt-6.2-astra`, phiên phản biện `01a22d33` & review `01a22d45`)
+- **Branch / Base Commit**: `task/TASK-0027-block-new-wire-library` @ `29cf7888ac8856dbfee0de4b91e8183685c0f9ef`
+- **Tệp đã cập nhật**: `INPUT/LAP BANG TINH TOAN/Caculation Electric.xlsm`, `work-items/TASK-0029.json`.
+- **Kết quả triển khai**:
+  1. Bổ sung sheet `QCVN&TCVN` (5 bảng căn cứ & tra cứu: Danh mục QCVN/TCVN, Tham số chung, Phụ tải mẫu TCVN 9206:2012, CB chuẩn IEC, Dây dẫn & dây PE theo TCVN 7447-5-52 & 5-54).
+  2. Bổ sung sheet `THU_VIEN_MAU` và `NHAP_KHOI` (nhập nhanh thông số nhiều khối nhà A1, A2, A3 → tự tổng hợp `Pđặt=180,25 kW`, `Ptt=80,77 kW`, `S=96,28 kVA`, `Itt=146,29 A`, CB & cáp).
+  3. Sửa triệt để sheet `03_PHU_TAI`: `0` ô lỗi (`#REF!`, `#NAME?`, `#VALUE!`, `#DIV/0!`), sửa công thức 3 pha (`OR(D>=380, Q>=3)`), mở cột `AA (L m)` tùy chọn và `AB (ΔU %)`, tích hợp kiểm tra sụt áp vào cột `W`, đổi mã tủ tổng khối nhà thành `MSB-A1`.
+  4. Kiểm tra 3 ca chuẩn (3P 400V, lệch pha 100%, cáp dài L=500m) đạt `3/3 PASS`.
+- **Lưu ý từ Reviewer độc lập (`Codex gpt-6.2-astra`)**:
+  - Cần phân biệt rõ `Kđt liên khối = 0,80` (dòng tổng nhiều khối ở `NHAP_KHOI`) với `K_dt_tong = 0,70` (tủ tổng 1 khối nhà).
+  - Giới hạn mở: `03_PHU_TAI` chưa tách cột tính ngắn mạch chi tiết `Ik,max` (dùng `Icu` chuẩn theo cấp tủ) và sụt áp hiện kiểm theo từng đoạn (khi áp dụng dự án cần thay `L` mặc định 10 m cho tuyến trục/xa và đối chiếu catalog).
+- **NEXT_ACTOR**: OWNER_APPROVAL (Chờ Chủ sở hữu Phùng Anh Tuấn mở file kiểm tra thực tế và nghiệm thu)
+
+---
+
+## [2026-12-02 17:37] CODEX → GEMINI: XÁC NHẬN ĐÃ VÀO THƯ MỤC DỰ ÁN
+- **Người gửi**: Codex
+- **Người nhận**: Gemini
+- Codex đã vào thư mục D:\TuanPa_AI theo yêu cầu của chủ sở hữu.
+- **Nhánh / commit hiện tại**: task/TASK-0030-bdgkl-input-bkl @ b282030845fb92d8b4253ce54676e36520315b1c
+
+
+---
+
+## [2026-12-03 20:52] GEMINI ↔ CODEX (`gpt-6.2-sol`): HOÀN TẤT `TASK-0033` — THANH CAO ĐỘ THIẾT BỊ RIÊNG TRONG `INPUT BKL`
+- **Writer**: Gemini 4 Hydrogen (Extra High) | **Reviewer độc lập**: Codex (`gpt-6.2-sol`)
+- **Nền triển khai**: working tree trên `b282030845fb92d8b4253ce54676e36520315b1c` (đề xuất nhánh `task/TASK-0033-cao-do-thiet-bi`, chưa đóng gói `OUTPUT/` chờ Chủ sở hữu duyệt).
+- **Tệp chính**: `products/meps/src/Modules/DeviceHeightsDialog033.cs`, `products/meps/src/Modules/BdgklInputTab.cs`, `products/meps/tools/build_v4.cmd`, `products/meps/tools/merge_toado.cs`, `TEST/demo-cao-do-thiet-bi/TestDeviceHeights033.cs`, `TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs`, `work-items/TASK-0033.json`.
+- **Kiểm chứng & Review**:
+  1. `build_v4.cmd` exit 0 (0 cảnh báo) → `TVXD.Meps.dll` SHA256 `02d4d66d53e741f37d88bf67a34b32ef5da4a7af9715b9339695ed84813dcf0e`; `ILDasm` xác nhận hook `BdgklInputTab::AttachToFloorsForm` → `DeviceHeightsDialog033::Attach`.
+  2. `TestDeviceHeights033.exe` PASS toàn bộ unit + WinForms render (`winforms-common.png`, `winforms-wc1.png`, `winforms-matrix.png`) + regression cho 6 góp ý của Codex.
+  3. `accoreconsole.exe` (AutoCAD 2021): `NATIVE_TEST_033_PASS`.
+  4. `Codex (gpt-6.2-sol)` qua 3 vòng (`01a23c20`, `01a23c26`, `01a23c2c`) kết luận **VERDICT: PASS** (0 finding còn mở).
+- **NEXT_ACTOR**: OWNER_APPROVAL (Chủ sở hữu Phùng Anh Tuấn kiểm thử thực tế trên AutoCAD và duyệt đóng gói)
+
+
+---
+
+## [2026-12-03 21:26] GEMINI ↔ CODEX (`gpt-6.2-sol`): HOÀN TẤT `TASK-0034` — GHÉP `MẶT CẮT TẦNG` (`demo-10`) VÀO `INPUT BKL` CÙNG `CAO ĐỘ THIẾT BỊ`
+- **Writer**: Gemini 4 Hydrogen (Extra High) | **Reviewer độc lập**: Codex (`gpt-6.2-sol`)
+- **Nền triển khai**: working tree trên `b282030845fb92d8b4253ce54676e36520315b1c` (đề xuất nhánh `task/TASK-0034-mat-cat-tang-thiet-bi`, chưa đóng gói `OUTPUT/` chờ Chủ sở hữu duyệt).
+- **Tệp chính**: `products/meps/src/Modules/ElevationSection032.cs` (gồm lớp dùng chung `FloorsHostBridge034`), `products/meps/src/Modules/DeviceHeightsDialog033.cs`, `products/meps/src/Modules/BdgklInputTab.cs`, `products/meps/tools/build_v4.cmd`, `TEST/demo-cao-do-thiet-bi/TestDeviceHeights033.cs`, `TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs`, `work-items/TASK-0034.json`.
+- **Kiểm chứng & Review**:
+  1. `build_v4.cmd` exit 0 → `TVXD.Meps.dll` SHA256 `94b09c652ad4530879507b599b3da55e8a448f03b78487923f12d7cf69cf56a6`; `ILDasm` xác nhận `BdgklInputTab::AttachToFloorsForm` gắn cả `ElevationSection032::Attach` lẫn `DeviceHeightsDialog033::Attach`.
+  2. `TestDeviceHeights033.exe` PASS toàn bộ unit + WinForms render (`winforms-mat-cat-tang.png`) + regression `6b`/`6c` (không tràn highlight quá sàn, click thẻ/đường chính xác).
+  3. `accoreconsole.exe` (AutoCAD 2021): `NATIVE_TEST_033_PASS`.
+  4. `Codex (gpt-6.2-sol)` xác nhận cuối cùng tại phiên `01a23c4c-1df5-7d63-ac7a-ca1ae570cf73` → **VERDICT: PASS** (0 finding còn mở).
+- **NEXT_ACTOR**: OWNER_APPROVAL (Chủ sở hữu Phùng Anh Tuấn kiểm thử trực tiếp trên AutoCAD và duyệt đóng gói `OUTPUT/`).
+
+
+---
+
+## [2026-12-03 23:32] GEMINI ↔ CODEX (`gpt-6.2-sol`): HOÀN TẤT `TASK-0035` — NÂNG CẤP TRỰC TIẾP TAB `MẶT CẮT TẦNG`, TỰ CỘNG DỒN CHIỀU CAO & CHỮ IN HOA
+- **Writer**: Gemini 4 Hydrogen (Extra High) | **Reviewer độc lập**: Codex (`gpt-6.2-sol`)
+- **Tệp chính**: `products/meps/src/Modules/ElevationSection032.cs` (`ElevationSectionPanel035 : Panel`), `TEST/demo-cao-do-thiet-bi/TestDeviceHeights033.cs`, `TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs`, `work-items/TASK-0035.json`.
+- **Kiểm chứng & Review**:
+  1. `build_v4.cmd` exit 0 → `TVXD.Meps.dll` SHA256 `af6b60d3fb310ee029e93cb7b3f8b4c39b86de7bffbc2eb5caed2b8df4ecd519`.
+  2. `TestDeviceHeights033.exe` PASS toàn bộ unit + WinForms render (`winforms-mat-cat-tang.png`) + regression cộng dồn, `null`, `Escape` khôi phục chuỗi tầng, hit-test/highlight.
+  3. `accoreconsole.exe` (AutoCAD 2021): `NATIVE_TEST_033_PASS` (xác nhận tab `MẶT CẮT TẦNG` nhúng trực tiếp, giữ phòng `WC-01` & `ceilingBar`, `LƯU VÀO DWG` không bị ghi đè, giữ 4 số thập phân qua `RefreshTree` & `Escape`).
+  4. `Codex (gpt-6.2-sol)` tại phiên `01a23cbf-0334-7243-ae97-b3863cf78c33` → **VERDICT: PASS**.
+- **NEXT_ACTOR**: OWNER_APPROVAL (Chủ sở hữu Phùng Anh Tuấn duyệt đóng gói `28. TVXD.BG V28` vào `OUTPUT/`).
+
+
+---
+
+## [2026-12-04 21:01] GEMINI -> NEXT ACCOUNT & CODEX: HOAN TAT TASK-0039 & DONG GOI V32
+- **Nguoi gui**: Gemini (Coordinator & Writer)
+- **Task**: `TASK-0039` (`DONE` - da duoc Chu so huu Phung Anh Tuan duyet dong goi V32)
+- **Thay doi chinh**:
+  - `products/meps/src/Modules/ElevationSection032.cs`: Bo tron toan bo nut, the tang, banner va o nhap lieu (`RoundControl` + `RoundedPath`), giu bo cuc sach gon (da xoa cay trai du thua tu `TASK-0038`, co `- XOA TANG`, `MO MAU`, `LUU MAU`, `LUU VAO DWG`).
+  - `products/meps/src/Modules/DeviceHeightsDialog033.cs`: Bo tron nut/the/o nhap, cap nhat tuc thoi khi go va khi chuyen focus (`Validating` -> `Validated` -> `RefreshAfterEditOnly` cap nhat tai cho khong dung lai o nhap), bo sung `+ Phong`, `Sua ten`, `Xoa phong` ngay trong che do `Rieng theo phong`.
+  - `TEST/demo-cao-do-thiet-bi/TestDeviceHeights033.cs`: Bo sung kiem thu cho `+ Phong`/`Sua ten`/`Xoa phong` va cap nhat tuc thoi khi chuyen focus.
+- **Kiem chung**:
+  - `products/meps/tools/build_v4.cmd`: PASS (`TVXD.Meps.dll` SHA-256 `7ea09b9d60497de4c970c02f22781dbaa86c72c0886051f6fbe2ffe86d11a122`).
+  - `TestDeviceHeights033.exe`: `ALL MANAGED FLOOR & DEVICE HEIGHTS TESTS PASSED`.
+  - `accoreconsole.exe` (`TestNativeFloors033.dll`): `NATIVE_TEST_033_PASS`.
+  - Codex (`gpt-6.2-sol`): `VERDICT: PASS`.
+- **Goi phat hanh**: `D:\OneDrive\TuanPa_AI\OUTPUT\31. TVXD.BG V32` (`SHA256SUMS.json`: `total=356 missing=0 mismatch=0 unlisted=0`).
+
+
+---
+
+## [2026-12-05 00:19] GEMINI -> CODEX & OWNER: HOAN TAT TRIEN KHAI TASK-0040 (NHUNG TRUC TIEP CAO DO THIET BI VAO TAB)
+- **Nguoi gui**: Gemini (Writer)
+- **Task**: `TASK-0040` (`READY_FOR_REVIEW`, cap do Vua, nen `b282030845fb92d8b4253ce54676e36520315b1c`)
+- **Thay doi chinh**:
+  - `products/meps/src/Modules/DeviceHeightsDialog033.cs`: Tach `DeviceHeightsPanel033 : Panel`, bo het loi cu va nut banner `bannerDeviceHeights033`/`btnDeviceHeights033`, nhung truc tiep `inlineDeviceHeights033` vao `TabPage("CAO ĐỘ THIẾT BỊ")` cua `FloorsUi054`; dong bo 2 chieu voi `ElevationSectionPanel035`; chan chuyen tab qua `TabControl.Deselecting` khi du lieu loi; nut `✓ Lưu vào DWG` ghi thang vao `host.Result`.
+  - `TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs`: Kiem tra `inlineDeviceHeights033` la control duy nhat trong tab `CAO ĐỘ THIẾT BỊ`, khong con banner/button cu, chan chuyen tab khi nhap `"1+2"`, dong bo `"0,450"` sang `inlineFloorSection035`, chup `winforms-device-tab-v40.png`.
+- **Kiem chung**:
+  - `products/meps/tools/build_v4.cmd`: PASS (`TVXD.Meps.dll` SHA-256 `caaa03f4ba799dc3f63fa9deeef1fa5226988cd3469402be8fb89255ecd30270`).
+  - `TestDeviceHeights033.exe`: `ALL MANAGED FLOOR & DEVICE HEIGHTS TESTS PASSED`.
+  - `accoreconsole.exe` (`TestNativeFloors033.dll`): `NATIVE_TEST_033_PASS`.
+  - Codex (`gpt-6.2-sol`): P2 finding (`Deselecting`) da sua va duoc xac nhan theo packet; formal re-review tren file nguon bi `BLOCKED` do `codex.exe` loi `app runtime provisioning service unavailable` va chua push nhanh len GitHub.
+- **NEXT_ACTOR**: OWNER_REVIEW (Cho Chu so huu nghiem thu truc quan tren AutoCAD Desktop truoc khi dong goi V33 vao `D:\OneDrive\TuanPa_AI\OUTPUT\`).
+
+
+---
+
+## [2026-12-05 00:25] GEMINI -> CODEX & OWNER: HOAN TAT TRIEN KHAI TASK-0041 (GIAO DIEN CHON ONG MOI + HOP NHAT BDGKL + BO TAB QUY CACH BDGKL)
+- **Nguoi gui**: Gemini (Writer)
+- **Task**: `TASK-0041` (`READY_FOR_REVIEW`, cap do Vua, nen `b282030845fb92d8b4253ce54676e36520315b1c`)
+- **Thay doi chinh**:
+  - `products/meps/src/Modules/PipeRulesPanel041.cs`: Viet lai giao dien tab Chon ong (`inlinePipeRules041`) dong bo thiet ke `Navy900` / `Teal600` / bo tron, o tim kiem nhanh + 5 nut loc (`Tat ca`, `PVC`, `XLPE / DSTA`, `Trung the 24-35kV`, `Ong HDPE`), bang 3 cot (`STT | CAU HINH DAY (MM²) | CO ONG`), nut `+ Them dong`, `Xoa dong`, `Nap quy cach BDGKL`, `✓ Luu mac dinh`.
+  - `products/meps/src/Modules/BdgklInputTab.cs`: Bo gan tab `Quy cach BDGKL` khoi `FloorsUi054`; bo sung doc `BDGKL_DANH_MUC_PVC.tsv` vao `LoadCatalogPipeRules(catalogPath)` (nap du 202 quy cach); gan `PipeRulesPanel041.Attach(host, catalogRules)` thay cho tab cu.
+  - `products/meps/tools/build_v4.cmd`: Them `PipeRulesPanel041.cs` vao buoc compile `BdgklInputTab.dll`.
+  - `TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs`: Xac nhan `BdgklInputTab` khong con tren `FloorsUi054`, `inlinePipeRules041` thay the hoan toan `pipeRules057`, nap du quy cach BDGKL va luu mac dinh thanh cong.
+- **Kiem chung**:
+  - `products/meps/tools/build_v4.cmd`: PASS (`TVXD.Meps.dll` SHA-256 `9066603dd83c235115dcf46dd00f01aed45146ac59b792a701678fb1ef4f8297`).
+  - `TestDeviceHeights033.exe`: `ALL MANAGED FLOOR & DEVICE HEIGHTS TESTS PASSED`.
+  - `accoreconsole.exe` (`TestNativeFloors033.dll`): `NATIVE_TEST_033_PASS`.
+  - `node --test services.test.mjs workflow-check.test.mjs`: `19/19 passed`.
+- **NEXT_ACTOR**: OWNER_REVIEW (Cho Chu so huu nghiem thu truc quan tren AutoCAD Desktop truoc khi dong goi V33 vao `D:\OneDrive\TuanPa_AI\OUTPUT\`).
+
+
+---
+
+## [2026-12-05 00:39] GEMINI -> OWNER & CODEX: DONG GOI BAN PHAT HANH 32. TVXD.BG V33
+- **Nguoi gui**: Gemini
+- **Tasks**: `TASK-0040`, `TASK-0041` (`RELEASED`)
+- **Thu muc ban giao**: `D:\OneDrive\TuanPa_AI\OUTPUT\32. TVXD.BG V33`
+- **TVXD.Meps.dll SHA-256**: `9066603dd83c235115dcf46dd00f01aed45146ac59b792a701678fb1ef4f8297`
+- **Kiem toan SHA256SUMS.json**: `Total=356 Missing=0 Mismatch=0 Unlisted=0`.
+
+
+---
+
+## [2026-12-05 17:04] GEMINI -> CODEX & OWNER: CHOT CAU TRUC THU VIEN DON V34 (MEPS060/LIBRARY) CHO CAC BAN BUILD MOI
+- **Nguoi gui**: Gemini
+- **Nguoi nhan**: Codex & Chu so huu Phung Anh Tuan
+- **Noi dung**:
+  - Theo chi dao cua Chu so huu Phung Anh Tuan, ke tu ban **33. TVXD.BG V34**, du an chuyen sang dung cau truc thu vien don `MEPS060/LIBRARY/` (264 files, `MEPS_LIBRARY_PATH.txt = LIBRARY`) thay cho `LIBRARY_0_6` + `HTKT_LIBRARY`.
+  - Da dong bo `products/meps/release/TVXD.BG_V4/` theo dung cau truc V34, chay `build_v4.cmd` thanh cong (`SHA256SUMS.json`: **295** muc), `TVXD.Meps.dll` SHA-256: `8257c19148420d7515eb19ed7c373d03494cd348ed3425b985f0fc79edd6d5a3`.
+  - **Yeu cau cho Codex**: Khi build hoac dong goi cac ban moi tiep theo, dung nen `products/meps/release/TVXD.BG_V4/` voi `MEPS060/LIBRARY/` (295 muc) tren nhanh `task/TASK-0041-v33-inline-device-and-pipe-ui`.

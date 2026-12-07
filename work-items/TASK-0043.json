@@ -1,0 +1,103 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0043",
+  "title": "Khôi phục đặt ký hiệu HTKT riêng và truy vết nguồn V38",
+  "status": "NEEDS_INPUT",
+  "module": "cad",
+  "risk": "high",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex",
+  "reviewer": "reviewer độc lập",
+  "base_commit": "f73dbdf6c78692be9d891c0944f7c2f97a9b6164",
+  "branch": "task/TASK-0043-meps-v38-htkt-symbol",
+  "scope": [
+    "products/meps/tools/merge_toado.cs",
+    "products/meps/test",
+    "work-items/TASK-0043.json"
+  ],
+  "out_of_scope": [
+    "Đổi tên hàng loạt khi chưa đối chiếu bảng Mục 3",
+    "Không phát hành từ DLL chưa khớp nguồn"
+  ],
+  "sources": [
+    "V38 ZIP ngày 2026-12-07",
+    "products/meps/tools/base/meps_orig.il"
+  ],
+  "missing_inputs": [
+    "URL và quyền ghi kho GitHub/Forgejo đích; GitHub trả 404 với tuvanxdbg-crypto/MEPS qua Git lẫn connector",
+    "Nguồn bổ sung phần Vùng thiết kế để tái dựng DLL ZIP 07/12; nguồn commit bộ cài ed35da35… chưa có trong Git cục bộ",
+    "Mục 3: bảng tên block cũ sang tên E-"
+  ],
+  "acceptance_criteria": [
+    "Chèn 6 nhóm HTKT chỉ có ký hiệu; bảng có thể gắn sau, giữ phần tô đặc, một bước Undo",
+    "Giữ khác biệt giữa baseline f73dbdf và DLL trong ZIP kèm hash và bằng chứng"
+  ],
+  "required_checks": [
+    "build_v4",
+    "native_accoreconsole",
+    "independent_review"
+  ],
+  "evidence": [],
+  "review": null,
+  "approval": null,
+  "release": null,
+  "classification": "Khó",
+  "checkpoint": {
+    "writer": "Codex",
+    "base_commit": "f73dbdf6c78692be9d891c0944f7c2f97a9b6164",
+    "zip_manifest": "296 verified; no missing, mismatch or unlisted; compared to prior Vung thiet ke ZIP, exactly 8 changed library files",
+    "archive_dll": "d8021aaaeef3f2c1369ca1d61e9a9a505bf908b375fead8ca58560d9c4129326",
+    "reproduced_base_dll": "bd20b2043e3a49089a87c314a685ae26a413f14083935deef38a9545518edeb3",
+    "patched_application_dll": "e7ac03113e412fd9086a9707da5a7e43f19774231a244040ec131f8660bc2679",
+    "discrepancy": "73 ZIP-only named methods, including R5 and region editing, and different module MVID",
+    "evidence": [
+      "build_v4.cmd passed",
+      "AutoCAD 2021 Core Console with ZIP library: 6/6 symbol placement without text/panel, one solid hatch retained for 9c043d660b2e, 5/5 source panels attached with data round trip, Bể cáp 4876610c1341 has no panel template, U passed",
+      "19/19 Node tests plus type-check passed; global workflow has pre-existing issues"
+    ],
+    "review": "Independent Codex review: symbolOnly/filter order, standard versus legacy appearance checks, and scope of IL anchors; narrowed panel hook to one HtktPanel080.Apply occurrence.",
+    "next": "Obtain destination access, source patch for R5/ZIP and naming table section 3. Integrate with the proper ZIP source and re-run acceptance before opening PR.",
+    "integration": {
+      "actor": "Claude Sonnet 5.5 (claude.ai Project session, at owner request); not the task writer and not an independent reviewer",
+      "merge_commit": "099d569283f9cdb880e1014db6206634581736d3",
+      "parents": [
+        "60e5c0ac880f5c8424a6ec815019fa8f1a9205de codex/meps-v38-r5 (TASK-0044)",
+        "b1c00d3b564ac4f5360edf2e746dc005364edabc task/TASK-0043-meps-v38-htkt-symbol"
+      ],
+      "merge_base": "f73dbdf6c78692be9d891c0944f7c2f97a9b6164",
+      "result": "No conflicts, no manual edits; the branches change disjoint files; HTKT and R5 changes both kept. No force-push; main untouched.",
+      "checked_on_merged_code": [
+        "node --test services.test.mjs workflow-check.test.mjs: 19/19 pass",
+        "node workflow-check.mjs: exit 1, output identical to the codex/meps-v38-r5 baseline (pre-existing record gaps in TASK-0036/0037/0038/0039/0044); no TASK-0043 finding",
+        "Static: R5 sources (BdgklInputTab, BdgklXrefRegions042, BdgklZones042) do not reference HtktPanel080, StandardsCad012, Htkt077, HtktSymbol077 or LibraryCad06; those classes are defined in Standards012.cs, which R5 does not touch. merge_toado.cs hook-count checks still fail the build loudly on a mismatch",
+        "Release manifest: same state as the R5 baseline. Listed TVXD.Meps.dll hash 7ea09b9d60497de4c970c02f22781dbaa86c72c0886051f6fbe2ffe86d11a122 equals the file, and the file is unchanged from f73dbdf, so the committed DLL contains neither HTKT nor R5 changes. RANH_PHONG_R5.lsp matches its manifest hash after LF to CRLF. 2 files (Export-BdgklTemplate.ps1, MEPSA1SCAN.lsp) differ from the manifest on both the baseline and this merge"
+      ],
+      "not_run_here": [
+        "npm ci and npm run type-check: no node_modules and no network in this session (type-check stops on missing @cloudflare/workers-types); neither branch changes TS or package files",
+        "build_v4.cmd, ILDASM comparison, accoreconsole fixture CheckSymbol0043 with TVXD_LIB0043, R5 acceptance on the merged DLL: need Windows, AutoCAD 2021, .NET Framework 4.8 and ILDASM",
+        "Independent review of the merge commit",
+        "tools/task-gate.mjs: not present in this branch lineage",
+        "Owner reports a passing trial build on the tuanpa machine; it is not tied to this commit here (no DLL SHA-256 or source commit was provided)"
+      ],
+      "open": "Block rename done 2026-12-07 at owner request (see naming_20261207).",
+      "naming_20261207": {
+        "decision": "Owner asked to rename the remaining HTKT blocks to the E- standard; the 05/12 table was not available, so the naming style already in Library.Name095 is extended.",
+        "rule": "Library.Name095 fallback now calls HtktWireFix027.StandardName044: 'HTKT-*' -> 'E-HTKT-*'; 'Cot den kep {n}M lap 90' -> 'E-DEN-COT-KEP-{n}M-LAP90'. Catalog entries keep legacy names and ids. HtktWireFix027.ResolveHtktLayer accepts the new codes.",
+        "result": "All 53 HTKT entries insert as TVXD_E_* blocks (21 newly renamed: 13 HTKT-BE/GANIVO/TU-TTLL, 8 lap 90).",
+        "checks": [
+          "build_v4.cmd with merge_toado Name095 hook count 1",
+          "CheckSymbol0043 on AutoCAD 2021 Core Console: 6/6, LV pole solid fill kept, Undo pass",
+          "Old drawing made with installed V38 DLL, reopened with new DLL: labels read on old and new blocks; legend preflight counts old and new block of each entry together (count 2 per entry), same as the installed DLL on the same drawing",
+          "Not run natively: R5 zone acceptance (code path untouched: only Name095 fallback and ResolveHtktLayer changed)"
+        ]
+      },
+      "next": "On the tuanpa machine: check out the merge commit, run build_v4.cmd and record the DLL SHA-256 with the commit; rerun CheckSymbol0043 (6 groups symbol-only, 5 panels, one-step Undo) and R5 acceptance; compare with the trial build already passed there."
+    }
+  },
+  "changed_files": [
+    "products/meps/tools/merge_toado.cs",
+    "products/meps/tools/BUILD_V38.md",
+    "products/meps/test/CheckSymbol0043.cs",
+    "work-items/TASK-0043.json"
+  ]
+}

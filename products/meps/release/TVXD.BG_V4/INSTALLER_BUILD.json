@@ -1,17 +1,16 @@
 {
   "schema": "tvxd.installer-verified-source/v1",
-  "source_commit": "ed35da35ab71e1c69c5df998e4b3a32d579e9409",
+  "source_commit": null,
   "artifact": {
-    "path": "C:\\Users\\tuanpa\\Documents\\Codex\\2026-10-25\\work-space-recovery\\InstallR27.compile.exe",
-    "sha256": "f24aaf4960c27f48b8ceb9e65f3b4a15514c73ea63b563bb78b945129a083dc8"
+    "path": "C:\\Users\\tuanpa\\TVXD_AI_WORKSPACE\\PROJECTS\\MEPS_ELECTRICAL\\WORK\\MEPS_V33\\products\\meps\\installer\\CAI_DAT.exe",
+    "sha256": "aced5b734ab51869b089ece676a2506f77b3100edeec9688551bb30d8628f4fb"
   },
   "source": {
     "inputs": [
       {
-        "path": "installer/InstallR27.cs",
-        "local": "C:\\Users\\tuanpa\\Documents\\Codex\\2026-10-25\\work-space-recovery\\InstallR27.cs",
-        "sha256": "6e878d88ddf64fe66f2215f1019cc4363664b8f7853b7a3e86b8609f90b286ef",
-        "blob_sha": "da66f71c12feafa32fecdf94d1712aff6e5d3386"
+        "path": "products/meps/installer/InstallMeps.cs",
+        "local": "C:\\Users\\tuanpa\\TVXD_AI_WORKSPACE\\PROJECTS\\MEPS_ELECTRICAL\\WORK\\MEPS_V33\\products\\meps\\installer\\InstallMeps.cs",
+        "sha256": "4bf1c62910a39c24b954b559e784184dd9cd7d64dbb9be805d7dd612c64e7fb2"
       }
     ]
   },
@@ -218,21 +217,16 @@
     }
   ],
   "response": {
-    "path": "C:\\Users\\tuanpa\\Documents\\Codex\\2026-10-25\\work-space-recovery\\InstallR27.compile.rsp",
-    "sha256": "03d0c9c309ab49238ca3d0137274bda00c4f7d56213d94e82c50e11f02de301a"
+    "path": "C:\\Users\\tuanpa\\TVXD_AI_WORKSPACE\\PROJECTS\\MEPS_ELECTRICAL\\WORK\\MEPS_V33\\products\\meps\\installer\\InstallMeps.rsp",
+    "sha256": "4a28b192394ccbbe104931fadd32dc7ec422a5f290459147f76e2f5811eb4f8f"
   },
   "compile": {
     "exit_code": 0,
-    "log": "C:\\Users\\tuanpa\\Documents\\Codex\\2026-10-25\\work-space-recovery\\InstallR27.compile.log",
-    "log_sha256": "08bf75f1c9c113b84f3ac2a107473ad9a6efd52f1caf3e797e9935257c928aee",
     "command": [
       "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe",
       "/noconfig",
-      "@C:\\Users\\tuanpa\\Documents\\Codex\\2026-10-25\\work-space-recovery\\InstallR27.compile.rsp"
+      "@C:\\Users\\tuanpa\\TVXD_AI_WORKSPACE\\PROJECTS\\MEPS_ELECTRICAL\\WORK\\MEPS_V33\\products\\meps\\installer\\InstallMeps.rsp"
     ]
   },
-  "artifact_copy": {
-    "path": "C:\\Users\\tuanpa\\TVXD_AI_WORKSPACE\\PROJECTS\\MEPS_ELECTRICAL\\WORK\\MEP_SDNL152\\INSTALLER\\CAI_DAT.exe",
-    "sha256": "f24aaf4960c27f48b8ceb9e65f3b4a15514c73ea63b563bb78b945129a083dc8"
-  }
+  "note": "05/12/2026: bo cai sua theo thu vien LIBRARY (thay LIBRARY_0_6). Nguon WORK/MEPS_V33/products/meps/installer/InstallMeps.cs (goc InstallR27.cs), build bang build_installer.cmd, cung tham chieu."
 }

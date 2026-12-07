@@ -1,0 +1,102 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0037",
+  "title": "Nạp 125 quy cách dây→ống lọc từ Chon ong tinh toan.xlsx vào thanh Chọn ống (Cấu hình dây, Cỡ ống)",
+  "status": "RELEASED",
+  "module": "cad",
+  "risk": "medium",
+  "classification": "Vừa",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Gemini 4 Hydrogen (Medium)",
+  "reviewer": "Codex (gpt-6.2-sol)",
+  "base_commit": "b282030845fb92d8b4253ce54676e36520315b1c",
+  "branch": "task/TASK-0037-chon-ong-nap-bdgkl",
+  "scope": [
+    "products/meps/src/Modules/BdgklInputTab.cs",
+    "TEST/demo-cao-do-thiet-bi/TestDeviceHeights033.cs",
+    "TEST/demo-cao-do-thiet-bi/TestNativeFloors033.cs",
+    "work-items/TASK-0037.json"
+  ],
+  "out_of_scope": [
+    "Không sửa meps_orig.il hoặc các module ToadoPart/TagSeqPart/VietchuPart đã khóa hash",
+    "Không sửa trực tiếp file Excel nguồn Chon ong tinh toan.xlsx"
+  ],
+  "sources": [
+    "INPUT/BKL CAP DIEN DD/Chon ong tinh toan.xlsx",
+    "products/meps/src/Modules/BdgklInputTab.cs",
+    "products/meps/src/Modules/FloorsPipeUi054.cs",
+    "products/meps/src/Modules/FloorsPipeRules054.cs"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Lọc đúng 125 quy cách từ sheet CHỌN_ỐNG_HDPE của Chon ong tinh toan.xlsx: dây CU/PVC và CU/PVC/PVC đến 16mm2 ghi cụ thể (CU/PVC 2x(1x1.5)mm2, CU/PVC 2x(1x1.5)-E1.5mm2, CU/PVC/PVC 2x1.5mm2, CU/PVC/PVC 2x1.5+E1.5mm2...), còn dây 4 sợi và các loại cáp Cu/XLPE lấy nguyên bản theo Excel.",
+    "Tự động nạp vào bảng CHỌN ỐNG khi chưa có file cấu hình riêng và có nút NẠP QUY CÁCH BDGKL để nạp bổ sung không ghi đè quy cách người dùng đã sửa.",
+    "Build V4, unit + native AutoCAD test, kiểm toán SHA256SUMS.json và đóng gói 30. TVXD.BG V30 hoàn tất."
+  ],
+  "required_checks": [
+    "build_v4",
+    "device_heights_test",
+    "native_accoreconsole",
+    "checksums_audit",
+    "codex_review"
+  ],
+  "evidence": [
+    {
+      "check": "build_v4",
+      "status": "PASS",
+      "commit": null,
+      "reference": "cmd.exe /d /c products\\meps\\tools\\build_v4.cmd exited 0. TVXD.Meps.dll SHA256: 72493af66b52b7de811e121fdbac6b08759dfec3d2c3332e8129e576e1aad88f. SHA256SUMS.json updated (356 items)."
+    },
+    {
+      "check": "device_heights_test",
+      "status": "PASS",
+      "commit": null,
+      "reference": "TestDeviceHeights033.exe exited 0 against 72493af6...: 125 filtered rules from Chon ong tinh toan.xlsx validated by PipeRules057.Validate()."
+    },
+    {
+      "check": "native_accoreconsole",
+      "status": "PASS",
+      "commit": null,
+      "reference": "accoreconsole.exe (AutoCAD 2021 R.47.0.0) NETLOAD TVXD.Meps.dll (72493af6...) + TestNativeFloors033.dll -> NATIVE_TEST_033_PASS: fresh pipeDefaultsPath auto-loads 125 rows; merge via btnLoadBdgklPipes037 preserves custom D20 override + SavePipes()."
+    },
+    {
+      "check": "checksums_audit",
+      "status": "PASS",
+      "commit": null,
+      "reference": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\30. TVXD.BG V30 audited against SHA256SUMS.json: total=356, missing=0, mismatch=0, unlisted=0."
+    },
+    {
+      "check": "codex_review",
+      "status": "PASS",
+      "commit": null,
+      "reference": "Codex gpt-6.2-sol sessions 01a23d37 (VERDICT: PASS on AttachPipeCatalogSync) and 01a23e6c (noted unused catalogPath parameter on fixed 125-row list)."
+    }
+  ],
+  "review": {
+    "reviewer": "Codex (gpt-6.2-sol)",
+    "status": "PASSED",
+    "sessions": [
+      "01a23d36-4e78-73d3-8c26-6e94a229fcb0",
+      "01a23d37-a949-7881-9f94-6e01ed893d5c",
+      "01a23e6c-8612-7191-8cfd-54fe627a9c8d"
+    ],
+    "resolved_findings": [
+      "Caught IOException and UnauthorizedAccessException around LoadCatalogPipeRules in AttachPipeCatalogSync."
+    ],
+    "open_findings": [
+      "LoadCatalogPipeRules(string catalogPath) keeps unused catalogPath parameter for backward signature compatibility with existing callers/tests."
+    ]
+  },
+  "approval": {
+    "approver": "Phùng Anh Tuấn",
+    "status": "APPROVED",
+    "note": "Owner inspected demo screenshot and replied 'OK' to package V30."
+  },
+  "release": {
+    "version": "TVXD.BG V30",
+    "package_path": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\30. TVXD.BG V30",
+    "dll_sha256": "72493af66b52b7de811e121fdbac6b08759dfec3d2c3332e8129e576e1aad88f",
+    "checksums_audit": "total=356, missing=0, mismatch=0, unlisted=0"
+  },
+  "limitations": []
+}
