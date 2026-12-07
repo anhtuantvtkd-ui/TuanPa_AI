@@ -55,3 +55,8 @@
 ### MEPS / Vùng bóc A1: dò lớp theo block nguồn đã chọn
 
 Layer của bản điện đã bind có tiền tố nguồn, còn layer 0 trong block kế thừa layer của block chèn. Dò theo block nguồn và giữ tên layer đầy đủ để tránh lấy nhầm lớp đồng tên ở Xref khác. Kiểm hồi quy với `products/meps/test/TestZoneRepair042.cs` trên AutoCAD 2021. TASK-0042, commit `6295032fc0e739662a1731b02e3f82c98069a2b0`.
+
+### MEPS / Thư viện chuẩn V34+: dùng thư viện đơn `MEPS060/LIBRARY/` (295 mục)
+- **Quyết định (Chủ sở hữu Phùng Anh Tuấn, V34)**: Dùng cấu trúc thư viện đơn `MEPS060/LIBRARY/` (264 file, `MEPS_LIBRARY_PATH.txt = LIBRARY`) thay cho cấu trúc tách `LIBRARY_0_6` + `HTKT_LIBRARY` (325 file).
+- **Bằng chứng**: Đối chiếu V34 vs V33 cho thấy toàn bộ 30 block trong `HTKT_LIBRARY` đều đã có trong `LIBRARY/blocks` (123 blocks, `MISSING=0`), bản V34 mở trong AutoCAD đủ block và gọn hơn; `build_v4.cmd` cập nhật `SHA256SUMS.json` với `295` mục (`Missing=0 Mismatch=0 Unlisted=0`).
+- **Quy tắc cho cả Gemini & Codex**: Khi build/đóng gói bản mới từ V34 trở đi, giữ nguyên cấu trúc `MEPS060/LIBRARY/` và `MEPS_LIBRARY_PATH.txt = LIBRARY` trong `products/meps/release/TVXD.BG_V4/`.

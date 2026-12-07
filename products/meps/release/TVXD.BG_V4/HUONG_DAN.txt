@@ -1,4 +1,58 @@
-﻿TUVANXD.BG - BG_R52 - AutoCAD 2021
+﻿TVXD.BG V38 · VÙNG THIẾT KẾ · BẢN KIỂM NLH
+
+1. Giải nén toàn bộ gói nếu dùng bản ZIP. Lưu bản vẽ, đóng mọi cửa sổ AutoCAD rồi chạy CAI_DAT.cmd.
+2. Mở AutoCAD, dùng NETLOAD nạp DLL ở đường dẫn bộ cài báo và gõ T-MEP. Mở bản sao bản vẽ để thử.
+3. Vào INPUT BKL → VÙNG THIẾT KẾ → QUÉT TẦNG. Mỗi lượt quét chọn phạm vi một tầng.
+4. Ở bảng TÊN PHÒNG, sửa tên nếu cần rồi bấm LƯU RANH. Phòng có tên và ranh kín mới được lưu. Muốn đổi tên sau khi lưu, dùng ĐẶT TÊN VÙNG. Nhãn trên bản vẽ viết hoa bằng Tuan_arial.
+5. Bản sửa nhận WC1/WC2, bám mép trong cửa và mặt cột. Khi quét lại ranh khớp với vùng cũ, bản sửa cập nhật biên và giữ mã vùng cùng tên đã chỉnh. Hành lang và cầu thang thuộc phần CHIẾU SÁNG CHUNG ở bước bóc khối lượng sau.
+6. Bản vẽ đã có cấu hình R5 vẫn dùng cách dựng ranh R5 và cùng bảng duyệt. Dùng MEPS_R5_THIET_LAP khi cần thiết lập lớp và ngoại lệ.
+
+Đã kiểm qua RTK trên mặt bằng phía trên của layout 01–03 của NLH và đọc lại DWG sau khi lưu. Mỗi mặt bằng có 8 ranh kín.
+
+TÀI LIỆU GÓI GỐC VÀ LỊCH SỬ PHIÊN BẢN
+TVXD.BG V38 - CỌC TIẾP ĐỊA SANG ĐIỆN CÔNG TRÌNH
+Mở Điện công trình, tìm coc tiep dat trong nhóm E-TIEPDIA.
+Cọc vẫn dùng E-TIEPDIA / DASHED và giữ giới hạn bản vẽ mm của bộ nạp nét hiện tại.
+Lưu bản vẽ, đóng AutoCAD rồi chạy CAI_DAT.cmd.
+
+TVXD.BG V37 - THƯ VIỆN VÀ LAYER CHUẨN HTKT
+Lưu bản vẽ và đóng AutoCAD trước khi chạy CAI_DAT.cmd.
+V37 đưa 7 nhóm HTKT vào bộ 49 layer chuẩn và chèn theo đơn vị thư viện/bản vẽ.
+Kết quả: 52/52 block trên DWG mm. DWG mét: 51/52; cọc tiếp địa cần nét DASHED hỗ trợ bản vẽ mét.
+Để quay về V36, dùng bộ cài V36 đã bàn giao.
+
+TVXD.BG V36 - BẢN THỬ KHOANH VÙNG A1
+1. Lưu bản vẽ và đóng AutoCAD, sau đó chạy CAI_DAT.cmd.
+2. Mở CAP_DIEN.dwg > INPUT BKL > VÙNG BÓC > KHOANH RANH TẦNG > Tầng 1.
+3. Chọn KienTruc, chọn block kiến trúc A1 và bao phạm vi một tầng. Cấu hình mặc định tự dò lớp theo block đã chọn. Mục LỚP KIẾN TRÚC dùng để chọn lớp khác; HIỆN TẤT CẢ LỚP mở danh sách mở rộng.
+4. Với sảnh, hành lang hoặc khu cạnh WC có nét hở, chạy lại bằng KhepRanh. Chỉ hai đầu mỗi đoạn phân cách tạm rồi Enter để quét. Các đoạn này chỉ dùng trong lần quét. Duyệt ranh và tên rồi mới lưu.
+5. Hai ranh WC tự dò cần đối chiếu với ranh đã duyệt. Tiếp tục dùng các ranh đã duyệt để bóc khối lượng cho đến khi kiểm tra xong.
+Có thể dùng lại bộ cài V35 trong thư mục bản thử trước để tiếp tục kiểm tra phiên bản cũ.
+
+TVXD.BG V35 · BẢN THỬ NHẬN DIỆN VÙNG
+Nền cài đặt TVXD.BG V34 với thư viện LIBRARY.
+
+Cài thử
+1. Lưu bản vẽ đang mở và đóng AutoCAD.
+2. Chạy CAI_DAT.cmd ngay trong thư mục gói.
+3. Mở AutoCAD và dùng bản sao DWG cho lần thử đầu tiên.
+
+Nhận diện và đo vùng
+1. Vào INPUT BKL → VÙNG BÓC → LỚP KIẾN TRÚC. Chọn lớp tường, vách, cửa và lớp tên phòng. Bấm LƯU TRONG DWG.
+2. Bấm KHOANH RANH TẦNG. Chọn nguồn Xref hoặc block kiến trúc rồi kéo khung bao tầng. Xem từng ranh, nhập mã/tên riêng trước khi lưu. Có thể dùng chế độ Polyline để chọn ranh kín đã kiểm tra cho vùng hở.
+3. Bấm BẬT / TẮT RANH VÀ TAG hoặc KIỂM TRA TAG TẦNG để kiểm tra.
+4. ĐO TUYẾN TRONG RANH dùng bảng ghép tuyến TSV. Chọn ranh và mã phòng phù hợp. Tuyến chạm hoặc cắt ranh sẽ báo cần duyệt.
+5. XUẤT BDGKL nhận mẫu Excel và CSV đã đo. Chỉ chọn các dòng đã đối chiếu. Excel desktop cần thiết cho bước xuất.
+
+Phạm vi bản thử
+Ranh hành lang, sảnh và lavabo cần kiểm tra tại lối thông. Chiều dài đã thấy trong demo CAP_DIEN chỉ là đoạn mặt bằng. Đoạn đứng, dây chờ và ống chung cần dữ liệu đã duyệt. Bản thử chưa tự chia tuyến cắt ranh để xuất BDGKL.
+
+Nếu cần quay lại V34
+Lưu bản vẽ và đóng AutoCAD, rồi chạy CAI_DAT.exe từ gói 33. TVXD.BG V34.
+
+Hướng dẫn tính năng có sẵn bên dưới
+
+TUVANXD.BG - BG_R52 - AutoCAD 2021
 Đóng CAD, giải nén toàn bộ rồi chạy CAI_DAT.exe.
 CỘNG DIM (T-MEP → Thống kê tuyến): quét chọn Dim và block có nhãn TAG trên Model → cửa sổ bảng, mỗi dim một dòng Từ → Đến, nhóm, tên dim, dài (m).
 - Sắp xếp: chọn dòng rồi bấm Lên / Xuống / Lên đầu / Xuống cuối, hoặc kéo-thả dòng. Chọn dòng tiêu đề nhóm thì di chuyển cả nhóm. 'Xếp mặc định' đưa về thứ tự theo tên dim.
@@ -24,3 +78,6 @@ R49: Nhãn tọa độ (T-TOADO) là MText có nền che nét CAD bên dưới (
 R50: Lệnh nhãn tọa độ đổi tên thành T-TOADO, có thêm dòng 'T-TOADO — NHÃN TỌA ĐỘ X, Y CỦA BLOCK' trong menu TAG của thanh công cụ (cùng nhóm bảng nhãn HTKT). Chưa kiểm: bấm dòng menu thật trong AutoCAD.
 R51: T-TOADO (menu TAG) ghi tọa độ cho BẤT KỲ block nào, kể cả block không có trong thư viện: quét chọn block (Enter = tất cả) → bảng chỉnh: kiểu chữ (mặc định Tuan_arial), chiều cao, góc xoay, số lẻ, quy ước tọa độ (VN-2000: X = hướng Bắc = CAD Y, Y = hướng Đông = CAD X; hoặc CAD), 2 dòng hoặc 1 dòng, thêm dòng TAG/tên block, nền che, khung viền, mũi tên, hướng và khoảng cách đặt nhãn, chọn tay vị trí từng nhãn, layer (mặc định TOA_DO). Nhãn là đường dẫn có mũi tên chỉ vào block; kéo grip để dời/xoay. Chạy lại T-TOADO sau khi dời block: chữ cập nhật, nhãn đi theo block. Chưa kiểm: bấm bảng chỉnh và xem hình thật trong AutoCAD.
 R52: Khu 'Triển khai và thống kê' có thêm nút VIẾT CHỮ (hàng thứ 5, bên trái, lệnh T-VIETCHU): hỏi chiều cao chữ và nét (mặc định 0,18 mm; 0 = theo layer) rồi bấm điểm, gõ nội dung để viết chữ kiểu Tuan_arial ra Model; Enter để xong. Trong lệnh: C = chiều cao, N = nét, G = góc xoay, K = kiểu chữ khác. T-TOADO mặc định kiểu Tuan_arial (chọn kiểu khác trong bảng). Lưu ý: chữ Arial không đổi độ dày khi in. Chưa kiểm: bấm nút thật trong AutoCAD.
+
+
+
