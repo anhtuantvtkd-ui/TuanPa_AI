@@ -79,7 +79,18 @@
         "tools/task-gate.mjs: not present in this branch lineage",
         "Owner reports a passing trial build on the tuanpa machine; it is not tied to this commit here (no DLL SHA-256 or source commit was provided)"
       ],
-      "open": "Block rename table (section 3) is awaiting the owner; no rename done.",
+      "open": "Block rename done 2026-12-07 at owner request (see naming_20261207).",
+      "naming_20261207": {
+        "decision": "Owner asked to rename the remaining HTKT blocks to the E- standard; the 05/12 table was not available, so the naming style already in Library.Name095 is extended.",
+        "rule": "Library.Name095 fallback now calls HtktWireFix027.StandardName044: 'HTKT-*' -> 'E-HTKT-*'; 'Cot den kep {n}M lap 90' -> 'E-DEN-COT-KEP-{n}M-LAP90'. Catalog entries keep legacy names and ids. HtktWireFix027.ResolveHtktLayer accepts the new codes.",
+        "result": "All 53 HTKT entries insert as TVXD_E_* blocks (21 newly renamed: 13 HTKT-BE/GANIVO/TU-TTLL, 8 lap 90).",
+        "checks": [
+          "build_v4.cmd with merge_toado Name095 hook count 1",
+          "CheckSymbol0043 on AutoCAD 2021 Core Console: 6/6, LV pole solid fill kept, Undo pass",
+          "Old drawing made with installed V38 DLL, reopened with new DLL: labels read on old and new blocks; legend preflight counts old and new block of each entry together (count 2 per entry), same as the installed DLL on the same drawing",
+          "Not run natively: R5 zone acceptance (code path untouched: only Name095 fallback and ResolveHtktLayer changed)"
+        ]
+      },
       "next": "On the tuanpa machine: check out the merge commit, run build_v4.cmd and record the DLL SHA-256 with the commit; rerun CheckSymbol0043 (6 groups symbol-only, 5 panels, one-step Undo) and R5 acceptance; compare with the trial build already passed there."
     }
   },

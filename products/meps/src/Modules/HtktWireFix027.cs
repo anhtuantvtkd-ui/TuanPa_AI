@@ -7,9 +7,23 @@ namespace Tvxd.Meps
 {
     public static class HtktWireFix027
     {
+        // TASK-0043: standard E- names for the HTKT blocks that Library.Name095 has no
+        // table row for. Library entries keep their legacy names, so entry ids, label
+        // panels and drawings made with older versions are unchanged.
+        public static string StandardName044(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return name;
+            if (name.StartsWith("HTKT-", StringComparison.Ordinal)) return "E-" + name;
+            var m = System.Text.RegularExpressions.Regex.Match(name, "^Cot den kep ([0-9]+)M lap 90$");
+            if (m.Success) return "E-DEN-COT-KEP-" + m.Groups[1].Value + "M-LAP90";
+            return name;
+        }
+
         public static string ResolveHtktLayer(string code)
         {
             if (string.IsNullOrEmpty(code)) return null;
+            if (code.StartsWith("E-HTKT-", StringComparison.OrdinalIgnoreCase)) code = code.Substring(2);
+            if (code.StartsWith("E-DEN-COT-KEP-", StringComparison.OrdinalIgnoreCase)) return "E-HT-DEN";
             if (code.StartsWith("HTKT-BE-", StringComparison.OrdinalIgnoreCase) ||
                 code.StartsWith("HTKT-GANIVO-", StringComparison.OrdinalIgnoreCase))
             {

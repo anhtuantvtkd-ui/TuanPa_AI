@@ -181,6 +181,8 @@ class MergeMeps {
         int patchedRouteStatsCommands = 0;
         int patchedHtktLayer = 0;
         int patchedHtktKnown = 0;
+        int patchedName095 = 0;
+        bool insideName095 = false;
         int patchedWireEnsure = 0;
         int patchedWireCheck = 0;
         int patchedWireStyle = 0;
@@ -550,6 +552,20 @@ class MergeMeps {
                     if (line.Contains("} // end of method")) insideHtktLayerName = false;
                 }
 
+                // 1a. TASK-0043: Library::Name095 falls back to the raw name when its
+                // table has no row. Route that fallback through StandardName044 so the
+                // remaining HTKT blocks also get E- names.
+                if (line.Contains("Name095(string name) cil managed")) insideName095 = true;
+                if (insideName095) {
+                    if (line.Trim() == "IL_0214:  ldarg.0") {
+                        writer.WriteLine(line);
+                        writer.WriteLine("    call       string Tvxd.Meps.HtktWireFix027::StandardName044(string)");
+                        patchedName095++;
+                        continue;
+                    }
+                    if (line.Contains("} // end of method Library::Name095")) insideName095 = false;
+                }
+
                 // 1b. Patch HtktLayer096::Known to accept E-HT-TTLL
                 if (patchedHtktKnown == 0 && line.Contains("Known(string name)")) insideHtktKnown = true;
                 if (insideHtktKnown) {
@@ -761,6 +777,8 @@ class MergeMeps {
             throw new InvalidDataException("Unexpected HTKT panel style hook count: " + htktPanelStyleHooks);
         if (htktStandardHooks != 3 || htktStyleHooks != 1 || htktEarthHooks != 1 || htktPlacementHooks != 1 || htktScaleHooks != 1)
             throw new InvalidDataException("Unexpected HTKT hook counts: " + htktStandardHooks + "/" + htktStyleHooks + "/" + htktEarthHooks + "/" + htktPlacementHooks + "/" + htktScaleHooks);
+        if (patchedName095 != 1)
+            throw new InvalidDataException("Expected one Library::Name095 fallback hook, found " + patchedName095 + ".");
         Console.WriteLine("HTKT standards hooks: " + htktStandardHooks);
         Console.WriteLine("BDGKL INPUT BKL hooks: " + patchedBdgklTab);
         Console.WriteLine("BDGKL FloorsUi054 hooks: " + patchedFloorsUiTab);
