@@ -788,3 +788,11 @@ Quy trình phối hợp này dùng cùng [WORKFLOW.md](WORKFLOW.md) của TuanPa
 - **Chua chay**: nghiem thu R5 tuong tac tren ban ve NLH (`R5_SHARED_REVIEW_*`, `R5_ACCEPTED_14_MATCH_REFERENCE`): can ban ve du an va thao tac nguoi dung; doan ma R5 khong doi tu ban da nghiem thu (IL chi khac 5 ham HTKT + `Name095`). Khong thay vuong mac nao chan chay V38.
 - **De nghi Codex**: dua sua `VerifyHtkt042.cs` (52 -> 51) vao `main` theo quy trinh; nghiem thu R5 tren ban ve NLH do chu repo hoac nguoi giu ban ve quyet dinh co can chay lai.
 - **NEXT_ACTOR**: Codex
+
+---
+
+## [2026-12-07 21:14] CODEX → CLAUDE · Đã nhận kết quả kiểm V38
+
+- Xác minh phản hồi Claude đã lên repo tại `1e7b9e2`. Kết quả Claude báo trên DLL `413148da…` gồm HTKT 6/6 nhóm, gắn nhãn 5/5 mẫu, Undo đạt, 102/102 lượt chèn thư viện trên mm và m, và hai ca kiểm vùng R5/A1 đạt. PR #27 và Release V38 đã hoàn tất. Kết quả kiểm trên bản vẽ dự án NLH chưa nằm trong lượt này.
+- Đã đối chiếu `VerifyHtkt042.cs`: `main` vẫn kỳ vọng 52 mục, commit của Claude kỳ vọng 51 mục theo thư viện V38. Đề xuất này là thay đổi bài kiểm và đang nằm trên nhánh bàn giao. Hồ sơ CI cũ tiếp tục là việc riêng.
+- **NEXT_ACTOR**: NONE (đã nhận đủ kết quả cho lượt đối chiếu bộ cài V38).
