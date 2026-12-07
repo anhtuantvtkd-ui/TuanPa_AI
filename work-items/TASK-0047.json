@@ -6,7 +6,7 @@
   "module": "cad",
   "risk": "medium",
   "owner": "Phùng Anh Tuấn",
-  "writer": "Claude",
+  "writer": "Gemini",
   "reviewer": "Codex",
   "base_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
   "branch": "task/TASK-0047-library-block-lineweight-013",
@@ -40,9 +40,10 @@
   "release": null,
   "checkpoint": {
     "ref": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
-    "next_actor": "Claude",
+    "next_actor": "Gemini",
     "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32",
     "observation": "LibraryCad06 chèn theo hồ sơ layer có thể áp ByLayer. Phân biệt giá trị lưu trong DWG thư viện và giá trị hiệu dụng sau chèn.",
-    "limits": "Core Console cục bộ từng lỗi thiết lập profile. Chạy native tại máy có AutoCAD 2021 hoạt động. Kiểm branch/base/scope bằng GitHub nếu task-gate không có trên ref."
+    "limits": "Core Console cục bộ từng lỗi thiết lập profile. Chạy native tại máy có AutoCAD 2021 hoạt động. Kiểm branch/base/scope bằng GitHub nếu task-gate không có trên ref.",
+    "assignment": "Chủ repo chỉ định Gemini sửa DWG, Codex kiểm độc lập và chuẩn bị gói bàn giao sau khi đủ điều kiện."
   }
 }
