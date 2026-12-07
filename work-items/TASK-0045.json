@@ -2,7 +2,7 @@
   "schema_version": "TUANPA-ENG-1",
   "task_id": "TASK-0045",
   "title": "Phối hợp trên GitHub và giới hạn phạm vi đọc/sửa",
-  "status": "IMPLEMENTING",
+  "status": "READY_FOR_REVIEW",
   "module": "workflow",
   "risk": "low",
   "owner": "Phùng Anh Tuấn",
@@ -35,14 +35,35 @@
     "scope_and_links",
     "workflow_schema"
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "check": "scope_and_links",
+      "status": "PASS",
+      "commit": "3d27dc59f6c1837c35b13081b58543d55d4477f1",
+      "reference": "GitHub Compare c6cd3c7...3d27dc5: 3 đường dẫn đúng allowlist, nhánh tiếp nối base và nội dung đọc lại khớp. Mục §8 và §9 xuất hiện đúng một lần."
+    },
+    {
+      "check": "workflow_schema",
+      "status": "PASS",
+      "commit": "3d27dc59f6c1837c35b13081b58543d55d4477f1",
+      "reference": "validateTask trên checkpoint GitHub không có lỗi; kiểm lại sau khi thêm evidence."
+    }
+  ],
   "review": null,
   "approval": null,
   "release": null,
   "checkpoint": {
-    "result_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
-    "next_actor": "Codex",
+    "result_commit": "3d27dc59f6c1837c35b13081b58543d55d4477f1",
+    "next_actor": "Claude",
     "decision": "Đối chiếu với Claude Ultra trên đúng phiên TuanPA. Dùng Issue làm kênh bàn giao đang hoạt động, PR cho đoạn thay đổi; COMMUNICATION.md lưu lịch sử. Kho không kích hoạt agent chỉ vì có commit.",
-    "limits": "Task-gate chưa có trên ref GitHub. Checkout cục bộ khác nhánh, trả BRANCH_MISMATCH. Với lượt tài liệu GitHub-only, đối chiếu Issue/nhánh/SHA/writer qua GitHub trước mỗi lượt ghi; không ghi PASS cho task-gate."
-  }
+    "limits": "Task-gate chưa có trên ref GitHub. Checkout cục bộ khác nhánh, trả BRANCH_MISMATCH. Với lượt tài liệu GitHub-only, đối chiếu Issue/nhánh/SHA/writer qua GitHub trước mỗi lượt ghi; không ghi PASS cho task-gate.",
+    "findings": [
+      "PR #27 hợp nhất hai dòng mã và kéo 398 tệp; hồ sơ bàn giao nằm trên nhánh đã merge.",
+      "WORKFLOW trước sửa có hai mục §8, hướng dẫn quét và cơ chế tự kích hoạt không nhất quán."
+    ],
+    "tests": [
+      "Tài liệu: không áp dụng build MEPS hoặc AutoCAD; giữ nguyên CI."
+    ]
+  },
+  "result_commit": "3d27dc59f6c1837c35b13081b58543d55d4477f1"
 }
