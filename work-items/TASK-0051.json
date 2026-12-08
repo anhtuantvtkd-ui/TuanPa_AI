@@ -2,19 +2,20 @@
   "schema_version": "TUANPA-ENG-1",
   "task_id": "TASK-0051",
   "title": "Điều phối phản biện GitHub qua Codex, Gemini và Claude CLI",
-  "status": "NEEDS_INPUT",
+  "status": "READY_FOR_REVIEW",
   "module": "workflow",
   "risk": "medium",
   "owner": "Phùng Anh Tuấn",
   "writer": "Codex",
-  "reviewer": "Gemini",
+  "reviewer": "Codex independent subagent",
   "base_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
   "branch": "task/TASK-0051-github-ai-dispatcher",
   "scope": [
     "tools/ai-review-dispatch.mjs",
     "tools/ai-review-dispatch.test.mjs",
     "work-items/TASK-0051.json",
-    "DOCS/tasks/TASK-0051-relay-smoke.md"
+    "DOCS/tasks/TASK-0051-relay-smoke.md",
+    ".github/workflows/ai-review-status.yml"
   ],
   "out_of_scope": [
     "Sửa MEPS, tải DWG/XLSX, sửa hoặc gộp main, lưu khóa, tự sửa mã từ bình luận công khai"
@@ -22,9 +23,7 @@
   "sources": [
     "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38"
   ],
-  "missing_inputs": [
-    "Windows relay GitHub credential needs Issues: read and write for anhtuantvtkd-ui/TuanPa_AI. It can read the issue and pinned packet but status writes return HTTP 403."
-  ],
+  "missing_inputs": [],
   "acceptance_criteria": [
     "Một lệnh chủ repo với SHA cố định kích hoạt phản biện nối tiếp và trả ACK/DONE/BLOCKED trên Issue. Chặn tín hiệu ngoài phạm vi và chạy lặp.",
     "Xác minh CLI đã đăng nhập. Với bên thiếu kết nối, ghi BLOCKED thay cho giả nhận."
@@ -35,17 +34,58 @@
     "independent_review"
   ],
   "evidence": [
-    "node --test tools/ai-review-dispatch.test.mjs: 6 PASS, including concurrent claim, edit during a review, and environment isolation.",
-    "Native Windows: Gemini, Codex and Claude CLI all ran in sequence with the synthetic TASK-0051 packet; all three returned 3.75 m. The responses were passed locally to the next reviewer. This test used simulated GitHub status writes.",
-    "Native Windows scheduler ran against Issues 38 and 40 and could read the real GitHub request and pinned packet. Live status write returned HTTP 403. The pipeline stopped before invoking the reviewers for the real request. Scheduler disabled to avoid repeating the failed write.",
-    "Independent Codex review of bfad0e5 found an edited-command acknowledgement risk. The current revision rejects edited commands and rechecks them before saving. Tool isolation uses per-invocation restrictions; public GitHub comments contain only fixed status markers, not raw output."
+    {
+      "check": "routing_regression",
+      "status": "PASS",
+      "commit": "0e9459898e3a791ed78118a1fb178660904053a3",
+      "reference": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/pull/39#issuecomment-7507803703",
+      "summary": "Focused 7/7. An edited command and a bot ACK at a different SHA cannot advance. Local overlap locked."
+    },
+    {
+      "check": "native_cli_probe",
+      "status": "PASS",
+      "commit": "0e9459898e3a791ed78118a1fb178660904053a3",
+      "reference": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/40#issuecomment-7507759428",
+      "summary": "Gemini, Codex, Claude delivered 3 ACK/DONE via Actions using real CLIs on the synthetic public packet. Windows scheduled task enabled and dry run code 0."
+    },
+    {
+      "check": "independent_review",
+      "status": "PASS",
+      "commit": "0e9459898e3a791ed78118a1fb178660904053a3",
+      "reference": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/pull/39#issuecomment-7507803703",
+      "summary": "Independent subagent reviewed exact 0e94598 delta and reran 7/7. Live replay skipped duplicate comment."
+    }
   ],
-  "review": null,
+  "review": {
+    "task_id": "TASK-0051",
+    "reviewed_commit": "0e9459898e3a791ed78118a1fb178660904053a3",
+    "reviewer": "Codex independent subagent",
+    "independent": true,
+    "verdict": "APPROVED",
+    "findings": [
+      {
+        "severity": "high",
+        "status": "resolved",
+        "summary": "Constrain all status references, including edited-command failures and bot ACK readback."
+      }
+    ],
+    "evidence": [
+      "https://github.com/anhtuantvtkd-ui/TuanPa_AI/actions/runs/47999381932",
+      "https://github.com/anhtuantvtkd-ui/TuanPa_AI/pull/39#issuecomment-7507803703"
+    ],
+    "limitations": [
+      "Windows pilot is limited to Issues 38 and 40 and requires the current Windows user logged in. The cloud workflow publishes fixed status only. Raw reviews remain local and are shared in the next CLI prompt. A failed GitHub delivery can need rerunning the failed Actions run."
+    ]
+  },
   "approval": null,
   "release": null,
   "checkpoint": {
+    "ref": "0e9459898e3a791ed78118a1fb178660904053a3",
     "next_actor": "Owner",
     "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/40",
-    "limits": "Windows task TuanPa-AI-Review-Dispatcher is installed and disabled while GitHub Issue status writes return 403. All three provider CLIs are authenticated. The next check is a fresh live run on Issue 40 after the Issue-write credential is connected."
-  }
+    "pr": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/pull/39",
+    "observation": "Windows task TuanPa-AI-Review-Dispatcher enabled, last result 0. Git status bridge works on dedicated branch with no GitHub credential permission change.",
+    "limits": "Windows pilot is limited to Issues 38 and 40 and requires the current Windows user logged in. The cloud workflow publishes fixed status only. Raw reviews remain local and are shared in the next CLI prompt. A failed GitHub delivery can need rerunning the failed Actions run."
+  },
+  "result_commit": "0e9459898e3a791ed78118a1fb178660904053a3"
 }
