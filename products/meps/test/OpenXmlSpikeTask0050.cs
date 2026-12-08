@@ -134,6 +134,10 @@ namespace OpenXmlSpikeTask0050
                 var wbPart = doc.AddWorkbookPart();
                 wbPart.Workbook = new Workbook();
 
+                var styles = wbPart.AddNewPart<WorkbookStylesPart>();
+                styles.Stylesheet = BuildStylesheet();
+                styles.Stylesheet.Save();
+
                 var sheets = wbPart.Workbook.AppendChild(new Sheets());
                 uint sid = 1;
 
@@ -151,77 +155,151 @@ namespace OpenXmlSpikeTask0050
             }
         }
 
+        // Style indices:
+        // 0 = Normal left, 1 = Title bold 13pt, 2 = Header bold centered wrap + fill + border,
+        // 3 = Section bold + light fill + border, 4 = Data text + border, 5 = Data center + border,
+        // 6 = Data number 0.00 + border, 7 = Data int 0 + border, 8 = Warn (CHECK/MISSING_DATA) bold + amber fill + border
         static Stylesheet BuildStylesheet()
         {
-            return new Stylesheet(
-                new Fonts(
-                    new Font(new FontSize { Val = 11 }, new FontName { Val = "Calibri" }),
-                    new Font(new Bold(), new FontSize { Val = 11 }, new FontName { Val = "Calibri" })
-                ),
-                new Fills(
-                    new Fill(new PatternFill { PatternType = PatternValues.None }),
-                    new Fill(new PatternFill { PatternType = PatternValues.Gray125 })
-                ),
-                new Borders(new Border()),
-                new CellFormats(
-                    new CellFormat { FontId = 0, FillId = 0, BorderId = 0 },
-                    new CellFormat { FontId = 1, FillId = 0, BorderId = 0 }
+            var numFmts = new NumberingFormats(
+                new NumberingFormat { NumberFormatId = 164U, FormatCode = "0.00" }
+            );
+            var fonts = new Fonts(
+                new Font(new FontSize { Val = 11 }, new FontName { Val = "Times New Roman" }),
+                new Font(new Bold(), new FontSize { Val = 13 }, new Color { Rgb = "FF1F4E78" }, new FontName { Val = "Times New Roman" }),
+                new Font(new Bold(), new FontSize { Val = 10 }, new Color { Rgb = "FFFFFFFF" }, new FontName { Val = "Times New Roman" }),
+                new Font(new Bold(), new FontSize { Val = 11 }, new Color { Rgb = "FF1F4E78" }, new FontName { Val = "Times New Roman" }),
+                new Font(new Bold(), new FontSize { Val = 10 }, new Color { Rgb = "FF9C0006" }, new FontName { Val = "Times New Roman" })
+            );
+            var fills = new Fills(
+                new Fill(new PatternFill { PatternType = PatternValues.None }),
+                new Fill(new PatternFill { PatternType = PatternValues.Gray125 }),
+                new Fill(new PatternFill(new ForegroundColor { Rgb = "FF1F4E78" }) { PatternType = PatternValues.Solid }),
+                new Fill(new PatternFill(new ForegroundColor { Rgb = "FFD9E1F2" }) { PatternType = PatternValues.Solid }),
+                new Fill(new PatternFill(new ForegroundColor { Rgb = "FFFFF2CC" }) { PatternType = PatternValues.Solid })
+            );
+            var thinSide = new BorderStyleValues?(BorderStyleValues.Thin);
+            var thinColor = new Color { Rgb = "FFBFBFBF" };
+            var borders = new Borders(
+                new Border(new LeftBorder(), new RightBorder(), new TopBorder(), new BottomBorder(), new DiagonalBorder()),
+                new Border(
+                    new LeftBorder(thinColor.CloneNode(true)) { Style = thinSide },
+                    new RightBorder(thinColor.CloneNode(true)) { Style = thinSide },
+                    new TopBorder(thinColor.CloneNode(true)) { Style = thinSide },
+                    new BottomBorder(thinColor.CloneNode(true)) { Style = thinSide },
+                    new DiagonalBorder()
                 )
             );
+            var cellStyleXfs = new CellStyleFormats(
+                new CellFormat { NumberFormatId = 0U, FontId = 0U, FillId = 0U, BorderId = 0U }
+            );
+            var cellXfs = new CellFormats(
+                new CellFormat { NumberFormatId = 0U, FontId = 0U, FillId = 0U, BorderId = 0U, FormatId = 0U },
+                new CellFormat { NumberFormatId = 0U, FontId = 1U, FillId = 0U, BorderId = 0U, FormatId = 0U, ApplyFont = true },
+                new CellFormat { NumberFormatId = 0U, FontId = 2U, FillId = 2U, BorderId = 1U, FormatId = 0U, ApplyFont = true, ApplyFill = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center, WrapText = true } },
+                new CellFormat { NumberFormatId = 0U, FontId = 3U, FillId = 3U, BorderId = 1U, FormatId = 0U, ApplyFont = true, ApplyFill = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Left, Vertical = VerticalAlignmentValues.Center, WrapText = true } },
+                new CellFormat { NumberFormatId = 0U, FontId = 0U, FillId = 0U, BorderId = 1U, FormatId = 0U, ApplyFont = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Left, Vertical = VerticalAlignmentValues.Center, WrapText = true } },
+                new CellFormat { NumberFormatId = 0U, FontId = 0U, FillId = 0U, BorderId = 1U, FormatId = 0U, ApplyFont = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center } },
+                new CellFormat { NumberFormatId = 164U, FontId = 0U, FillId = 0U, BorderId = 1U, FormatId = 0U, ApplyNumberFormat = true, ApplyFont = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Right, Vertical = VerticalAlignmentValues.Center } },
+                new CellFormat { NumberFormatId = 1U, FontId = 0U, FillId = 0U, BorderId = 1U, FormatId = 0U, ApplyNumberFormat = true, ApplyFont = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center } },
+                new CellFormat { NumberFormatId = 0U, FontId = 4U, FillId = 4U, BorderId = 1U, FormatId = 0U, ApplyFont = true, ApplyFill = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center } }
+            );
+            var cellStyles = new CellStyles(
+                new CellStyle { Name = "Normal", FormatId = 0U, BuiltinId = 0U }
+            );
+            return new Stylesheet(numFmts, fonts, fills, borders, cellStyleXfs, cellXfs, cellStyles);
         }
 
-        static WorksheetPart CreateSheet(WorkbookPart wbPart, Sheets sheets, ref uint sid, string name, out SheetData data)
+        static WorksheetPart CreateSheet(WorkbookPart wbPart, Sheets sheets, ref uint sid, string name, double[] colWidths, out SheetData data, out MergeCells merges)
         {
             var part = wbPart.AddNewPart<WorksheetPart>();
+            var ws = new Worksheet();
+            if (colWidths != null && colWidths.Length > 0)
+            {
+                var cols = new Columns();
+                for (int i = 0; i < colWidths.Length; i++)
+                {
+                    if (colWidths[i] <= 0) continue;
+                    cols.Append(new Column { Min = (uint)(i + 1), Max = (uint)(i + 1), Width = colWidths[i], CustomWidth = true });
+                }
+                ws.Append(cols);
+            }
             data = new SheetData();
-            part.Worksheet = new Worksheet(data);
+            ws.Append(data);
+            merges = new MergeCells();
+            ws.Append(merges);
+            part.Worksheet = ws;
             sheets.Append(new Sheet { Id = wbPart.GetIdOfPart(part), SheetId = sid++, Name = name });
             return part;
         }
 
-        static Row EnsureRow(SheetData data, uint rowIndex)
+        static void AddMerge(MergeCells merges, string range)
+        {
+            merges.Append(new MergeCell { Reference = range });
+        }
+
+        static void FinalizeMerges(WorksheetPart part, MergeCells merges)
+        {
+            if (merges.Count() == 0) merges.Remove();
+            else merges.Count = (uint)merges.Count();
+            part.Worksheet.Save();
+        }
+
+        static Row EnsureRow(SheetData data, uint rowIndex, double? height = null)
         {
             var r = new Row { RowIndex = rowIndex };
+            if (height.HasValue) { r.Height = height.Value; r.CustomHeight = true; }
             data.Append(r);
             return r;
         }
 
-        static void SetText(Row row, string col, string val, uint style = 0)
+        static void SetText(Row row, string col, string val, uint style = 4)
         {
             row.Append(new Cell
             {
                 CellReference = col + row.RowIndex.Value,
                 DataType = CellValues.InlineString,
+                StyleIndex = style,
                 InlineString = new InlineString(new Text(val ?? ""))
             });
         }
 
-        static void SetNum(Row row, string col, double val, uint style = 0)
+        static void SetNum(Row row, string col, double val, uint style = 6)
         {
             row.Append(new Cell
             {
                 CellReference = col + row.RowIndex.Value,
                 DataType = CellValues.Number,
+                StyleIndex = style,
                 CellValue = new CellValue(Num(val))
             });
         }
 
-        static void SetFormulaNum(Row row, string col, string formula, double cached, uint style = 0)
+        static void SetFormulaNum(Row row, string col, string formula, double cached, uint style = 6)
         {
             row.Append(new Cell
             {
                 CellReference = col + row.RowIndex.Value,
+                StyleIndex = style,
                 CellFormula = new CellFormula(formula),
                 CellValue = new CellValue(Num(cached))
             });
         }
 
-        static void SetFormulaText(Row row, string col, string formula, string cached, uint style = 0)
+        static void SetFormulaText(Row row, string col, string formula, string cached, uint style = 5)
         {
             row.Append(new Cell
             {
                 CellReference = col + row.RowIndex.Value,
                 DataType = CellValues.String,
+                StyleIndex = style,
                 CellFormula = new CellFormula(formula),
                 CellValue = new CellValue(cached ?? "")
             });
@@ -229,16 +307,18 @@ namespace OpenXmlSpikeTask0050
 
         static void AddDmDiem(WorkbookPart wbPart, Sheets sheets, ref uint sid)
         {
-            SheetData d;
-            CreateSheet(wbPart, sheets, ref sid, "DM.DIEM", out d);
+            SheetData d; MergeCells merges;
+            double[] widths = { 11.4, 30.0, 15.3, 15.0, 15.0, 12.0, 10.0, 10.0, 4.0, 8.6, 11.4, 15.0, 15.0 };
+            var part = CreateSheet(wbPart, sheets, ref sid, "DM.DIEM", widths, out d, out merges);
 
-            var r1 = EnsureRow(d, 1); SetText(r1, "A", "DANH MỤC MÃ ĐIỂM ĐẤU NỐI VÀ CAO ĐỘ TẦNG (THAM CHIẾU TỪ DWG)", 1);
-            var r5 = EnsureRow(d, 5);
-            SetText(r5, "A", "Mã loại", 1); SetText(r5, "B", "Tên thiết bị", 1);
-            SetText(r5, "C", "Cách lấy cao độ", 1); SetText(r5, "D", "Cao độ cố định (m)", 1);
-            SetText(r5, "E", "Hạ dưới trần (m)", 1);
-            SetText(r5, "J", "Tầng", 1); SetText(r5, "K", "Sử dụng", 1);
-            SetText(r5, "L", "H sàn → trần (m)", 1); SetText(r5, "M", "Cao độ sàn HT (m)", 1);
+            var r1 = EnsureRow(d, 1, 24); SetText(r1, "A", "DANH MỤC MÃ ĐIỂM ĐẤU NỐI VÀ CAO ĐỘ TẦNG (THAM CHIẾU TỪ DWG)", 1);
+            AddMerge(merges, "A1:M1");
+            var r5 = EnsureRow(d, 5, 26);
+            SetText(r5, "A", "Mã loại", 2); SetText(r5, "B", "Tên thiết bị", 2);
+            SetText(r5, "C", "Cách lấy cao độ", 2); SetText(r5, "D", "Cao độ cố định (m)", 2);
+            SetText(r5, "E", "Hạ dưới trần (m)", 2);
+            SetText(r5, "J", "Tầng", 2); SetText(r5, "K", "Sử dụng", 2);
+            SetText(r5, "L", "H sàn → trần (m)", 2); SetText(r5, "M", "Cao độ sàn HT (m)", 2);
 
             var points = new[] {
                 System.Tuple.Create("TĐT", "Tủ điện tầng", "CỐ ĐỊNH", 1.2, (double?)null),
@@ -256,41 +336,49 @@ namespace OpenXmlSpikeTask0050
             };
             for (int i = 0; i < points.Length; i++)
             {
-                var r = EnsureRow(d, (uint)(6 + i));
-                SetText(r, "A", points[i].Item1); SetText(r, "B", points[i].Item2); SetText(r, "C", points[i].Item3);
-                if (points[i].Item3 == "CỐ ĐỊNH") SetNum(r, "D", points[i].Item4);
-                if (points[i].Item5.HasValue) SetNum(r, "E", points[i].Item5.Value);
+                var r = EnsureRow(d, (uint)(6 + i), 20);
+                SetText(r, "A", points[i].Item1, 5); SetText(r, "B", points[i].Item2, 4); SetText(r, "C", points[i].Item3, 5);
+                if (points[i].Item3 == "CỐ ĐỊNH") SetNum(r, "D", points[i].Item4); else SetText(r, "D", "", 4);
+                if (points[i].Item5.HasValue) SetNum(r, "E", points[i].Item5.Value); else SetText(r, "E", "", 4);
                 if (i < floors.Length)
                 {
-                    SetText(r, "J", floors[i].Item1); SetText(r, "K", floors[i].Item2);
+                    SetText(r, "J", floors[i].Item1, 5); SetText(r, "K", floors[i].Item2, 5);
                     SetNum(r, "L", floors[i].Item3); SetNum(r, "M", floors[i].Item4);
                 }
             }
+            FinalizeMerges(part, merges);
         }
 
         static void AddBdgkl(WorkbookPart wbPart, Sheets sheets, ref uint sid, List<RouteCase> rows)
         {
-            SheetData d;
-            CreateSheet(wbPart, sheets, ref sid, "BDGKL", out d);
+            SheetData d; MergeCells merges;
+            double[] widths = {
+                7.6, 34.0, 9.5, 10.5, 10.4, 10.5, 10.5, 10.5, 10.5, 11.1, 9.5, 8.6, 9.5, 11.5, 12.0,
+                11.1, 11.1, 11.1, 12.4, 11.1, 9.7, 10.6, 9.9, 10.4, 11.1,
+                9.9, 9.9, 9.9, 9.9, 9.9, 9.9, 9.9, 9.9, 16.1, 11.0, 34.0, 11.4
+            };
+            var part = CreateSheet(wbPart, sheets, ref sid, "BDGKL", widths, out d, out merges);
 
-            var r1 = EnsureRow(d, 1); SetText(r1, "A", "BẢNG DIỄN GIẢI KHỐI LƯỢNG DÂY DẪN VÀ ỐNG LUỒN (MẪU A1 - OPENXML)", 1);
-            var r4 = EnsureRow(d, 4);
-            SetText(r4, "B", "H sàn → trần Tầng 1 (m)"); SetFormulaNum(r4, "C", "'DM.DIEM'!L6", 4.0);
-            SetText(r4, "Q", "Loại dây", 1); SetText(r4, "R", "2x10+E10"); SetText(r4, "S", "2x6+E6"); SetText(r4, "T", "2x4+E4"); SetText(r4, "U", "2x2.5+E2.5"); SetText(r4, "V", "2x1.5");
-            var r5 = EnsureRow(d, 5);
-            SetText(r5, "B", "H sàn → trần Tầng 2 (m)"); SetFormulaNum(r5, "C", "'DM.DIEM'!L7", 3.6);
-            SetText(r5, "Q", "Cỡ ống", 1); SetText(r5, "R", "D32"); SetText(r5, "S", "D25"); SetText(r5, "T", "D25"); SetText(r5, "U", "D20"); SetText(r5, "V", "D16");
-            var r7 = EnsureRow(d, 7); SetText(r7, "B", "Chiều dài 1 đầu dây chờ (m)"); SetNum(r7, "C", 0.25);
-            var r8 = EnsureRow(d, 8); SetText(r8, "B", "Hệ số uốn cong"); SetNum(r8, "C", 1.01);
+            var r1 = EnsureRow(d, 1, 24); SetText(r1, "A", "BẢNG DIỄN GIẢI KHỐI LƯỢNG DÂY DẪN VÀ ỐNG LUỒN (MẪU A1 - OPENXML)", 1);
+            AddMerge(merges, "A1:AH1");
+            var r4 = EnsureRow(d, 4, 20);
+            SetText(r4, "B", "H sàn → trần Tầng 1 (m)", 3); SetFormulaNum(r4, "C", "'DM.DIEM'!L6", 4.0);
+            SetText(r4, "Q", "Loại dây", 2); SetText(r4, "R", "2x10+E10", 5); SetText(r4, "S", "2x6+E6", 5); SetText(r4, "T", "2x4+E4", 5); SetText(r4, "U", "2x2.5+E2.5", 5); SetText(r4, "V", "2x1.5", 5);
+            var r5 = EnsureRow(d, 5, 20);
+            SetText(r5, "B", "H sàn → trần Tầng 2 (m)", 3); SetFormulaNum(r5, "C", "'DM.DIEM'!L7", 3.6);
+            SetText(r5, "Q", "Cỡ ống", 2); SetText(r5, "R", "D32", 5); SetText(r5, "S", "D25", 5); SetText(r5, "T", "D25", 5); SetText(r5, "U", "D20", 5); SetText(r5, "V", "D16", 5);
+            var r7 = EnsureRow(d, 7, 20); SetText(r7, "B", "Chiều dài 1 đầu dây chờ (m)", 3); SetNum(r7, "C", 0.25);
+            var r8 = EnsureRow(d, 8, 20); SetText(r8, "B", "Hệ số uốn cong", 3); SetNum(r8, "C", 1.01);
 
-            var r10 = EnsureRow(d, 10);
+            var r10 = EnsureRow(d, 10, 30);
             string[] h10 = {
                 "STT","Hạng mục / Diễn giải","Điểm đầu","Điểm cuối","Hướng đi","KC mặt bằng (m)",
                 "H sàn→trần (m)","Cao độ đầu (m)","Cao độ cuối (m)","Đoạn đứng (m)","K bổ sung (m)",
                 "Số đầu chờ","Dây chờ (m)","Tổng dài tuyến (m)","Loại dây",
-                "2x10+E10","2x6+E6","2x4+E4","2x2.5+E2.5","2x1.5",
+                "DÂY DẪN Cu/PVC (m tuyến)","","","","",
                 "Cỡ ống","Trùng ngang (m)","Trùng đứng (m)","Ống ngang (m)","Ống đứng (m)",
-                "Chìm D32","Chìm D25","Chìm D20","Chìm D16","Nổi D32","Nổi D25","Nổi D20","Nổi D16",
+                "ỐNG ĐI CHÌM – ÂM TƯỜNG","","","",
+                "ỐNG ĐI NỔI – TRÊN TRẦN/SÀN","","","",
                 "Trạng thái","J hình học C# (m)","Chênh K / Ghi chú","Số ổ gom (AK)"
             };
             string[] c10 = {
@@ -298,28 +386,37 @@ namespace OpenXmlSpikeTask0050
                 "P","Q","R","S","T","U","V","W","X","Y","Z","AA","AB","AC","AD","AE","AF","AG",
                 "AH","AI","AJ","AK"
             };
-            for (int i = 0; i < h10.Length; i++) SetText(r10, c10[i], h10[i], 1);
+            for (int i = 0; i < h10.Length; i++) SetText(r10, c10[i], h10[i], 2);
 
-            var r11 = EnsureRow(d, 11);
-            SetText(r11, "P", "2x10+E10", 1); SetText(r11, "Q", "2x6+E6", 1); SetText(r11, "R", "2x4+E4", 1);
-            SetText(r11, "S", "2x2.5+E2.5", 1); SetText(r11, "T", "2x1.5", 1);
-            SetText(r11, "Z", "D32", 1); SetText(r11, "AA", "D25", 1); SetText(r11, "AB", "D20", 1); SetText(r11, "AC", "D16", 1);
-            SetText(r11, "AD", "D32", 1); SetText(r11, "AE", "D25", 1); SetText(r11, "AF", "D20", 1); SetText(r11, "AG", "D16", 1);
+            var r11 = EnsureRow(d, 11, 22);
+            var sub11 = new Dictionary<string, string> {
+                {"P","2x10+E10"},{"Q","2x6+E6"},{"R","2x4+E4"},{"S","2x2.5+E2.5"},{"T","2x1.5"},
+                {"Z","D32"},{"AA","D25"},{"AB","D20"},{"AC","D16"},
+                {"AD","D32"},{"AE","D25"},{"AF","D20"},{"AG","D16"}
+            };
+            for (int i = 0; i < c10.Length; i++)
+            {
+                string txt = sub11.ContainsKey(c10[i]) ? sub11[c10[i]] : "";
+                SetText(r11, c10[i], txt, 2);
+            }
+
+            foreach (var m in new[] { "A10:A11","B10:B11","C10:C11","D10:D11","E10:E11","F10:F11","G10:G11","H10:H11","I10:I11","J10:J11","K10:K11","L10:L11","M10:M11","N10:N11","O10:O11","P10:T10","U10:U11","V10:V11","W10:W11","X10:X11","Y10:Y11","Z10:AC10","AD10:AG10","AH10:AH11","AI10:AI11","AJ10:AJ11","AK10:AK11" })
+                AddMerge(merges, m);
 
             for (int idx = 0; idx < rows.Count; idx++)
             {
                 var c = rows[idx];
                 uint n = (uint)(15 + idx);
-                var r = EnsureRow(d, n);
-                SetNum(r, "A", idx + 1);
-                SetText(r, "B", c.ItemDesc);
-                SetText(r, "C", c.StartCode);
-                SetText(r, "D", c.EndCode);
-                SetText(r, "E", c.Mode);
-                if (c.HorizontalM.HasValue) SetNum(r, "F", c.HorizontalM.Value);
-                if (c.CeilingM.HasValue) SetNum(r, "G", c.CeilingM.Value);
-                if (c.StartHeightM.HasValue) SetNum(r, "H", c.StartHeightM.Value);
-                if (c.EndHeightM.HasValue) SetNum(r, "I", c.EndHeightM.Value);
+                var r = EnsureRow(d, n, 22);
+                SetNum(r, "A", idx + 1, 7);
+                SetText(r, "B", c.ItemDesc, 4);
+                SetText(r, "C", c.StartCode, 5);
+                SetText(r, "D", c.EndCode, 5);
+                SetText(r, "E", c.Mode, 5);
+                if (c.HorizontalM.HasValue) SetNum(r, "F", c.HorizontalM.Value); else SetText(r, "F", "", 4);
+                if (c.CeilingM.HasValue) SetNum(r, "G", c.CeilingM.Value); else SetText(r, "G", "", 4);
+                if (c.StartHeightM.HasValue) SetNum(r, "H", c.StartHeightM.Value); else SetText(r, "H", "", 4);
+                if (c.EndHeightM.HasValue) SetNum(r, "I", c.EndHeightM.Value); else SetText(r, "I", "", 4);
 
                 // Compute Excel-sample J and C# geometric J
                 bool hasDims = c.HorizontalM.HasValue && c.StartHeightM.HasValue && c.EndHeightM.HasValue && (c.Mode != "TRẦN" || c.CeilingM.HasValue);
@@ -353,8 +450,9 @@ namespace OpenXmlSpikeTask0050
 
                 if (!string.IsNullOrEmpty(c.KFormula)) SetFormulaNum(r, "K", c.KFormula, c.KManual ?? 0.0);
                 else if (c.KManual.HasValue) SetNum(r, "K", c.KManual.Value);
+                else SetText(r, "K", "", 4);
 
-                SetNum(r, "L", c.TailCount);
+                SetNum(r, "L", c.TailCount, 7);
                 double tails = c.HorizontalM.HasValue ? c.TailCount * 0.25 : 0.0;
                 SetFormulaNum(r, "M", string.Format("IF(F{0}=\"\",0,L{0}*$C$7)", n), tails);
 
@@ -397,23 +495,30 @@ namespace OpenXmlSpikeTask0050
                 string ahFormula = string.Format(
                     "IF(OR(C{0}=\"\",D{0}=\"\",E{0}=\"\",F{0}=\"\",O{0}=\"\",H{0}=\"\",I{0}=\"\",AND(E{0}=\"TRẦN\",G{0}=\"\")),\"MISSING_DATA\"," +
                     "IF(OR(X{0}<0,Y{0}<0,AND(K{0}<>\"\",AK{0}=1)),\"CHECK\",\"PASS\"))", n);
-                SetFormulaText(r, "AH", ahFormula, c.Status);
+                SetFormulaText(r, "AH", ahFormula, c.Status, c.Status == "PASS" ? 5U : 8U);
                 SetNum(r, "AI", jCs);
-                SetText(r, "AJ", c.Note ?? (c.KManual.HasValue ? ("delta=" + Num(jExcel - jCs)) : ""));
-                SetNum(r, "AK", c.AkCount);
+                SetText(r, "AJ", c.Note ?? (c.KManual.HasValue ? ("delta=" + Num(jExcel - jCs)) : ""), 4);
+                SetNum(r, "AK", c.AkCount, 7);
             }
+            FinalizeMerges(part, merges);
         }
 
         static void AddDnTx(WorkbookPart wbPart, Sheets sheets, ref uint sid, List<RouteCase> rows)
         {
-            SheetData d;
-            CreateSheet(wbPart, sheets, ref sid, "ĐN.TX", out d);
+            SheetData d; MergeCells merges;
+            double[] widths = {
+                6.9, 30.0, 10.3, 11.4, 10.3, 10.3, 6.9, 9.1, 6.9,
+                10.3, 10.3, 10.3, 10.3, 10.3, 10.3, 6.9, 8.0, 10.3, 11.4, 8.0,
+                9.1, 9.1, 9.1, 9.1, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 16.0
+            };
+            var part = CreateSheet(wbPart, sheets, ref sid, "ĐN.TX", widths, out d, out merges);
 
-            var r1 = EnsureRow(d, 1); SetText(r1, "A", "BẢNG DIỄN GIẢI KHỐI LƯỢNG CÁP VÀ ỐNG ĐIỆN NHẸ (MẪU A1 - OPENXML)", 1);
-            var r4 = EnsureRow(d, 4); SetText(r4, "E", "Cáp chờ 1 đầu (m)"); SetNum(r4, "G", 0.25);
-            var r5 = EnsureRow(d, 5); SetText(r5, "E", "Hệ số uốn cong"); SetNum(r5, "G", 1.01);
+            var r1 = EnsureRow(d, 1, 24); SetText(r1, "A", "BẢNG DIỄN GIẢI KHỐI LƯỢNG CÁP VÀ ỐNG ĐIỆN NHẸ (MẪU A1 - OPENXML)", 1);
+            AddMerge(merges, "A1:AE1");
+            var r4 = EnsureRow(d, 4, 20); SetText(r4, "E", "Cáp chờ 1 đầu (m)", 3); SetNum(r4, "G", 0.25);
+            var r5 = EnsureRow(d, 5, 20); SetText(r5, "E", "Hệ số uốn cong", 3); SetNum(r5, "G", 1.01);
 
-            var r10 = EnsureRow(d, 10);
+            var r10 = EnsureRow(d, 10, 30);
             string[] h10 = {
                 "STT","Hạng mục","Điểm đầu","Điểm cuối","Hướng đi","KC mặt bằng (m)","Số cáp",
                 "Tầng đầu","Tầng cuối","Sàn đầu (m)","Sàn cuối (m)","Trần cuối (m)",
@@ -424,24 +529,31 @@ namespace OpenXmlSpikeTask0050
             string[] c10 = {
                 "A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","AB","AE"
             };
-            for (int i = 0; i < h10.Length; i++) SetText(r10, c10[i], h10[i], 1);
+            for (int i = 0; i < h10.Length; i++) SetText(r10, c10[i], h10[i], 2);
 
-            var r11 = EnsureRow(d, 11); SetText(r11, "Y", "D16", 1); SetText(r11, "AB", "D16", 1);
+            var r11 = EnsureRow(d, 11, 22);
+            for (int i = 0; i < c10.Length; i++)
+            {
+                string txt = (c10[i] == "Y" || c10[i] == "AB") ? "D16" : "";
+                SetText(r11, c10[i], txt, 2);
+            }
+            foreach (var m in new[] { "A10:A11","B10:B11","C10:C11","D10:D11","E10:E11","F10:F11","G10:G11","H10:H11","I10:I11","J10:J11","K10:K11","L10:L11","M10:M11","N10:N11","O10:O11","P10:P11","Q10:Q11","R10:R11","S10:S11","T10:T11","U10:U11","V10:V11","W10:W11","X10:X11","AE10:AE11" })
+                AddMerge(merges, m);
 
             for (int idx = 0; idx < rows.Count; idx++)
             {
                 var c = rows[idx];
                 uint n = (uint)(15 + idx);
-                var r = EnsureRow(d, n);
-                SetNum(r, "A", idx + 1);
-                SetText(r, "B", c.ItemDesc);
-                SetText(r, "C", c.StartCode);
-                SetText(r, "D", c.EndCode);
-                SetText(r, "E", c.Mode);
+                var r = EnsureRow(d, n, 22);
+                SetNum(r, "A", idx + 1, 7);
+                SetText(r, "B", c.ItemDesc, 4);
+                SetText(r, "C", c.StartCode, 5);
+                SetText(r, "D", c.EndCode, 5);
+                SetText(r, "E", c.Mode, 5);
                 SetNum(r, "F", c.HorizontalM ?? 0.0);
-                SetNum(r, "G", c.CableCount);
-                SetText(r, "H", c.StartFloor);
-                SetText(r, "I", c.EndFloor);
+                SetNum(r, "G", c.CableCount, 7);
+                SetText(r, "H", c.StartFloor, 5);
+                SetText(r, "I", c.EndFloor, 5);
                 SetNum(r, "J", c.StartFloorElev);
                 SetNum(r, "K", c.EndFloorElev);
                 SetNum(r, "L", c.EndCeilElev);
@@ -451,37 +563,40 @@ namespace OpenXmlSpikeTask0050
                 // Inter-floor vertical along ceiling trunk at EndCeilElev: (L - M) + (L - N)
                 double jVal = (c.EndCeilElev - (c.StartHeightM ?? 0.0)) + (c.EndCeilElev - (c.EndHeightM ?? 0.0));
                 SetFormulaNum(r, "O", string.Format("(L{0}-M{0})+(L{0}-N{0})", n), jVal);
-                SetNum(r, "P", c.TailCount);
+                SetNum(r, "P", c.TailCount, 7);
                 double qVal = c.TailCount * 0.25;
                 SetFormulaNum(r, "Q", string.Format("P{0}*$G$4", n), qVal);
                 double rVal = (c.HorizontalM ?? 0.0) + jVal + qVal;
                 SetFormulaNum(r, "R", string.Format("F{0}+O{0}+Q{0}", n), rVal);
                 double sVal = rVal * c.CableCount;
                 SetFormulaNum(r, "S", string.Format("R{0}*G{0}", n), sVal);
-                SetText(r, "T", c.PipeCode);
+                SetText(r, "T", c.PipeCode, 5);
                 SetNum(r, "U", 0.0); SetNum(r, "V", 0.0);
                 SetFormulaNum(r, "W", string.Format("F{0}-U{0}", n), c.HorizontalM ?? 0.0);
                 SetFormulaNum(r, "X", string.Format("O{0}-V{0}", n), jVal);
                 SetFormulaNum(r, "Y", string.Format("IF($T{0}=Y$11,$X{0}+IF($E{0}=\"TƯỜNG\",$W{0},0),0)", n), jVal);
                 SetFormulaNum(r, "AB", string.Format("IF(AND($T{0}=AB$11,$E{0}<>\"TƯỜNG\"),$W{0},0)", n), c.HorizontalM ?? 0.0);
-                SetText(r, "AE", c.Status);
+                SetText(r, "AE", c.Status, 5);
             }
 
             // C#-computed distinct outlet counts (no _xlfn.UNIQUE / _xlfn._xlws.FILTER)
-            var r20 = EnsureRow(d, 20); SetText(r20, "B", "Đếm đầu ra phân biệt (C# tính sẵn từ A1 mẫu, không dùng _xlfn.UNIQUE/FILTER)", 1);
-            var r21 = EnsureRow(d, 21); SetText(r21, "C", "IN"); SetNum(r21, "D", 21);
-            var r22 = EnsureRow(d, 22); SetText(r22, "C", "CAM"); SetNum(r22, "D", 9);
-            var r23 = EnsureRow(d, 23); SetText(r23, "C", "WIFI"); SetNum(r23, "D", 3);
+            var r20 = EnsureRow(d, 20, 22); SetText(r20, "B", "Đếm đầu ra phân biệt (C# tính sẵn từ A1 mẫu, không dùng _xlfn.UNIQUE/FILTER)", 3);
+            var r21 = EnsureRow(d, 21, 20); SetText(r21, "C", "IN", 5); SetNum(r21, "D", 21, 7);
+            var r22 = EnsureRow(d, 22, 20); SetText(r22, "C", "CAM", 5); SetNum(r22, "D", 9, 7);
+            var r23 = EnsureRow(d, 23, 20); SetText(r23, "C", "WIFI", 5); SetNum(r23, "D", 3, 7);
+            FinalizeMerges(part, merges);
         }
 
         static void AddThkl(WorkbookPart wbPart, Sheets sheets, ref uint sid, List<RouteCase> cases)
         {
-            SheetData d;
-            CreateSheet(wbPart, sheets, ref sid, "THKL", out d);
+            SheetData d; MergeCells merges;
+            double[] widths = { 14.0, 68.0, 12.1, 18.1 };
+            var part = CreateSheet(wbPart, sheets, ref sid, "THKL", widths, out d, out merges);
 
-            var r1 = EnsureRow(d, 1); SetText(r1, "A", "BẢNG TỔNG HỢP KHỐI LƯỢNG VẬT TƯ (CHỈ CỘNG DÒNG PASS)", 1);
-            var r2 = EnsureRow(d, 2);
-            SetText(r2, "A", "STT", 1); SetText(r2, "B", "HẠNG MỤC", 1); SetText(r2, "C", "ĐVT", 1); SetText(r2, "D", "TỔNG", 1);
+            var r1 = EnsureRow(d, 1, 26); SetText(r1, "A", "BẢNG TỔNG HỢP KHỐI LƯỢNG VẬT TƯ, THIẾT BỊ (CHỈ CỘNG DÒNG PASS)", 1);
+            AddMerge(merges, "A1:D1");
+            var r2 = EnsureRow(d, 2, 24);
+            SetText(r2, "A", "STT", 2); SetText(r2, "B", "HẠNG MỤC", 2); SetText(r2, "C", "ĐƠN VỊ TÍNH", 2); SetText(r2, "D", "TỔNG", 2);
 
             double sum2x4 = cases.Where(c => c.Sheet == "BDGKL" && c.Status == "PASS" && c.WireCode == "2x4+E4").Sum(c => (c.HorizontalM ?? 0) + ((c.StartHeightM ?? 0) + (c.EndHeightM ?? 0) + (c.AkCount > 1 ? (c.AkCount - 1) * 2 * (c.EndHeightM ?? 0) : 0) + (c.KManual ?? 0)) + c.TailCount * 0.25);
             double sum2x15 = cases.Where(c => c.Sheet == "BDGKL" && c.Status == "PASS" && c.WireCode == "2x1.5").Sum(c => (c.HorizontalM ?? 0) + ((c.CeilingM ?? 0) - (c.StartHeightM ?? 0)) + c.TailCount * 0.25);
@@ -490,6 +605,9 @@ namespace OpenXmlSpikeTask0050
             double sumD25Exp = 20.5;
             double sumD16Hide = 2.8 + 8.4;
             double sumD16Exp = 5.0 + 12.0;
+
+            var r3 = EnsureRow(d, 3, 22); SetText(r3, "A", "D", 3); SetText(r3, "B", "CÁP, DÂY DẪN ĐIỆN & ỐNG LUỒN DÂY (TỪ BDGKL / ĐN.TX)", 3);
+            AddMerge(merges, "B3:D3");
 
             var rows = new[] {
                 System.Tuple.Create(1, "DÂY CU/PVC/PVC 2x4+E4 (BDGKL PASS)", "M", "SUM(BDGKL!R15:R18)", sum2x4),
@@ -502,23 +620,26 @@ namespace OpenXmlSpikeTask0050
             };
             for (int i = 0; i < rows.Length; i++)
             {
-                var r = EnsureRow(d, (uint)(4 + i));
-                SetNum(r, "A", rows[i].Item1);
-                SetText(r, "B", rows[i].Item2);
-                SetText(r, "C", rows[i].Item3);
-                SetFormulaNum(r, "D", rows[i].Item4, rows[i].Item5);
+                var r = EnsureRow(d, (uint)(4 + i), 20);
+                SetNum(r, "A", rows[i].Item1, 7);
+                SetText(r, "B", rows[i].Item2, 4);
+                SetText(r, "C", rows[i].Item3, 5);
+                SetFormulaNum(r, "D", rows[i].Item4, rows[i].Item5, 6);
             }
 
             // Separate diagnostic region for CHECK / MISSING_DATA rows (excluded from THKL)
-            var r13 = EnsureRow(d, 13); SetText(r13, "A", "DANH SÁCH TUYẾN LOẠI KHỎI THKL (CHECK / MISSING_DATA)", 1);
+            var r13 = EnsureRow(d, 13, 22); SetText(r13, "A", "DANH SÁCH TUYẾN LOẠI KHỎI THKL (CHECK / MISSING_DATA)", 8);
+            AddMerge(merges, "A13:D13");
             int k = 0;
             foreach (var c in cases.Where(x => x.Status != "PASS"))
             {
-                var r = EnsureRow(d, (uint)(14 + k++));
-                SetText(r, "A", c.Status);
-                SetText(r, "B", c.Sheet + " R" + c.SampleRow + ": " + c.StartCode + " -> " + c.EndCode);
-                SetText(r, "C", c.Note);
+                var r = EnsureRow(d, (uint)(14 + k++), 22);
+                SetText(r, "A", c.Status, 8);
+                SetText(r, "B", c.Sheet + " R" + c.SampleRow + ": " + c.StartCode + " -> " + c.EndCode, 4);
+                SetText(r, "C", c.Note, 4);
+                AddMerge(merges, "C" + r.RowIndex.Value + ":D" + r.RowIndex.Value);
             }
+            FinalizeMerges(part, merges);
         }
     }
 }
