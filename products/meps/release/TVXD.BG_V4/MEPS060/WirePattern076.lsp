@@ -222,6 +222,34 @@
   (setvar "CMDECHO" 1)
   (princ))
 
+;; -------------------------------------------------------------------------
+;; TASK-0049 R2 (08/12/2026): DAYCHUAN dat CELWEIGHT 0.20 mm de ve net day.
+;; Gia tri CELWEIGHT cu duoc luu lai va TRA LAI ngay khi bat dau mot lenh khac
+;; ngoai LINE/PLINE (va ZOOM/PAN/REGEN/U/UNDO/REDO), vi du INSERT, BEDIT, QSAVE.
+;; Nho vay block chen/sua tay sau khi ve day khong bi doi sang 0.20 mm, va ban
+;; ve khong bi luu voi CELWEIGHT 0.20.
+(defun td-lw-restore ( / )
+  (if *TD-LW-REACTOR*
+    (progn (vlr-remove *TD-LW-REACTOR*) (setq *TD-LW-REACTOR* nil)))
+  (if *TD-LW-OLD*
+    (progn
+      (setvar "CELWEIGHT" *TD-LW-OLD*)
+      (setq *TD-LW-OLD* nil)
+      (princ "\n[DAYCHUAN] Da tra lai do day net hien hanh (CELWEIGHT) nhu truoc khi ve day."))))
+
+(defun td-lw-cmd (reactor args / cmd)
+  (setq cmd (strcase (car args)))
+  (if (not (member cmd '("LINE" "PLINE" "ZOOM" "PAN" "REGEN" "REGENALL" "U" "UNDO" "REDO" "MREDO")))
+    (td-lw-restore)))
+
+(defun td-lw-set (w)
+  (if (null *TD-LW-OLD*) (setq *TD-LW-OLD* (getvar "CELWEIGHT")))
+  (setvar "CELWEIGHT" w)
+  (if (null *TD-LW-REACTOR*)
+    (setq *TD-LW-REACTOR*
+      (vlr-command-reactor "TVXD-DAYCHUAN-CELWEIGHT" '((:vlr-commandWillStart . td-lw-cmd))))))
+
+;; -------------------------------------------------------------------------
 (defun c:DAYCHUAN ( / items idx kw chosen nameLT aci linPath oldEcho)
   (setq oldEcho (getvar "CMDECHO"))
   (setvar "CMDECHO" 0)
@@ -263,8 +291,9 @@
         (progn
           (setvar "CELTYPE" nameLT)
           (setvar "CECOLOR" (itoa aci))
-          (setvar "CELWEIGHT" 20)
-          (princ (strcat "\n[OK] Da chon: " (cadddr chosen) " | Kieu net: " nameLT " | Day: 0.20 mm. Hay ve PLINE/LINE.")))
+          (td-lw-set 20)
+          (princ (strcat "\n[OK] Da chon: " (cadddr chosen) " | Kieu net: " nameLT " | Day: 0.20 mm. Hay ve PLINE/LINE."
+                         " Do day cu se tu tra lai khi bat dau lenh khac.")))
         (princ (strcat "\n[LOI] Khong nap duoc kieu net " nameLT " tu " linPath)))))
   (setvar "CMDECHO" oldEcho)
   (princ))
