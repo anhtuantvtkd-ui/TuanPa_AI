@@ -11,7 +11,8 @@
   "base_commit": "db903d927028b19a9ec2d8d5435fd83fe8d18119",
   "branch": "task/TASK-0049-v38-insert-lineweight-013",
   "scope": [
-    "Normal insert APIs/commands for all library blocks, including HTKT; C# + minimal V38 DLL merge/build changes; native tests and package hashes"
+    "Normal insert APIs/commands for all library blocks, including HTKT; C# + minimal V38 DLL merge/build changes; native tests and package hashes",
+    "R2 (owner request 08/12/2026, PR #36 review): device and HTKT layer profiles 0.13 with upgrade of existing 0.18 layers, panel source and HtktPanel080 body at 0.13, MEPS_NET013 command to upgrade existing MEPS block definitions, DAYCHUAN restores CELWEIGHT"
   ],
   "out_of_scope": [
     "Wire or layer setting changes, global drawing edits, HTKT tag command behavior, overwrite installed CAD"
@@ -25,13 +26,17 @@
   "acceptance_criteria": [
     "Insert through normal commands on AutoCAD 2021 fresh mm and m drawings. Inspect actual inserted block references, nested/dynamic definitions and attributes. All block entities have effective 0.13 mm across all library entries, including all six HTKT groups. Test E-DEN on a layer with non-0.13 group width.",
     "Keep group layer, color and linetype, wires, existing placed blocks and tag attach behavior. Update cache signature and test reinsert alongside old definitions and Undo.",
-    "Build from V38 DLL verified in package #39 (413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2). Touch only targeted insert code; audit final DLL and release manifest."
+    "Build from V38 DLL verified in package #39 (413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2). Touch only targeted insert code; audit final DLL and release manifest.",
+    "R2: on AutoCAD 2021, an existing E-DEN/E-HT-* layer at 0.18 is upgraded to 0.13 by the next insert (no stop); a layer set to 0.13 by the user is accepted; MEPS_NET013 brings old MEPS definitions, nested/dynamic copies, placed references, attributes and 0.18 device/HTKT layers to 0.13 with one Undo; HTKT panel attach (T-HTKTNHAN) still works and its body reference is 0.13; DAYCHUAN restores CELWEIGHT when another command starts."
   ],
   "required_checks": [
     "native_insert_all_groups",
     "native_block_reuse_and_undo",
     "build_v38_and_manifest",
-    "independent_review"
+    "independent_review",
+    "native_r2_layer_upgrade",
+    "native_r2_net013",
+    "native_r2_panel_attach"
   ],
   "evidence": [
     {
@@ -51,14 +56,27 @@
       "status": "PASS",
       "reference": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32#issuecomment-7489141209",
       "summary": "Verified non-reuse of old 0.18 mm / ByLayer definitions and real AutoCAD _U Undo on mm and m in AutoCAD 2021 Core Console against DLL d02191fab201d7f579c1e21566138cb917738775a1c3060947fd89e8c6165437."
+    },
+    {
+      "check": "build_v38_and_manifest",
+      "status": "PASS",
+      "reference": "products/meps/tools/patch_v38_013.mjs",
+      "summary": "R2 build (Claude, Linux, .NET Core ildasm/ilasm 8.0.0 from NuGet) from baseline 413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2 -> a6f4eefa73cfe0a684aea050916f8a77702093c5327c4f5b85402bbf931881f0. Compared with d02191fab only 7 methods differ: Standards012::Layers, StandardsCad012::UpgradeDeviceWeight, HtktLayer096::Ensure, LibraryCad06::Insert (4 sourcePanel gates), HtktPanel080::Apply, new Plugin::NetUpgrade013 (MEPS_NET013) and Plugin::AddClosure013. SHA256SUMS updated for DLL, PHIEN_BAN.json, MEPS060/RELEASE.json, MEPS060/WirePattern076.lsp (CRLF package form). Not yet run in AutoCAD."
+    },
+    {
+      "check": "native_r2_layer_upgrade",
+      "status": "PENDING",
+      "reference": "products/meps/test/VerifyR2Task0049.cs",
+      "summary": "TASK0049R2_LAYER and TASK0049R2_NET013, plus TASK0049_VERIFY_ALL and VERIFY_SYMBOL_0043 regression, to be run by Gemini on AutoCAD 2021 against DLL a6f4eefa."
     }
   ],
   "review": null,
   "approval": null,
   "release": null,
   "checkpoint": {
-    "next_actor": "Codex",
+    "next_actor": "Gemini",
     "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/32",
-    "dll_sha256": "d02191fab201d7f579c1e21566138cb917738775a1c3060947fd89e8c6165437"
+    "dll_sha256": "a6f4eefa73cfe0a684aea050916f8a77702093c5327c4f5b85402bbf931881f0",
+    "branch": "claude/TASK-0049-r2-013-20261208"
   }
 }
