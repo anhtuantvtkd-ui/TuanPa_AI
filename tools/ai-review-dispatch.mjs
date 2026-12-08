@@ -63,7 +63,8 @@ export function nextReview(comments, now = Date.now()) {
   const prior = [];
   for (const actor of actors) {
     const prefix = `<!-- tvxd-review:${request.id}:${actor}:`;
-    const state = comments.findLast(c => statusAuthor(c) && c.body.startsWith(prefix));
+    const state = comments.findLast(c => statusAuthor(c) && c.body.startsWith(prefix) &&
+      c.body.split('\n')[3] === `REF \`${ref}\` · \`${file}\``);
     if (state?.body.startsWith(prefix + 'done -->')) {
       prior.push(actor);
       continue;
