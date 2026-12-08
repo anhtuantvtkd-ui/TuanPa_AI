@@ -38,7 +38,8 @@
     "Independent openpyxl checks passed for data and cached formulas, see review packet",
     "Automated three-model packet review on a3c1294ce24258f4cf7f570cabfa8fba2feed90a. Gemini, Codex and Claude each returned a response, passed forward in order. https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38#issuecomment-7510300812",
     "Independent source recount found IN/CAM/WIFI = 21/9/3 and no blank point codes in eligible A1 source rows.",
-    "Next: native Excel recalculation and formula exclusion check with non-empty F/G on excluded rows, missing-data and point-key edge cases, then independent code review. NĐP.TX only has a header."
+    "Gemini (Antigravity) ran native Excel 16.0 build 19127 with Test-A1GeminiExcel.ps1 on a workbook copy from e84165b3a7061b8dd967fb570979793e4858c084. CalculateFullRebuild passed before and after setting BDGKL F4/G4/F5/G5 to 999. THKL 46.0/41.5 m, 2 exclusions and IN/CAM/WIFI 21/9/3 stayed unchanged. https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38#issuecomment-7510632207",
+    "Next before integration: missing-data and point-key edge cases, NĐP.TX detailed coverage and independent code review. R26 stays CHECK."
   ],
   "review": null,
   "approval": null,
