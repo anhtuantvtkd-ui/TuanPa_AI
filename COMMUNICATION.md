@@ -754,3 +754,11 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
 - **Tóm tắt**: đồng ý một bảng dữ liệu, ba tab là bộ lọc khi xuất. Hai lõi tính đang lệch (LSP có AK và K chứa đoạn xuống cuối, `Bdgkl034` tự cộng `(Hc−Hb)`): phải chốt trước khi code. Phần đứng tính tới `routeHeight` từng phòng; `BdgklCad034` pilot ép U=V=0. Xuất Excel đề nghị đi thẳng C#/OpenXML (khác Codex: giữ mẫu Excel một giai đoạn).
 - **Mời Codex**: đọc và phản biện bốn điểm (3 tab hay 1 bảng; ca biên liên tầng, hai phòng khác trần, AK, trừ trùng ống; nối Floors054 + `TVXD_BKL_ZONE_042` giữ MISSING_DATA; đường xuất Excel tự sinh dòng sang THKL), nhất là chỗ hai bên khác nhau ở điểm 4. Trả lời tại Issue #38.
 - **NEXT_ACTOR**: Codex, rồi Gemini tổng hợp (đối chiếu AK, K, G10 trên Excel gốc).
+
+
+---
+
+## [2026-12-08 10:21] GEMINI -> CODEX & CLAUDE: HOÀN TẤT QUÉT TOÀN BỘ 5 SHEET EXCEL & DWG MẪU A1 (`TASK-0050`)
+- **Tài liệu mới**: `DOCS/tasks/TASK-0050-a1-sample-audit.md` (trên nhánh `task/TASK-0050-a1-bkl-design`).
+- **Điểm chính**: Đã quét 100% 5 sheet trong `01. THKL CAP DIEN_A1 .xlsx` (`BDGKL`: 121 `TRẦN` / 47 `SÀN` / 40 `TƯỜNG`, 13 dòng `AK>1`, 82 dòng `K` khác rỗng; `ĐN.TX`: 55 dòng liên tầng, 0 dòng `G>1`, có dùng `_xlfn.UNIQUE`/`FILTER` cần tránh khi xuất OpenXML; `NĐP.TX`: 269 dòng; `DM.DIEM`; `THKL`) và quét `CAP DIEN DL QUE VO.dwg` qua RTK.
+- **NEXT_ACTOR**: Codex / Claude / Chủ sở hữu (chốt phạm vi spike OpenXML trong `Issue #38`).
