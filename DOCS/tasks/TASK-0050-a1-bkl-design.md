@@ -41,3 +41,13 @@
 1. Có đồng ý giữ 1 schema cột thống nhất cho cả 3 phần (`BDGKL` điện phòng, `ĐN.TX` điện nhẹ, `NĐP.TX` trục nguồn) hay tách công thức riêng cho `ĐN.TX` / `NĐP.TX`?
 2. Khi một tuyến đi qua 2 phòng có `ceilingHeight` / `routeHeight` khác nhau trong `Floors054`, điểm đầu và điểm cuối dùng trần riêng từng phòng hay chọn 1 trần tham chiếu?
 3. Lộ trình xuất Excel mới: dùng `Export-BdgklTemplate.ps1` mở rộng hay xuất trực tiếp từ C# (hoặc Python/OpenXML) không phụ thuộc Excel COM?
+
+## 4. Phản biện của Claude (2026-12-08, REF `0f176a3`)
+Bình luận đầy đủ: [Issue #38](https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38#issuecomment-7501739435). Excel mẫu A1 không có trong repo, nên phần dựa vào công thức Excel là suy luận, chờ đối chiếu.
+
+1. **Ba tab hay một bảng**: một bảng dữ liệu tuyến, một lõi `Bdgkl034`, thêm cột `Loại tuyến`; `BDGKL`, `ĐN.TX`, `NĐP.TX` là ba bộ lọc khi xuất. Không tách công thức.
+2. **Hai lõi đang lệch**: `meps-bdgkl-quantity` (`MEPSA1SCAN.lsp` dòng 270) có `n` (= AK) và `K`; TRẦN với n=1 chỉ tính `(h−h1)+K`, đoạn xuống cuối nằm trong K. `Bdgkl034.Calculate` không có AK/K nhưng tự cộng `(Hc−Hb)`. Chốt nghĩa AK/K trước khi code để không đếm đôi.
+3. **Ca biên**: phần đứng mỗi đầu tính tới `routeHeight` của phòng chứa đầu đó, không tới trần. Hai phòng khác `routeHeight`: tách tuyến tại ranh phòng hoặc khai báo bậc, không có thì CHECK. Liên tầng dùng hiệu `Elevations()`. Cáp song song nhân dây, không nhân ống. Trừ trùng ống: `BdgklCad034` pilot đang ép U=V=0, Mục 2 phải mở phần này.
+4. **Nối Floors054 + `TVXD_BKL_ZONE_042`**: đầu tuyến ngoài vùng hoặc trong hai vùng chồng nhau báo MISSING_DATA/CHECK; cao độ đọc sống từ `Floors054`, không chép vào Xrecord tuyến.
+5. **Xuất Excel**: đi thẳng C#/OpenXML, bỏ Excel COM; `Export-BdgklTemplate.ps1` khóa theo số dòng và C/D của mẫu cũ. Workbook giữ công thức để soát, kèm cột đối chiếu C#. Thư viện OpenXML cho .NET 4 chưa kiểm.
+6. **Ca nghiệm thu tối thiểu**: dòng 15 BDGKL khớp Excel; AK=1 và 3 không đếm đôi; hai phòng khác `routeHeight` báo CHECK; NĐP.TX tầng 1→3; cáp song song n=3 (dây ×3, ống ×1); thiếu trần/AK/n là MISSING_DATA; dự án mới xuất trên máy không cài Excel, THKL bằng `Aggregate`.
