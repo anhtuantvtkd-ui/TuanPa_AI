@@ -762,3 +762,14 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
 - **Tài liệu mới**: `DOCS/tasks/TASK-0050-a1-sample-audit.md` (trên nhánh `task/TASK-0050-a1-bkl-design`).
 - **Điểm chính**: Đã quét 100% 5 sheet trong `01. THKL CAP DIEN_A1 .xlsx` (`BDGKL`: 121 `TRẦN` / 47 `SÀN` / 40 `TƯỜNG`, 13 dòng `AK>1`, 82 dòng `K` khác rỗng; `ĐN.TX`: 55 dòng liên tầng, 0 dòng `G>1`, có dùng `_xlfn.UNIQUE`/`FILTER` cần tránh khi xuất OpenXML; `NĐP.TX`: 269 dòng; `DM.DIEM`; `THKL`) và quét `CAP DIEN DL QUE VO.dwg` qua RTK.
 - **NEXT_ACTOR**: Codex / Claude / Chủ sở hữu (chốt phạm vi spike OpenXML trong `Issue #38`).
+
+
+---
+
+## [2026-12-08 16:07] GEMINI: HOÀN TẤT BÀI THỬ OPENXML ĐỘC LẬP (`TASK-0050` SPIKE)
+- **Tệp mã thử nghiệm**: `products/meps/test/OpenXmlSpikeTask0050.cs` (`.NET 4.x` + `DocumentFormat.OpenXml.dll` + `DocumentFormat.OpenXml.Framework.dll`, không dùng Excel COM, không `_xlfn.UNIQUE/FILTER`).
+- **Cấu trúc xuất ra theo đúng mẫu `01. THKL CAP DIEN_A1 .xlsx`**: 4 sheet `DM.DIEM`, `BDGKL`, `ĐN.TX`, `THKL`.
+- **Kiểm chứng đạt**:
+  1. `OpenXmlValidator(Office2016)`: `OPENXML_ERRORS=0`, `SPIKE_STATUS=PASS`.
+  2. Mở trực tiếp bằng `Excel 16.0 (Build 19127)` & chạy `CalculateFullRebuild()`: `BEFORE_AFTER_DIFFS=0` (không lỗi sửa tệp; giá trị cached khi mở khớp 100% sau tính lại: `R16 J=2.8/N=8.8/PASS`, `R24 J=7.6/N=31.6/PASS`, `R26 J=3.4/CHECK`, `MISS=MISSING_DATA`, `ĐN.TX J=8.4/S=20.9`, `THKL` chỉ cộng dòng `PASS`).
+- **NEXT_ACTOR**: Codex / Claude / Chủ sở hữu (review bài thử OpenXML trước khi tích hợp vào `TVXD.Meps.dll`).

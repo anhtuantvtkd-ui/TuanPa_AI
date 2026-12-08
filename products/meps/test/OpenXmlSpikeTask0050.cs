@@ -1,0 +1,524 @@
+// TASK-0050 OpenXML Spike (.NET 4.x, no Excel COM, no _xlfn.UNIQUE/FILTER).
+// Matches 01. THKL CAP DIEN_A1 .xlsx structure (DM.DIEM, BDGKL, ĐN.TX, THKL)
+// and Issue #38 agreed test cases (R16, R24, R26 CHECK, DN.TX R114 + inter-floor, MISSING_DATA+K).
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Validation;
+
+namespace OpenXmlSpikeTask0050
+{
+    public sealed class RouteCase
+    {
+        public string Sheet;          // "BDGKL" or "DN.TX"
+        public int SampleRow;         // Excel row index
+        public string ItemDesc;
+        public string StartCode;
+        public string EndCode;
+        public string Mode;           // TRẦN | SÀN | TƯỜNG
+        public double? HorizontalM;   // F
+        public double? CeilingM;      // G (BDGKL) or floor->ceil
+        public double? StartHeightM;  // H (BDGKL) or M (DN.TX)
+        public double? EndHeightM;    // I (BDGKL) or N (DN.TX)
+        public string StartFloor;     // DN.TX H
+        public string EndFloor;       // DN.TX I
+        public double StartFloorElev; // DN.TX J
+        public double EndFloorElev;   // DN.TX K
+        public double EndCeilElev;    // DN.TX L
+        public double? KManual;       // K
+        public string KFormula;       // e.g. "0.2*6"
+        public int TailCount;         // L (BDGKL) or P (DN.TX)
+        public string WireCode;       // O
+        public string PipeCode;       // U / T
+        public int AkCount;           // AK
+        public int CableCount;        // DN.TX G
+        public double SharedH;        // V / U
+        public double SharedV;        // W / V
+        public string Status;         // PASS | CHECK | MISSING_DATA
+        public string Note;
+    }
+
+    internal static class Program
+    {
+        static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        static string Num(double v) { return v.ToString("0.########", Inv); }
+
+        static int Main(string[] args)
+        {
+            string outPath = args.Length > 0
+                ? args[0]
+                : Path.Combine(Path.GetTempPath(), "TASK0050_OpenXmlSpike.xlsx");
+
+            var dir = Path.GetDirectoryName(outPath);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            if (File.Exists(outPath)) File.Delete(outPath);
+
+            var cases = BuildCases();
+            ExportWorkbook(outPath, cases);
+
+            using (var doc = SpreadsheetDocument.Open(outPath, false))
+            {
+                var validator = new OpenXmlValidator(FileFormatVersions.Office2016);
+                var errs = validator.Validate(doc).ToList();
+                Console.WriteLine("OUT_PATH=" + outPath);
+                Console.WriteLine("OPENXML_ERRORS=" + errs.Count);
+                foreach (var e in errs.Take(10))
+                    Console.WriteLine("  ERR: " + e.Path.XPath + " | " + e.Description);
+                if (errs.Count > 0) return 2;
+            }
+            Console.WriteLine("SPIKE_STATUS=PASS");
+            return 0;
+        }
+
+        static List<RouteCase> BuildCases()
+        {
+            return new List<RouteCase>
+            {
+                // BDGKL R16: CT -> ĐÈN1, TRẦN, AK=1, K=""
+                new RouteCase {
+                    Sheet = "BDGKL", SampleRow = 16, ItemDesc = "Lộ 1 - Chiếu sáng",
+                    StartCode = "CT", EndCode = "ĐÈN1", Mode = "TRẦN",
+                    HorizontalM = 5.0, CeilingM = 4.0, StartHeightM = 1.2, EndHeightM = 4.0,
+                    KManual = null, TailCount = 4, WireCode = "2x1.5", PipeCode = "D16",
+                    AkCount = 1, CableCount = 1, Status = "PASS"
+                },
+                // BDGKL R24: OCTH1 -> OCTH1-8, SÀN, AK=8, K=0.2*6=1.2
+                new RouteCase {
+                    Sheet = "BDGKL", SampleRow = 24, ItemDesc = "Lộ 2 - Ổ cắm",
+                    StartCode = "OCTH1", EndCode = "OCTH1-8", Mode = "SÀN",
+                    HorizontalM = 20.5, CeilingM = 4.0, StartHeightM = 0.4, EndHeightM = 0.4,
+                    KManual = 1.2, KFormula = "0.2*6", TailCount = 14, WireCode = "2x4+E4", PipeCode = "D25",
+                    AkCount = 8, CableCount = 1, Status = "PASS"
+                },
+                // BDGKL R26: TĐP -> ĐH1, TRẦN, AK=1, K=0.6 (mơ hồ -> CHECK, loại khỏi THKL)
+                new RouteCase {
+                    Sheet = "BDGKL", SampleRow = 26, ItemDesc = "Lộ 3 - Chờ điều hòa",
+                    StartCode = "TĐP", EndCode = "ĐH1", Mode = "TRẦN",
+                    HorizontalM = 7.0, CeilingM = 4.0, StartHeightM = 1.2, EndHeightM = 3.0,
+                    KManual = 0.6, TailCount = 2, WireCode = "2x2.5+E2.5", PipeCode = "D20",
+                    AkCount = 1, CableCount = 1, Status = "CHECK",
+                    Note = "K=0.6 m không ghi chú; G-I=1.0 m -> giữ đối chiếu, loại khỏi THKL"
+                },
+                // Ca thiếu dữ liệu bắt buộc + K mơ hồ -> ưu tiên MISSING_DATA, giữ cảnh báo K
+                new RouteCase {
+                    Sheet = "BDGKL", SampleRow = 27, ItemDesc = "Lộ 3 - Chờ điều hòa (thiếu trần)",
+                    StartCode = "TĐP", EndCode = "ĐH2", Mode = "TRẦN",
+                    HorizontalM = 10.5, CeilingM = null, StartHeightM = 1.2, EndHeightM = 3.0,
+                    KManual = 0.6, TailCount = 2, WireCode = "2x2.5+E2.5", PipeCode = "D20",
+                    AkCount = 1, CableCount = 1, Status = "MISSING_DATA",
+                    Note = "Thiếu H sàn->trần; đồng thời có K=0.6 m chưa rõ nghĩa"
+                },
+                // ĐN.TX R114 (T1 -> T2, cao độ tuyệt đối 1.2 -> 4.8) + giả lập hình học ngang 12m
+                new RouteCase {
+                    Sheet = "DN.TX", SampleRow = 15, ItemDesc = "Liên tầng T1->T2 (mẫu R114)",
+                    StartCode = "TĐN", EndCode = "IN-T2", Mode = "TRẦN",
+                    HorizontalM = 12.0, CeilingM = 3.6,
+                    StartFloor = "T1", EndFloor = "T2",
+                    StartFloorElev = 0.0, EndFloorElev = 3.6, EndCeilElev = 7.2,
+                    StartHeightM = 1.2, EndHeightM = 4.8,
+                    KManual = null, TailCount = 2, WireCode = "CAT6E", PipeCode = "D16",
+                    AkCount = 1, CableCount = 1, Status = "PASS"
+                }
+            };
+        }
+
+        static void ExportWorkbook(string path, List<RouteCase> cases)
+        {
+            using (var doc = SpreadsheetDocument.Create(path, SpreadsheetDocumentType.Workbook))
+            {
+                var wbPart = doc.AddWorkbookPart();
+                wbPart.Workbook = new Workbook();
+
+                var sheets = wbPart.Workbook.AppendChild(new Sheets());
+                uint sid = 1;
+
+                AddDmDiem(wbPart, sheets, ref sid);
+                AddBdgkl(wbPart, sheets, ref sid, cases.Where(c => c.Sheet == "BDGKL").ToList());
+                AddDnTx(wbPart, sheets, ref sid, cases.Where(c => c.Sheet == "DN.TX").ToList());
+                AddThkl(wbPart, sheets, ref sid, cases);
+
+                wbPart.Workbook.CalculationProperties = new CalculationProperties
+                {
+                    CalculationId = 191029U,
+                    FullCalculationOnLoad = true
+                };
+                wbPart.Workbook.Save();
+            }
+        }
+
+        static Stylesheet BuildStylesheet()
+        {
+            return new Stylesheet(
+                new Fonts(
+                    new Font(new FontSize { Val = 11 }, new FontName { Val = "Calibri" }),
+                    new Font(new Bold(), new FontSize { Val = 11 }, new FontName { Val = "Calibri" })
+                ),
+                new Fills(
+                    new Fill(new PatternFill { PatternType = PatternValues.None }),
+                    new Fill(new PatternFill { PatternType = PatternValues.Gray125 })
+                ),
+                new Borders(new Border()),
+                new CellFormats(
+                    new CellFormat { FontId = 0, FillId = 0, BorderId = 0 },
+                    new CellFormat { FontId = 1, FillId = 0, BorderId = 0 }
+                )
+            );
+        }
+
+        static WorksheetPart CreateSheet(WorkbookPart wbPart, Sheets sheets, ref uint sid, string name, out SheetData data)
+        {
+            var part = wbPart.AddNewPart<WorksheetPart>();
+            data = new SheetData();
+            part.Worksheet = new Worksheet(data);
+            sheets.Append(new Sheet { Id = wbPart.GetIdOfPart(part), SheetId = sid++, Name = name });
+            return part;
+        }
+
+        static Row EnsureRow(SheetData data, uint rowIndex)
+        {
+            var r = new Row { RowIndex = rowIndex };
+            data.Append(r);
+            return r;
+        }
+
+        static void SetText(Row row, string col, string val, uint style = 0)
+        {
+            row.Append(new Cell
+            {
+                CellReference = col + row.RowIndex.Value,
+                DataType = CellValues.InlineString,
+                InlineString = new InlineString(new Text(val ?? ""))
+            });
+        }
+
+        static void SetNum(Row row, string col, double val, uint style = 0)
+        {
+            row.Append(new Cell
+            {
+                CellReference = col + row.RowIndex.Value,
+                DataType = CellValues.Number,
+                CellValue = new CellValue(Num(val))
+            });
+        }
+
+        static void SetFormulaNum(Row row, string col, string formula, double cached, uint style = 0)
+        {
+            row.Append(new Cell
+            {
+                CellReference = col + row.RowIndex.Value,
+                CellFormula = new CellFormula(formula),
+                CellValue = new CellValue(Num(cached))
+            });
+        }
+
+        static void SetFormulaText(Row row, string col, string formula, string cached, uint style = 0)
+        {
+            row.Append(new Cell
+            {
+                CellReference = col + row.RowIndex.Value,
+                DataType = CellValues.String,
+                CellFormula = new CellFormula(formula),
+                CellValue = new CellValue(cached ?? "")
+            });
+        }
+
+        static void AddDmDiem(WorkbookPart wbPart, Sheets sheets, ref uint sid)
+        {
+            SheetData d;
+            CreateSheet(wbPart, sheets, ref sid, "DM.DIEM", out d);
+
+            var r1 = EnsureRow(d, 1); SetText(r1, "A", "DANH MỤC MÃ ĐIỂM ĐẤU NỐI VÀ CAO ĐỘ TẦNG (THAM CHIẾU TỪ DWG)", 1);
+            var r5 = EnsureRow(d, 5);
+            SetText(r5, "A", "Mã loại", 1); SetText(r5, "B", "Tên thiết bị", 1);
+            SetText(r5, "C", "Cách lấy cao độ", 1); SetText(r5, "D", "Cao độ cố định (m)", 1);
+            SetText(r5, "E", "Hạ dưới trần (m)", 1);
+            SetText(r5, "J", "Tầng", 1); SetText(r5, "K", "Sử dụng", 1);
+            SetText(r5, "L", "H sàn → trần (m)", 1); SetText(r5, "M", "Cao độ sàn HT (m)", 1);
+
+            var points = new[] {
+                System.Tuple.Create("TĐT", "Tủ điện tầng", "CỐ ĐỊNH", 1.2, (double?)null),
+                System.Tuple.Create("TĐP", "Hộp điện phòng", "CỐ ĐỊNH", 1.2, (double?)null),
+                System.Tuple.Create("TĐN", "Tủ kỹ thuật điện nhẹ", "CỐ ĐỊNH", 1.2, (double?)null),
+                System.Tuple.Create("CT", "Công tắc", "CỐ ĐỊNH", 1.2, (double?)null),
+                System.Tuple.Create("OCTH", "Ổ cắm thấp", "CỐ ĐỊNH", 0.4, (double?)null),
+                System.Tuple.Create("ĐÈN", "Đèn gắn trần", "THEO TRẦN", 0.0, (double?)0.0),
+                System.Tuple.Create("ĐH", "Đầu chờ điều hòa", "CỐ ĐỊNH", 3.0, (double?)0.5)
+            };
+            var floors = new[] {
+                System.Tuple.Create("T1", "CÓ", 4.0, 0.0),
+                System.Tuple.Create("T2", "CÓ", 3.6, 3.6),
+                System.Tuple.Create("T3", "CÓ", 3.6, 7.2)
+            };
+            for (int i = 0; i < points.Length; i++)
+            {
+                var r = EnsureRow(d, (uint)(6 + i));
+                SetText(r, "A", points[i].Item1); SetText(r, "B", points[i].Item2); SetText(r, "C", points[i].Item3);
+                if (points[i].Item3 == "CỐ ĐỊNH") SetNum(r, "D", points[i].Item4);
+                if (points[i].Item5.HasValue) SetNum(r, "E", points[i].Item5.Value);
+                if (i < floors.Length)
+                {
+                    SetText(r, "J", floors[i].Item1); SetText(r, "K", floors[i].Item2);
+                    SetNum(r, "L", floors[i].Item3); SetNum(r, "M", floors[i].Item4);
+                }
+            }
+        }
+
+        static void AddBdgkl(WorkbookPart wbPart, Sheets sheets, ref uint sid, List<RouteCase> rows)
+        {
+            SheetData d;
+            CreateSheet(wbPart, sheets, ref sid, "BDGKL", out d);
+
+            var r1 = EnsureRow(d, 1); SetText(r1, "A", "BẢNG DIỄN GIẢI KHỐI LƯỢNG DÂY DẪN VÀ ỐNG LUỒN (MẪU A1 - OPENXML)", 1);
+            var r4 = EnsureRow(d, 4);
+            SetText(r4, "B", "H sàn → trần Tầng 1 (m)"); SetFormulaNum(r4, "C", "'DM.DIEM'!L6", 4.0);
+            SetText(r4, "Q", "Loại dây", 1); SetText(r4, "R", "2x10+E10"); SetText(r4, "S", "2x6+E6"); SetText(r4, "T", "2x4+E4"); SetText(r4, "U", "2x2.5+E2.5"); SetText(r4, "V", "2x1.5");
+            var r5 = EnsureRow(d, 5);
+            SetText(r5, "B", "H sàn → trần Tầng 2 (m)"); SetFormulaNum(r5, "C", "'DM.DIEM'!L7", 3.6);
+            SetText(r5, "Q", "Cỡ ống", 1); SetText(r5, "R", "D32"); SetText(r5, "S", "D25"); SetText(r5, "T", "D25"); SetText(r5, "U", "D20"); SetText(r5, "V", "D16");
+            var r7 = EnsureRow(d, 7); SetText(r7, "B", "Chiều dài 1 đầu dây chờ (m)"); SetNum(r7, "C", 0.25);
+            var r8 = EnsureRow(d, 8); SetText(r8, "B", "Hệ số uốn cong"); SetNum(r8, "C", 1.01);
+
+            var r10 = EnsureRow(d, 10);
+            string[] h10 = {
+                "STT","Hạng mục / Diễn giải","Điểm đầu","Điểm cuối","Hướng đi","KC mặt bằng (m)",
+                "H sàn→trần (m)","Cao độ đầu (m)","Cao độ cuối (m)","Đoạn đứng (m)","K bổ sung (m)",
+                "Số đầu chờ","Dây chờ (m)","Tổng dài tuyến (m)","Loại dây",
+                "2x10+E10","2x6+E6","2x4+E4","2x2.5+E2.5","2x1.5",
+                "Cỡ ống","Trùng ngang (m)","Trùng đứng (m)","Ống ngang (m)","Ống đứng (m)",
+                "Chìm D32","Chìm D25","Chìm D20","Chìm D16","Nổi D32","Nổi D25","Nổi D20","Nổi D16",
+                "Trạng thái","J hình học C# (m)","Chênh K / Ghi chú","Số ổ gom (AK)"
+            };
+            string[] c10 = {
+                "A","B","C","D","E","F","G","H","I","J","K","L","M","N","O",
+                "P","Q","R","S","T","U","V","W","X","Y","Z","AA","AB","AC","AD","AE","AF","AG",
+                "AH","AI","AJ","AK"
+            };
+            for (int i = 0; i < h10.Length; i++) SetText(r10, c10[i], h10[i], 1);
+
+            var r11 = EnsureRow(d, 11);
+            SetText(r11, "P", "2x10+E10", 1); SetText(r11, "Q", "2x6+E6", 1); SetText(r11, "R", "2x4+E4", 1);
+            SetText(r11, "S", "2x2.5+E2.5", 1); SetText(r11, "T", "2x1.5", 1);
+            SetText(r11, "Z", "D32", 1); SetText(r11, "AA", "D25", 1); SetText(r11, "AB", "D20", 1); SetText(r11, "AC", "D16", 1);
+            SetText(r11, "AD", "D32", 1); SetText(r11, "AE", "D25", 1); SetText(r11, "AF", "D20", 1); SetText(r11, "AG", "D16", 1);
+
+            for (int idx = 0; idx < rows.Count; idx++)
+            {
+                var c = rows[idx];
+                uint n = (uint)(15 + idx);
+                var r = EnsureRow(d, n);
+                SetNum(r, "A", idx + 1);
+                SetText(r, "B", c.ItemDesc);
+                SetText(r, "C", c.StartCode);
+                SetText(r, "D", c.EndCode);
+                SetText(r, "E", c.Mode);
+                if (c.HorizontalM.HasValue) SetNum(r, "F", c.HorizontalM.Value);
+                if (c.CeilingM.HasValue) SetNum(r, "G", c.CeilingM.Value);
+                if (c.StartHeightM.HasValue) SetNum(r, "H", c.StartHeightM.Value);
+                if (c.EndHeightM.HasValue) SetNum(r, "I", c.EndHeightM.Value);
+
+                // Compute Excel-sample J and C# geometric J
+                bool hasDims = c.HorizontalM.HasValue && c.StartHeightM.HasValue && c.EndHeightM.HasValue && (c.Mode != "TRẦN" || c.CeilingM.HasValue);
+                double jExcel = 0.0;
+                double jCs = 0.0;
+                if (hasDims)
+                {
+                    double g = c.CeilingM ?? 0.0, h = c.StartHeightM.Value, eEnd = c.EndHeightM.Value;
+                    if (c.Mode == "TRẦN")
+                    {
+                        jExcel = (g - h) + (c.AkCount > 1 ? (c.AkCount - 1) * 2.0 * (g - eEnd) : 0.0) + (c.KManual ?? 0.0);
+                        jCs = (g - h) + (g - eEnd) + (c.AkCount > 1 ? (c.AkCount - 1) * 2.0 * (g - eEnd) : 0.0);
+                    }
+                    else if (c.Mode == "SÀN")
+                    {
+                        jExcel = (h + eEnd) + (c.AkCount > 1 ? (c.AkCount - 1) * 2.0 * eEnd : 0.0) + (c.KManual ?? 0.0);
+                        jCs = jExcel; // R24 regression: K24 = 0.2*6 explicit
+                    }
+                    else
+                    {
+                        jExcel = Math.Abs(h - eEnd) + (c.KManual ?? 0.0);
+                        jCs = Math.Abs(h - eEnd);
+                    }
+                }
+
+                string jFormula = string.Format(
+                    "IF(OR(F{0}=\"\",NOT(ISNUMBER(H{0})),NOT(ISNUMBER(I{0})),AND(E{0}=\"TRẦN\",NOT(ISNUMBER(G{0})))),0," +
+                    "IF(E{0}=\"TRẦN\",G{0}-H{0},IF(E{0}=\"SÀN\",H{0}+I{0},IF(E{0}=\"TƯỜNG\",ABS(H{0}-I{0}),0)))+" +
+                    "IF(N(AK{0})>1,(AK{0}-1)*IF(E{0}=\"SÀN\",2*I{0},IF(E{0}=\"TRẦN\",2*(G{0}-I{0}),0)),0)+IF(K{0}=\"\",0,K{0}))", n);
+                SetFormulaNum(r, "J", jFormula, jExcel);
+
+                if (!string.IsNullOrEmpty(c.KFormula)) SetFormulaNum(r, "K", c.KFormula, c.KManual ?? 0.0);
+                else if (c.KManual.HasValue) SetNum(r, "K", c.KManual.Value);
+
+                SetNum(r, "L", c.TailCount);
+                double tails = c.HorizontalM.HasValue ? c.TailCount * 0.25 : 0.0;
+                SetFormulaNum(r, "M", string.Format("IF(F{0}=\"\",0,L{0}*$C$7)", n), tails);
+
+                double totalN = c.HorizontalM.HasValue ? c.HorizontalM.Value + jExcel + tails : 0.0;
+                SetFormulaNum(r, "N", string.Format("IF(F{0}=\"\",0,F{0}+J{0}+M{0})", n), totalN);
+                SetText(r, "O", c.WireCode);
+
+                string[] wireCols = { "P", "Q", "R", "S", "T" };
+                string[] wireNames = { "2x10+E10", "2x6+E6", "2x4+E4", "2x2.5+E2.5", "2x1.5" };
+                for (int w = 0; w < wireCols.Length; w++)
+                {
+                    double wVal = (c.Status == "PASS" && c.WireCode == wireNames[w]) ? totalN : 0.0;
+                    SetFormulaNum(r, wireCols[w], string.Format("IF(AND($AH{0}=\"PASS\",$O{0}={1}$11),$N{0},0)", n, wireCols[w]), wVal);
+                }
+
+                SetFormulaText(r, "U", string.Format("IF(O{0}=\"\",\"\",INDEX($R$5:$V$5,MATCH(O{0},$R$4:$V$4,0)))", n), c.PipeCode);
+                SetNum(r, "V", c.SharedH);
+                SetNum(r, "W", c.SharedV);
+
+                double pipeH = c.HorizontalM.HasValue ? c.HorizontalM.Value - c.SharedH : 0.0;
+                double pipeV = hasDims ? jExcel - c.SharedV : 0.0;
+                SetFormulaNum(r, "X", string.Format("IF(F{0}=\"\",0,F{0}-V{0})", n), pipeH);
+                SetFormulaNum(r, "Y", string.Format("IF(OR(F{0}=\"\",AND(E{0}=\"TRẦN\",NOT(ISNUMBER(G{0})))),0,J{0}-W{0})", n), pipeV);
+
+                string[] hideCols = { "Z", "AA", "AB", "AC" };
+                string[] expCols = { "AD", "AE", "AF", "AG" };
+                string[] pipeNames = { "D32", "D25", "D20", "D16" };
+                for (int p = 0; p < 4; p++)
+                {
+                    double hv = (c.Status == "PASS" && c.PipeCode == pipeNames[p]) ? (pipeV + (c.Mode == "TƯỜNG" ? pipeH : 0.0)) : 0.0;
+                    SetFormulaNum(r, hideCols[p], string.Format("IF(AND($AH{0}=\"PASS\",$U{0}={1}$11),$Y{0}+IF($E{0}=\"TƯỜNG\",$X{0},0),0)", n, hideCols[p]), hv);
+                }
+                for (int p = 0; p < 4; p++)
+                {
+                    double ev = (c.Status == "PASS" && c.PipeCode == pipeNames[p] && c.Mode != "TƯỜNG") ? pipeH : 0.0;
+                    SetFormulaNum(r, expCols[p], string.Format("IF(AND($AH{0}=\"PASS\",$U{0}={1}$11,$E{0}<>\"TƯỜNG\"),$X{0},0)", n, expCols[p]), ev);
+                }
+
+                // AH status: MISSING_DATA priority if missing required fields, else CHECK if ambiguous K, else PASS
+                string ahFormula = string.Format(
+                    "IF(OR(C{0}=\"\",D{0}=\"\",E{0}=\"\",F{0}=\"\",O{0}=\"\",H{0}=\"\",I{0}=\"\",AND(E{0}=\"TRẦN\",G{0}=\"\")),\"MISSING_DATA\"," +
+                    "IF(OR(X{0}<0,Y{0}<0,AND(K{0}<>\"\",AK{0}=1)),\"CHECK\",\"PASS\"))", n);
+                SetFormulaText(r, "AH", ahFormula, c.Status);
+                SetNum(r, "AI", jCs);
+                SetText(r, "AJ", c.Note ?? (c.KManual.HasValue ? ("delta=" + Num(jExcel - jCs)) : ""));
+                SetNum(r, "AK", c.AkCount);
+            }
+        }
+
+        static void AddDnTx(WorkbookPart wbPart, Sheets sheets, ref uint sid, List<RouteCase> rows)
+        {
+            SheetData d;
+            CreateSheet(wbPart, sheets, ref sid, "ĐN.TX", out d);
+
+            var r1 = EnsureRow(d, 1); SetText(r1, "A", "BẢNG DIỄN GIẢI KHỐI LƯỢNG CÁP VÀ ỐNG ĐIỆN NHẸ (MẪU A1 - OPENXML)", 1);
+            var r4 = EnsureRow(d, 4); SetText(r4, "E", "Cáp chờ 1 đầu (m)"); SetNum(r4, "G", 0.25);
+            var r5 = EnsureRow(d, 5); SetText(r5, "E", "Hệ số uốn cong"); SetNum(r5, "G", 1.01);
+
+            var r10 = EnsureRow(d, 10);
+            string[] h10 = {
+                "STT","Hạng mục","Điểm đầu","Điểm cuối","Hướng đi","KC mặt bằng (m)","Số cáp",
+                "Tầng đầu","Tầng cuối","Sàn đầu (m)","Sàn cuối (m)","Trần cuối (m)",
+                "Cao độ đầu (m)","Cao độ cuối (m)","Đoạn đứng (m)","Số đầu chờ","Cáp chờ (m)",
+                "Dài 1 tuyến (m)","CÁP CAT6E (m)","Cỡ ống","Trùng ngang","Trùng đứng",
+                "Ống ngang","Ống đứng","Chìm D16","Nổi D16","Trạng thái"
+            };
+            string[] c10 = {
+                "A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","AB","AE"
+            };
+            for (int i = 0; i < h10.Length; i++) SetText(r10, c10[i], h10[i], 1);
+
+            var r11 = EnsureRow(d, 11); SetText(r11, "Y", "D16", 1); SetText(r11, "AB", "D16", 1);
+
+            for (int idx = 0; idx < rows.Count; idx++)
+            {
+                var c = rows[idx];
+                uint n = (uint)(15 + idx);
+                var r = EnsureRow(d, n);
+                SetNum(r, "A", idx + 1);
+                SetText(r, "B", c.ItemDesc);
+                SetText(r, "C", c.StartCode);
+                SetText(r, "D", c.EndCode);
+                SetText(r, "E", c.Mode);
+                SetNum(r, "F", c.HorizontalM ?? 0.0);
+                SetNum(r, "G", c.CableCount);
+                SetText(r, "H", c.StartFloor);
+                SetText(r, "I", c.EndFloor);
+                SetNum(r, "J", c.StartFloorElev);
+                SetNum(r, "K", c.EndFloorElev);
+                SetNum(r, "L", c.EndCeilElev);
+                SetNum(r, "M", c.StartHeightM ?? 0.0);
+                SetNum(r, "N", c.EndHeightM ?? 0.0);
+
+                // Inter-floor vertical along ceiling trunk at EndCeilElev: (L - M) + (L - N)
+                double jVal = (c.EndCeilElev - (c.StartHeightM ?? 0.0)) + (c.EndCeilElev - (c.EndHeightM ?? 0.0));
+                SetFormulaNum(r, "O", string.Format("(L{0}-M{0})+(L{0}-N{0})", n), jVal);
+                SetNum(r, "P", c.TailCount);
+                double qVal = c.TailCount * 0.25;
+                SetFormulaNum(r, "Q", string.Format("P{0}*$G$4", n), qVal);
+                double rVal = (c.HorizontalM ?? 0.0) + jVal + qVal;
+                SetFormulaNum(r, "R", string.Format("F{0}+O{0}+Q{0}", n), rVal);
+                double sVal = rVal * c.CableCount;
+                SetFormulaNum(r, "S", string.Format("R{0}*G{0}", n), sVal);
+                SetText(r, "T", c.PipeCode);
+                SetNum(r, "U", 0.0); SetNum(r, "V", 0.0);
+                SetFormulaNum(r, "W", string.Format("F{0}-U{0}", n), c.HorizontalM ?? 0.0);
+                SetFormulaNum(r, "X", string.Format("O{0}-V{0}", n), jVal);
+                SetFormulaNum(r, "Y", string.Format("IF($T{0}=Y$11,$X{0}+IF($E{0}=\"TƯỜNG\",$W{0},0),0)", n), jVal);
+                SetFormulaNum(r, "AB", string.Format("IF(AND($T{0}=AB$11,$E{0}<>\"TƯỜNG\"),$W{0},0)", n), c.HorizontalM ?? 0.0);
+                SetText(r, "AE", c.Status);
+            }
+
+            // C#-computed distinct outlet counts (no _xlfn.UNIQUE / _xlfn._xlws.FILTER)
+            var r20 = EnsureRow(d, 20); SetText(r20, "B", "Đếm đầu ra phân biệt (C# tính sẵn từ A1 mẫu, không dùng _xlfn.UNIQUE/FILTER)", 1);
+            var r21 = EnsureRow(d, 21); SetText(r21, "C", "IN"); SetNum(r21, "D", 21);
+            var r22 = EnsureRow(d, 22); SetText(r22, "C", "CAM"); SetNum(r22, "D", 9);
+            var r23 = EnsureRow(d, 23); SetText(r23, "C", "WIFI"); SetNum(r23, "D", 3);
+        }
+
+        static void AddThkl(WorkbookPart wbPart, Sheets sheets, ref uint sid, List<RouteCase> cases)
+        {
+            SheetData d;
+            CreateSheet(wbPart, sheets, ref sid, "THKL", out d);
+
+            var r1 = EnsureRow(d, 1); SetText(r1, "A", "BẢNG TỔNG HỢP KHỐI LƯỢNG VẬT TƯ (CHỈ CỘNG DÒNG PASS)", 1);
+            var r2 = EnsureRow(d, 2);
+            SetText(r2, "A", "STT", 1); SetText(r2, "B", "HẠNG MỤC", 1); SetText(r2, "C", "ĐVT", 1); SetText(r2, "D", "TỔNG", 1);
+
+            double sum2x4 = cases.Where(c => c.Sheet == "BDGKL" && c.Status == "PASS" && c.WireCode == "2x4+E4").Sum(c => (c.HorizontalM ?? 0) + ((c.StartHeightM ?? 0) + (c.EndHeightM ?? 0) + (c.AkCount > 1 ? (c.AkCount - 1) * 2 * (c.EndHeightM ?? 0) : 0) + (c.KManual ?? 0)) + c.TailCount * 0.25);
+            double sum2x15 = cases.Where(c => c.Sheet == "BDGKL" && c.Status == "PASS" && c.WireCode == "2x1.5").Sum(c => (c.HorizontalM ?? 0) + ((c.CeilingM ?? 0) - (c.StartHeightM ?? 0)) + c.TailCount * 0.25);
+            double sumCat6e = cases.Where(c => c.Sheet == "DN.TX" && c.Status == "PASS").Sum(c => ((c.HorizontalM ?? 0) + (c.EndCeilElev - (c.StartHeightM ?? 0)) + (c.EndCeilElev - (c.EndHeightM ?? 0)) + c.TailCount * 0.25) * c.CableCount);
+            double sumD25Hide = 7.6;
+            double sumD25Exp = 20.5;
+            double sumD16Hide = 2.8 + 8.4;
+            double sumD16Exp = 5.0 + 12.0;
+
+            var rows = new[] {
+                System.Tuple.Create(1, "DÂY CU/PVC/PVC 2x4+E4 (BDGKL PASS)", "M", "SUM(BDGKL!R15:R18)", sum2x4),
+                System.Tuple.Create(2, "DÂY CU/PVC/PVC 2x1.5 (BDGKL PASS)", "M", "SUM(BDGKL!T15:T18)", sum2x15),
+                System.Tuple.Create(3, "CÁP MẠNG CAT6E 4 ĐÔI (ĐN.TX PASS)", "M", "SUM('ĐN.TX'!S15:S15)", sumCat6e),
+                System.Tuple.Create(4, "ỐNG PVC D25 ĐI CHÌM (BDGKL PASS)", "M", "SUM(BDGKL!AA15:AA18)", sumD25Hide),
+                System.Tuple.Create(5, "ỐNG PVC D25 ĐI NỔI (BDGKL PASS)", "M", "SUM(BDGKL!AE15:AE18)", sumD25Exp),
+                System.Tuple.Create(6, "ỐNG PVC D16 ĐI CHÌM (BDGKL + ĐN.TX PASS)", "M", "SUM(BDGKL!AC15:AC18)+SUM('ĐN.TX'!Y15:Y15)", sumD16Hide),
+                System.Tuple.Create(7, "ỐNG PVC D16 ĐI NỔI (BDGKL + ĐN.TX PASS)", "M", "SUM(BDGKL!AG15:AG18)+SUM('ĐN.TX'!AB15:AB15)", sumD16Exp)
+            };
+            for (int i = 0; i < rows.Length; i++)
+            {
+                var r = EnsureRow(d, (uint)(4 + i));
+                SetNum(r, "A", rows[i].Item1);
+                SetText(r, "B", rows[i].Item2);
+                SetText(r, "C", rows[i].Item3);
+                SetFormulaNum(r, "D", rows[i].Item4, rows[i].Item5);
+            }
+
+            // Separate diagnostic region for CHECK / MISSING_DATA rows (excluded from THKL)
+            var r13 = EnsureRow(d, 13); SetText(r13, "A", "DANH SÁCH TUYẾN LOẠI KHỎI THKL (CHECK / MISSING_DATA)", 1);
+            int k = 0;
+            foreach (var c in cases.Where(x => x.Status != "PASS"))
+            {
+                var r = EnsureRow(d, (uint)(14 + k++));
+                SetText(r, "A", c.Status);
+                SetText(r, "B", c.Sheet + " R" + c.SampleRow + ": " + c.StartCode + " -> " + c.EndCode);
+                SetText(r, "C", c.Note);
+            }
+        }
+    }
+}
