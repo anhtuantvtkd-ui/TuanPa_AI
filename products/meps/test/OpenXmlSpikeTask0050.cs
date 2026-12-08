@@ -363,10 +363,8 @@ namespace OpenXmlSpikeTask0050
             AddMerge(merges, "A1:AH1");
             var r4 = EnsureRow(d, 4, 20);
             SetText(r4, "B", "H sàn → trần Tầng 1 (m)", 3); SetFormulaNum(r4, "C", "'DM.DIEM'!L6", 4.0);
-            SetText(r4, "Q", "Loại dây", 2); SetText(r4, "R", "2x10+E10", 5); SetText(r4, "S", "2x6+E6", 5); SetText(r4, "T", "2x4+E4", 5); SetText(r4, "U", "2x2.5+E2.5", 5); SetText(r4, "V", "2x1.5", 5);
             var r5 = EnsureRow(d, 5, 20);
             SetText(r5, "B", "H sàn → trần Tầng 2 (m)", 3); SetFormulaNum(r5, "C", "'DM.DIEM'!L7", 3.6);
-            SetText(r5, "Q", "Cỡ ống", 2); SetText(r5, "R", "D32", 5); SetText(r5, "S", "D25", 5); SetText(r5, "T", "D25", 5); SetText(r5, "U", "D20", 5); SetText(r5, "V", "D16", 5);
             var r7 = EnsureRow(d, 7, 20); SetText(r7, "B", "Chiều dài 1 đầu dây chờ (m)", 3); SetNum(r7, "C", 0.25);
             var r8 = EnsureRow(d, 8, 20); SetText(r8, "B", "Hệ số uốn cong", 3); SetNum(r8, "C", 1.01);
 
@@ -468,7 +466,7 @@ namespace OpenXmlSpikeTask0050
                     SetFormulaNum(r, wireCols[w], string.Format("IF(AND($AH{0}=\"PASS\",$O{0}={1}$11),$N{0},0)", n, wireCols[w]), wVal);
                 }
 
-                SetFormulaText(r, "U", string.Format("IF(O{0}=\"\",\"\",INDEX($R$5:$V$5,MATCH(O{0},$R$4:$V$4,0)))", n), c.PipeCode);
+                SetText(r, "U", c.PipeCode, 5);
                 SetNum(r, "V", c.SharedH);
                 SetNum(r, "W", c.SharedV);
 
@@ -499,6 +497,16 @@ namespace OpenXmlSpikeTask0050
                 SetNum(r, "AI", jCs);
                 SetText(r, "AJ", c.Note ?? (c.KManual.HasValue ? ("delta=" + Num(jExcel - jCs)) : ""), 4);
                 SetNum(r, "AK", c.AkCount, 7);
+            }
+
+            uint sumRowIdx = (uint)(15 + rows.Count);
+            var rSum = EnsureRow(d, sumRowIdx, 22);
+            SetText(rSum, "B", "TỔNG CỘNG (CHỈ TÍNH DÒNG PASS)", 3);
+            SetFormulaNum(rSum, "N", string.Format("SUMIF($AH$15:$AH${0},\"PASS\",N15:N{0})", sumRowIdx - 1), 40.4, 3);
+            foreach (var col in new[] { "P", "Q", "R", "S", "T", "Z", "AA", "AB", "AC", "AD", "AE", "AF", "AG" })
+            {
+                double cached = col == "R" ? 31.6 : col == "T" ? 8.8 : col == "AA" ? 7.6 : col == "AC" ? 2.8 : col == "AE" ? 20.5 : col == "AG" ? 5.0 : 0.0;
+                SetFormulaNum(rSum, col, string.Format("SUM({1}15:{1}{0})", sumRowIdx - 1, col), cached, 3);
             }
             FinalizeMerges(part, merges);
         }
