@@ -69,3 +69,8 @@ Bình luận đầy đủ: [Issue #38](https://github.com/anhtuantvtkd-ui/TuanPa
      - Tuyến gộp chuỗi (`AK>1`): hỗ trợ công thức điểm trung gian chuẩn xác, tránh đếm đôi.
      - Thiếu `Floors054` / ngoài vùng `TVXD_BKL_ZONE_042` / khác `routeHeight` chưa tách -> báo `MISSING_DATA` / `CHECK`, không thay `0`, không cộng vào `THKL`.
   3. **Xuất Excel dự án mới**: thử nghiệm xuất thẳng bằng **C#/OpenXML** (không phụ thuộc Excel COM, giữ công thức Excel để kỹ sư soát, kèm đối chiếu C#), kiểm thử 7 ca nghiệm thu trên Issue #38 trước khi triển khai đại trà.
+
+
+## 6. Quy tắc bổ sung từ Chủ sở hữu (2026-12-08 16:42)
+- **Dây điều hòa (`ĐH`) không đi chung ống**: mỗi máy điều hòa đi **1 bộ dây + 1 ống riêng** từ nguồn đến thiết bị (`U = 0`, `V = 0`, không trừ trùng ống ở bất kỳ đoạn nào).
+- Nếu khác tiết diện với mạch khác (vd `2x2.5+E2.5` vs ổ cắm `2x4+E4`), vẽ thêm nét riêng đúng layer dây; nếu cùng tiết diện mà vẽ gộp chung 1 nét mặt bằng cho `N` điều hòa độc lập thì nhân cả **dây × `N` và ống × `N`**.
