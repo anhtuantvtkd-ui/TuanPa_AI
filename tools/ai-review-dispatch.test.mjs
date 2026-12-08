@@ -26,6 +26,12 @@ test('a run does not advance while the previous reviewer is active or blocked', 
   assert.equal(nextReview([command, { ...started, body: started.body.replace('started', 'blocked') }]), null);
 });
 
+test('only the real Actions bot identity can advance a published handoff', () => {
+  const marker = { body: '<!-- tvxd-review:14:gemini:done -->' };
+  assert.equal(nextReview([command, { ...marker, user: { login: 'someone', type: 'Bot' } }]).actor, 'gemini');
+  assert.equal(nextReview([command, { ...marker, user: { login: 'github-actions[bot]', type: 'Bot' } }]).actor, 'codex');
+});
+
 test('one signal starts all three roles once, with prior feedback and a real ACK on each', async () => {
   const comments = [command];
   const called = [];

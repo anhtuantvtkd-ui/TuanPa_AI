@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -10,6 +11,8 @@ const exec = promisify(execFile);
 const owner = 'anhtuantvtkd-ui';
 const repo = owner + '/TuanPa_AI';
 const actors = ['gemini', 'codex', 'claude'];
+const bridgeBranch = 'automation/ai-review-status';
+const bridgeFile = '.github/relay-status.json';
 const staleMs = 12 * 60_000;
 const maxPacketBytes = 16_000;
 const ownerCommand = /^AI-REVIEW ([a-f0-9]{40}) (DOCS\/tasks\/TASK-\d{4,}[a-z0-9.-]*\.md)$/;
@@ -26,9 +29,8 @@ export function childEnvironment(env, actor) {
     workerEnvironment.test(key) || (actor === 'codex' && key === 'CODEX_HOME')));
 }
 
-export async function withIssueLock(issue, callback) {
-  if (!/^[1-9][0-9]{0,8}$/.test(String(issue))) throw Error('Invalid issue');
-  const name = 'tvxd-ai-review-' + issue;
+async function withPipeLock(name, callback) {
+  name = 'tvxd-ai-review-' + name;
   const endpoint = process.platform === 'win32' ? '\\\\.\\pipe\\' + name : join(tmpdir(), name + '.sock');
   const server = createServer(socket => socket.destroy());
   const acquired = await new Promise((resolve, reject) => {
@@ -43,6 +45,16 @@ export async function withIssueLock(issue, callback) {
   }
 }
 
+export function withIssueLock(issue, callback) {
+  if (!/^[1-9][0-9]{0,8}$/.test(String(issue))) throw Error('Invalid issue');
+  return withPipeLock(issue, callback);
+}
+
+function statusAuthor(comment) {
+  return comment.user?.login === owner ||
+    (comment.user?.login === 'github-actions[bot]' && comment.user?.type === 'Bot');
+}
+
 export function nextReview(comments, now = Date.now()) {
   const request = comments.findLast(c => c.user?.login === owner && c.body.trim().startsWith('AI-REVIEW '));
   const matched = request && ownerCommand.exec(request.body.trim());
@@ -51,7 +63,7 @@ export function nextReview(comments, now = Date.now()) {
   const prior = [];
   for (const actor of actors) {
     const prefix = `<!-- tvxd-review:${request.id}:${actor}:`;
-    const state = comments.findLast(c => c.user?.login === owner && c.body.startsWith(prefix));
+    const state = comments.findLast(c => statusAuthor(c) && c.body.startsWith(prefix));
     if (state?.body.startsWith(prefix + 'done -->')) {
       prior.push(actor);
       continue;
@@ -164,6 +176,46 @@ export async function processIssue(issue, { get, post, review = runActor, save, 
   return 'done';
 }
 
+function gitStatusBridge(get, folder) {
+  const binary = process.env.TVXD_AI_REVIEW_GIT_EXE || 'git.exe';
+  const git = async (...args) => (await exec(binary, ['-C', folder, ...args], {
+    windowsHide: true, timeout: 25_000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }
+  })).stdout.trim();
+  return async (endpoint, { body }) => {
+    const path = /^\/repos\/anhtuantvtkd-ui\/TuanPa_AI\/issues\/(38|40)\/comments$/.exec(endpoint);
+    if (!path) throw Error('Issue outside the status bridge scope');
+    const result = await withPipeLock('status-bridge', async () => {
+      const origin = await git('remote', 'get-url', 'origin');
+      if (!/^https:\/\/github\.com\/anhtuantvtkd-ui\/TuanPa_AI(?:\.git)?$/i.test(origin) ||
+          await git('branch', '--show-current') !== bridgeBranch ||
+          await git('status', '--porcelain')) throw Error('Unexpected or dirty status worktree');
+      const file = join(folder, bridgeFile);
+      const envelope = JSON.stringify({ issue: Number(path[1]), body }) + '\n';
+      if (await readFile(file, 'utf8').then(v => v.replace(/\r\n/g, '\n')).catch(e => {
+        if (e.code !== 'ENOENT') throw e;
+        return '';
+      }) !== envelope) {
+        await writeFile(file, envelope, 'utf8');
+        await git('add', '--', bridgeFile);
+        await git('commit', '-m', 'Publish AI review status', '--', bridgeFile);
+      }
+      await git('push', 'origin', 'HEAD:refs/heads/' + bridgeBranch);
+      for (let tick = 0; tick < 30; tick++) {
+        for (let page = 1; page <= 10; page++) {
+          const rows = await get(endpoint + `?per_page=100&page=${page}`);
+          const delivered = rows.find(c => statusAuthor(c) && c.body === body);
+          if (delivered) return delivered;
+          if (rows.length < 100) break;
+        }
+        await pause(4_000);
+      }
+      throw Error('GitHub Actions did not acknowledge the status push within two minutes');
+    });
+    if (result === 'already-running') throw Error('Status bridge is delivering another event');
+    return result;
+  };
+}
+
 async function main() {
   const token = process.env.GITHUB_TOKEN;
   const results = process.env.TVXD_AI_REVIEW_RESULTS;
@@ -186,10 +238,12 @@ async function main() {
   const save = (issue, job, review) => writeFile(resultFile(issue, job, job.actor),
     review + '\n', { flag: 'wx', mode: 0o600 });
   const load = (issue, job, actor) => readFile(resultFile(issue, job, actor), 'utf8');
+  const bridgeFolder = process.env.TVXD_AI_REVIEW_STATUS_WORKTREE;
+  const post = bridgeFolder ? gitStatusBridge(request, bridgeFolder) : request;
   for (const id of new Set(issues)) {
     await withIssueLock(id, async () => {
       for (let turn = 0; turn < actors.length; turn++) {
-        const result = await processIssue(id, { get: request, post: request, save, load });
+        const result = await processIssue(id, { get: request, post, save, load });
         console.log(`Issue #${id}: ${result ?? 'no pending review'}`);
         if (result !== 'done') break;
       }
