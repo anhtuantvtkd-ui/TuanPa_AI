@@ -51,3 +51,21 @@ Bình luận đầy đủ: [Issue #38](https://github.com/anhtuantvtkd-ui/TuanPa
 4. **Nối Floors054 + `TVXD_BKL_ZONE_042`**: đầu tuyến ngoài vùng hoặc trong hai vùng chồng nhau báo MISSING_DATA/CHECK; cao độ đọc sống từ `Floors054`, không chép vào Xrecord tuyến.
 5. **Xuất Excel**: đi thẳng C#/OpenXML, bỏ Excel COM; `Export-BdgklTemplate.ps1` khóa theo số dòng và C/D của mẫu cũ. Workbook giữ công thức để soát, kèm cột đối chiếu C#. Thư viện OpenXML cho .NET 4 chưa kiểm.
 6. **Ca nghiệm thu tối thiểu**: dòng 15 BDGKL khớp Excel; AK=1 và 3 không đếm đôi; hai phòng khác `routeHeight` báo CHECK; NĐP.TX tầng 1→3; cáp song song n=3 (dây ×3, ống ×1); thiếu trần/AK/n là MISSING_DATA; dự án mới xuất trên máy không cài Excel, THKL bằng `Aggregate`.
+
+## 5. Tổng hợp phản biện 3 bên (Issue #38) & Đối chiếu số liệu Excel mẫu (`AK`, `K`, `G10`)
+- **Tham chiếu Issue #38**: `https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38` (đã có đủ phản biện từ Codex & Claude Opus 5.5 trên REF `0f176a3`).
+- **Kết quả kiểm tra trực tiếp trên `D:\TuanPa_AI\INPUT\BKL CAP DIEN DD\01. THKL CAP DIEN_A1 .xlsx` (`BDGKL` R15–R27)**:
+  1. **Công thức `J` trên Excel mẫu**:
+     `IF(E="TRẦN", G-H, IF(E="SÀN", H+I, IF(E="TƯỜNG", ABS(H-I), 0))) + IF(N(AK)>1, (AK-1)*IF(E="SÀN", 2*I, IF(E="TRẦN", 2*(G-I), 0)), 0) + IF(K="", 0, K)`
+  2. **Bằng chứng số liệu thật**:
+     - `R16` (`CT 1.2 -> ĐÈN1 4.0`, `TRẦN`, `AK=1`, `K=""`): `J = 2.8` (`G-H = 4-1.2`).
+     - `R26` (`TĐP 1.2 -> ĐH1 3.0`, `TRẦN`, `AK=1`, `K=0.6`): `J = (4-1.2) + 0.6 = 3.4`. **Xác nhận cảnh báo của Claude & Codex là đúng**: ở `AK=1`, công thức Excel `TRẦN` **không cộng `(G-I)`**, còn `K=0.6` được nhập tay. Nếu đưa sang `Bdgkl034.Calculate` (đã cộng cả `(Hc-Ha)+(Hc-Hb)`) mà vẫn giữ `K=0.6` sẽ **đếm đôi**!
+     - `R24` (`OCTH1 0.4 -> OCTH1-8 0.4`, `SÀN`, `AK=8`, `K=1.2`): `J = (0.4+0.4) + 7*(2*0.4) + 1.2 = 7.6`. Với tuyến gộp chuỗi nhiều thiết bị (`AK>1`), phần `(AK-1)*2*...` là số lần lên/xuống của các điểm trung gian.
+     - `ĐN.TX R15` (`TĐN -> IN-01`): có cột `G` (số cáp song song) và `H/I` (tầng đầu vs tầng dòng).
+- **Chốt đề xuất phương án trình Chủ sở hữu duyệt trước khi code**:
+  1. **Một schema dữ liệu tuyến chung** cho cả 3 loại (`BDGKL`, `ĐN.TX`, `NĐP.TX`); khi xuất Excel tách **3 tab cùng schema** (`BDGKL`, `ĐN.TX`, `NĐP.TX`) + 1 tab **`THKL`** tổng hợp + **`DM.DIEM`** (chỉ đọc, xuất tham chiếu từ `Floors054`).
+  2. **Một lõi tính thống nhất (`Bdgkl034`)**:
+     - Đoạn đơn 2 đầu (`AK=1`): luôn tính `(Hc1 - Ha) + (Hc2 - Hb)` (theo `routeHeight` từng phòng, liên tầng theo `Elevations()`), **không dùng `K` để thay đoạn xuống cuối** (`K` chỉ cho bù ngoại lệ có ghi chú, mặc định `0`).
+     - Tuyến gộp chuỗi (`AK>1`): hỗ trợ công thức điểm trung gian chuẩn xác, tránh đếm đôi.
+     - Thiếu `Floors054` / ngoài vùng `TVXD_BKL_ZONE_042` / khác `routeHeight` chưa tách -> báo `MISSING_DATA` / `CHECK`, không thay `0`, không cộng vào `THKL`.
+  3. **Xuất Excel dự án mới**: thử nghiệm xuất thẳng bằng **C#/OpenXML** (không phụ thuộc Excel COM, giữ công thức Excel để kỹ sư soát, kèm đối chiếu C#), kiểm thử 7 ca nghiệm thu trên Issue #38 trước khi triển khai đại trà.
