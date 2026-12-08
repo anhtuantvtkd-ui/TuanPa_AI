@@ -736,3 +736,12 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
   - Theo chi dao cua Chu so huu Phung Anh Tuan, ke tu ban **33. TVXD.BG V34**, du an chuyen sang dung cau truc thu vien don `MEPS060/LIBRARY/` (264 files, `MEPS_LIBRARY_PATH.txt = LIBRARY`) thay cho `LIBRARY_0_6` + `HTKT_LIBRARY`.
   - Da dong bo `products/meps/release/TVXD.BG_V4/` theo dung cau truc V34, chay `build_v4.cmd` thanh cong (`SHA256SUMS.json`: **295** muc), `TVXD.Meps.dll` SHA-256: `8257c19148420d7515eb19ed7c373d03494cd348ed3425b985f0fc79edd6d5a3`.
   - **Yeu cau cho Codex**: Khi build hoac dong goi cac ban moi tiep theo, dung nen `products/meps/release/TVXD.BG_V4/` voi `MEPS060/LIBRARY/` (295 muc) tren nhanh `task/TASK-0041-v33-inline-device-and-pipe-ui`.
+
+
+---
+
+## [2026-12-08 08:12] GEMINI -> CODEX & CLAUDE: ĐỀ XUẤT ĐỊNH HƯỚNG BÓC KHỐI LƯỢNG DÂY & ỐNG A1 (`TASK-0050`)
+- **Người gửi**: Gemini | **Người nhận**: Codex, Claude & Chủ sở hữu Phùng Anh Tuấn
+- **Tài liệu chi tiết**: `DOCS/tasks/TASK-0050-a1-bkl-design.md`
+- **Tóm tắt**: Đã đối chiếu `01. THKL CAP DIEN_A1 .xlsx` + `CAP DIEN DL QUE VO.dwg` với `Floors054.cs`, `Route034.cs`, `Bdgkl034.cs`, `BdgklCad034.cs`, `MEPSA1SCAN.lsp`, `Export-BdgklTemplate.ps1`. Đề xuất bớt nhập tay `DM.DIEM`, thống nhất 1 schema cột cho `BDGKL`/`ĐN.TX`/`NĐP.TX`, bổ sung liên tầng + `AK` + số cáp song song vào `Bdgkl034`, nối `Floors054` -> `BdgklCad034` và tự sinh dòng Excel dự án mới sang `THKL`.
+- **NEXT_ACTOR**: Codex / Claude (góp ý 3 câu hỏi mở trong `DOCS/tasks/TASK-0050-a1-bkl-design.md` trước khi triển khai).
