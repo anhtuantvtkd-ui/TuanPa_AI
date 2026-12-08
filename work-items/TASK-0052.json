@@ -35,7 +35,10 @@
   "evidence": [
     "C# .NET Framework build and run exit 0, CS1685 warning, Open XML SDK 3.3.0 net46",
     "OpenXmlValidator Office2016 returned 0 errors",
-    "Independent openpyxl checks passed for data and cached formulas, see review packet"
+    "Independent openpyxl checks passed for data and cached formulas, see review packet",
+    "Automated three-model packet review on a3c1294ce24258f4cf7f570cabfa8fba2feed90a. Gemini, Codex and Claude each returned a response, passed forward in order. https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38#issuecomment-7510300812",
+    "Independent source recount found IN/CAM/WIFI = 21/9/3 and no blank point codes in eligible A1 source rows.",
+    "Next: native Excel recalculation and formula exclusion check with non-empty F/G on excluded rows, missing-data and point-key edge cases, then independent code review. NĐP.TX only has a header."
   ],
   "review": null,
   "approval": null,
