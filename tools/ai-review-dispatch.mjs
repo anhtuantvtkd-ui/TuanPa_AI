@@ -14,6 +14,12 @@ const staleMs = 12 * 60_000;
 const maxPacketBytes = 16_000;
 const ownerCommand = /^AI-REVIEW ([a-f0-9]{40}) (DOCS\/tasks\/TASK-\d{4,}[a-z0-9.-]*\.md)$/;
 const workerEnvironment = /^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|USERPROFILE|HOME|HOMEDRIVE|HOMEPATH|APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES(?:\(X86\))?|TEMP|TMP|USERNAME|USERDOMAIN)$/i;
+const geminiSettings = {
+  permissions: {
+    deny: ['command(*)', 'unsandboxed(*)', 'read_file(*)', 'write_file(*)',
+      'read_url(*)', 'execute_url(*)', 'mcp(*/*)']
+  }
+};
 
 export function childEnvironment(env) {
   return Object.fromEntries(Object.entries(env).filter(([key]) => workerEnvironment.test(key)));
@@ -65,9 +71,13 @@ function mark(job, state, details) {
 }
 
 function argumentsFor(actor, prompt) {
-  if (actor === 'gemini') return ['--mode', 'plan', '--print-timeout', '6m', '-p', prompt];
-  if (actor === 'codex') return ['exec', '--sandbox', 'read-only', '--skip-git-repo-check', prompt];
-  return ['-p', prompt, '--tools', '', '--permission-mode', 'plan', '--no-session-persistence'];
+  if (actor === 'gemini') return ['--mode', 'plan', '--disable-slash-commands',
+    '--settings', JSON.stringify(geminiSettings), '--print-timeout', '4m', '-p', prompt];
+  if (actor === 'codex') return ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral',
+    '--sandbox', 'read-only', '--disable', 'shell_tool', '--disable', 'unified_exec',
+    '-c', 'web_search="disabled"', '--skip-git-repo-check', prompt];
+  return ['-p', prompt, '--tools', '', '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}',
+    '--setting-sources', '', '--permission-mode', 'plan', '--no-session-persistence'];
 }
 
 async function runActor(job, packet) {
@@ -80,7 +90,7 @@ async function runActor(job, packet) {
   const folder = await mkdtemp(join(tmpdir(), 'tvxd-review-'));
   try {
     const { stdout } = await exec(bin, argumentsFor(job.actor, prompt), {
-      cwd: folder, env, timeout: 8 * 60_000, windowsHide: true, maxBuffer: 1024 * 1024
+      cwd: folder, env, timeout: 5 * 60_000, windowsHide: true, maxBuffer: 1024 * 1024
     });
     const result = stdout.trim();
     if (!result) throw Error('Empty response');
@@ -160,8 +170,13 @@ async function main() {
   const save = (issue, job, review) => writeFile(join(results, `issue-${issue}-${job.id}-${job.actor}.md`),
     review + '\n', { flag: 'wx', mode: 0o600 });
   for (const id of new Set(issues)) {
-    const result = await withIssueLock(id, () => processIssue(id, { get: request, post: request, save }));
-    console.log(`Issue #${id}: ${result ?? 'no pending review'}`);
+    await withIssueLock(id, async () => {
+      for (let turn = 0; turn < actors.length; turn++) {
+        const result = await processIssue(id, { get: request, post: request, save });
+        console.log(`Issue #${id}: ${result ?? 'no pending review'}`);
+        if (result !== 'done') break;
+      }
+    });
   }
 }
 
