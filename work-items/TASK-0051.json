@@ -1,0 +1,47 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0051",
+  "title": "Điều phối phản biện GitHub qua Codex, Gemini và Claude CLI",
+  "status": "IMPLEMENTING",
+  "module": "workflow",
+  "risk": "medium",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex",
+  "reviewer": "Gemini",
+  "base_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
+  "branch": "task/TASK-0051-github-ai-dispatcher",
+  "scope": [
+    "tools/ai-review-dispatch.mjs",
+    "tools/ai-review-dispatch.test.mjs",
+    "work-items/TASK-0051.json"
+  ],
+  "out_of_scope": [
+    "Sửa MEPS, tải DWG/XLSX, sửa hoặc gộp main, lưu khóa, tự sửa mã từ bình luận công khai"
+  ],
+  "sources": [
+    "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Một lệnh chủ repo với SHA cố định kích hoạt phản biện nối tiếp và trả ACK/DONE/BLOCKED trên Issue. Chặn tín hiệu ngoài phạm vi và chạy lặp.",
+    "Xác minh CLI đã đăng nhập. Với bên thiếu kết nối, ghi BLOCKED thay cho giả nhận."
+  ],
+  "required_checks": [
+    "routing_regression",
+    "native_cli_probe",
+    "independent_review"
+  ],
+  "evidence": [
+    "node --test tools/ai-review-dispatch.test.mjs: 5 PASS, including a concurrent claim and credential-env isolation.",
+    "Native: GitHub GET /user HTTP 200 with repository owner account. Codex exec and agy headless each returned ACK. Claude Code CLI 2.1.337 auth status reports loggedIn=false.",
+    "Independent Codex review found two blockers on the first draft. The current revision serializes each issue with an OS pipe lock, sends only an OS environment allowlist to child processes, and posts status markers only. Raw review output stays local."
+  ],
+  "review": null,
+  "approval": null,
+  "release": null,
+  "checkpoint": {
+    "next_actor": "Codex",
+    "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38",
+    "limits": "The background service is not installed. Claude CLI needs one-time account authentication. Tool isolation needs a live check before scheduled dispatch. GitHub only receives status; reviewer output stays local pending coordinator publication."
+  }
+}
