@@ -2,7 +2,7 @@
   "schema_version": "TUANPA-ENG-1",
   "task_id": "TASK-0051",
   "title": "Điều phối phản biện GitHub qua Codex, Gemini và Claude CLI",
-  "status": "IMPLEMENTING",
+  "status": "NEEDS_INPUT",
   "module": "workflow",
   "risk": "medium",
   "owner": "Phùng Anh Tuấn",
@@ -13,7 +13,8 @@
   "scope": [
     "tools/ai-review-dispatch.mjs",
     "tools/ai-review-dispatch.test.mjs",
-    "work-items/TASK-0051.json"
+    "work-items/TASK-0051.json",
+    "DOCS/tasks/TASK-0051-relay-smoke.md"
   ],
   "out_of_scope": [
     "Sửa MEPS, tải DWG/XLSX, sửa hoặc gộp main, lưu khóa, tự sửa mã từ bình luận công khai"
@@ -21,7 +22,9 @@
   "sources": [
     "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38"
   ],
-  "missing_inputs": [],
+  "missing_inputs": [
+    "Windows relay GitHub credential needs Issues: read and write for anhtuantvtkd-ui/TuanPa_AI. It can read the issue and pinned packet but status writes return HTTP 403."
+  ],
   "acceptance_criteria": [
     "Một lệnh chủ repo với SHA cố định kích hoạt phản biện nối tiếp và trả ACK/DONE/BLOCKED trên Issue. Chặn tín hiệu ngoài phạm vi và chạy lặp.",
     "Xác minh CLI đã đăng nhập. Với bên thiếu kết nối, ghi BLOCKED thay cho giả nhận."
@@ -32,16 +35,17 @@
     "independent_review"
   ],
   "evidence": [
-    "node --test tools/ai-review-dispatch.test.mjs: 5 PASS, including a concurrent claim and credential-env isolation.",
-    "Native: GitHub GET /user HTTP 200 with repository owner account. Codex exec and agy headless each returned ACK. Claude Code CLI 2.1.337 auth status reports loggedIn=false.",
-    "Independent Codex review found two blockers on the first draft. The current revision serializes each issue with an OS pipe lock, sends only an OS environment allowlist to child processes, and posts status markers only. Raw review output stays local."
+    "node --test tools/ai-review-dispatch.test.mjs: 6 PASS, including concurrent claim, edit during a review, and environment isolation.",
+    "Native Windows: Gemini, Codex and Claude CLI all ran in sequence with the synthetic TASK-0051 packet; all three returned 3.75 m. The responses were passed locally to the next reviewer. This test used simulated GitHub status writes.",
+    "Native Windows scheduler ran against Issues 38 and 40 and could read the real GitHub request and pinned packet. Live status write returned HTTP 403. The pipeline stopped before invoking the reviewers for the real request. Scheduler disabled to avoid repeating the failed write.",
+    "Independent Codex review of bfad0e5 found an edited-command acknowledgement risk. The current revision rejects edited commands and rechecks them before saving. Tool isolation uses per-invocation restrictions; public GitHub comments contain only fixed status markers, not raw output."
   ],
   "review": null,
   "approval": null,
   "release": null,
   "checkpoint": {
-    "next_actor": "Codex",
-    "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38",
-    "limits": "The background service is not installed. Claude CLI needs one-time account authentication. Tool isolation needs a live check before scheduled dispatch. GitHub only receives status; reviewer output stays local pending coordinator publication."
+    "next_actor": "Owner",
+    "issue": "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/40",
+    "limits": "Windows task TuanPa-AI-Review-Dispatcher is installed and disabled while GitHub Issue status writes return 403. All three provider CLIs are authenticated. The next check is a fresh live run on Issue 40 after the Issue-write credential is connected."
   }
 }

@@ -5,7 +5,8 @@ import { childEnvironment, nextReview, processIssue, withIssueLock } from './ai-
 const owner = { login: 'anhtuantvtkd-ui' };
 const ref = 'a'.repeat(40);
 const path = 'DOCS/tasks/TASK-0050-a1-bkl-design.md';
-const command = { id: 14, user: owner, body: `AI-REVIEW ${ref} ${path}` };
+const created = '2026-12-08T00:00:00Z';
+const command = { id: 14, user: owner, body: `AI-REVIEW ${ref} ${path}`, created_at: created, updated_at: created };
 
 test('only the owner can dispatch an exact, pinned, bounded design-file request', () => {
   for (const body of [
@@ -15,6 +16,7 @@ test('only the owner can dispatch an exact, pinned, bounded design-file request'
   ]) assert.equal(nextReview([{ ...command, body }]), null);
   assert.equal(nextReview([{ ...command, user: { login: 'other' } }]), null);
   assert.equal(nextReview([command]).actor, 'gemini');
+  assert.equal(nextReview([command, { ...command, updated_at: '2026-12-08T00:01:00Z' }]), null);
 });
 
 test('a run does not advance while the previous reviewer is active or blocked', () => {
@@ -32,17 +34,20 @@ test('one signal starts all three roles once, with prior feedback and a real ACK
     get: async endpoint => {
       if (endpoint.endsWith('/issues/38')) return { state: 'open' };
       if (endpoint.includes('/comments?')) return comments;
+      if (endpoint.endsWith('/issues/comments/14')) return command;
       assert.ok(endpoint.endsWith('/contents/' + path + '?ref=' + ref));
       return { encoding: 'base64', size: 6, content: Buffer.from('design').toString('base64') };
     },
     post: async (_endpoint, { body }) => comments.push({ user: owner, body }),
-    review: async (job, data) => {
+    review: async (job, data, previous) => {
       assert.equal(data, 'design');
       assert.equal(job.prior.length, called.length);
+      assert.deepEqual(previous, called.map(actor => ({ actor, text: 'Result from ' + actor })));
       called.push(job.actor);
       return 'Result from ' + job.actor;
     },
-    save: async (_issue, job, result) => privateResults.push([job.actor, result])
+    save: async (_issue, job, result) => privateResults.push([job.actor, result]),
+    load: async (_issue, _job, actor) => privateResults.find(([reviewer]) => reviewer === actor)[1]
   };
   for (let run = 0; run < 3; run++) assert.equal(await processIssue(38, api), 'done');
   assert.equal(await processIssue(38, api), null);
@@ -52,11 +57,34 @@ test('one signal starts all three roles once, with prior feedback and a real ACK
   assert.equal(privateResults.length, 3);
 });
 
+test('an edit during a live review blocks publication and local save', async () => {
+  const comments = [command];
+  const result = await processIssue(38, {
+    get: async endpoint => {
+      if (endpoint.endsWith('/issues/38')) return { state: 'open' };
+      if (endpoint.includes('/comments?')) return comments;
+      if (endpoint.endsWith('/issues/comments/14')) {
+        return { ...command, updated_at: '2026-12-08T00:01:00Z' };
+      }
+      return { encoding: 'base64', size: 6, content: Buffer.from('design').toString('base64') };
+    },
+    post: async (_endpoint, { body }) => comments.push({ user: owner, body }),
+    review: async () => 'old result',
+    save: async () => assert.fail('an edited command must never save a result')
+  });
+  assert.equal(result, 'blocked');
+  assert.ok(comments.at(-1).body.includes('Lệnh đã được sửa'));
+  assert.equal(comments.some(c => c.body.includes('ACK / DONE')), false);
+});
+
 test('the worker receives only the operating-system environment allowlist', () => {
   assert.deepEqual(childEnvironment({
     Path: 'C:/Windows', USERPROFILE: 'C:/Users/example',
     GITHUB_TOKEN: 'fake', OPENAI_API_KEY: 'fake', CUSTOM_SECRET: 'fake'
   }), { Path: 'C:/Windows', USERPROFILE: 'C:/Users/example' });
+  assert.deepEqual(childEnvironment({ CODEX_HOME: 'D:/Example', GITHUB_TOKEN: 'fake' }, 'codex'),
+    { CODEX_HOME: 'D:/Example' });
+  assert.deepEqual(childEnvironment({ CODEX_HOME: 'D:/Example' }, 'gemini'), {});
 });
 
 test('a second invocation cannot claim an issue before the first releases its lock', async () => {
