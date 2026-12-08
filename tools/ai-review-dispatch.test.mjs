@@ -20,16 +20,18 @@ test('only the owner can dispatch an exact, pinned, bounded design-file request'
 });
 
 test('a run does not advance while the previous reviewer is active or blocked', () => {
-  const started = { user: owner, body: '<!-- tvxd-review:14:gemini:started -->', created_at: '2026-12-08T00:00:00Z' };
+  const started = { user: owner, body: '<!-- tvxd-review:14:gemini:started -->\n**GEMINI · STARTED**\n\nREF `' + ref + '` · `' + path + '`', created_at: '2026-12-08T00:00:00Z' };
   assert.equal(nextReview([command, started], Date.parse(started.created_at) + 60_000), null);
   assert.equal(nextReview([command, started], Date.parse(started.created_at) + 13 * 60_000).timedOut, true);
   assert.equal(nextReview([command, { ...started, body: started.body.replace('started', 'blocked') }]), null);
 });
 
 test('only the real Actions bot identity can advance a published handoff', () => {
-  const marker = { body: '<!-- tvxd-review:14:gemini:done -->' };
+  const marker = { body: '<!-- tvxd-review:14:gemini:done -->\n**GEMINI · ACK / DONE**\n\nREF `' + ref + '` · `' + path + '`' };
   assert.equal(nextReview([command, { ...marker, user: { login: 'someone', type: 'Bot' } }]).actor, 'gemini');
   assert.equal(nextReview([command, { ...marker, user: { login: 'github-actions[bot]', type: 'Bot' } }]).actor, 'codex');
+  assert.equal(nextReview([command, { body: marker.body.replace(ref, 'b'.repeat(40)),
+    user: { login: 'github-actions[bot]', type: 'Bot' } }]).actor, 'gemini');
 });
 
 test('one signal starts all three roles once, with prior feedback and a real ACK on each', async () => {

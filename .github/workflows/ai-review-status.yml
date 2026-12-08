@@ -48,6 +48,9 @@ jobs:
           const lines = body.split('\n');
           const stamp = pattern.exec(lines[0]);
           if (!stamp || lines.length !== 6 || lines[2] !== '' || lines[4] !== '') throw Error('Invalid status format');
+          if (!/^REF `[a-f0-9]{40}` · `DOCS\/tasks\/TASK-\d{4,}[a-z0-9.-]*\.md`$/.test(lines[3])) {
+            throw Error('Invalid status REF');
+          }
           const [, requestId, actor, state] = stamp;
           const messages = {
             started: ['Đã nhận lệnh. Đang gọi CLI và chờ xác nhận.'],
