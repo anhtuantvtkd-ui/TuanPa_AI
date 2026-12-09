@@ -177,6 +177,24 @@ namespace Tvxd.Meps
             DeviceHeightsDialog033.Attach(host);
             AttachPipeCatalogSync(host);
             BdgklZones042.Attach(FindFirstTabControl(form));
+            FloorsHostBridge034.AddTopBarButton(host, "btnBklSplitView050", "XEM TRƯỚC & XUẤT BKL",
+                FloorsHostBridge034.Navy900, delegate { OpenPreviewFromFloorsHost(host); });
+        }
+
+        private static void OpenPreviewFromFloorsHost(FloorsUi054 host)
+        {
+            if (host == null) return;
+            Floors054 copy;
+            int floorIdx;
+            string roomId;
+            if (!FloorsHostBridge034.CommitAndReadHost(host, out copy, out floorIdx, out roomId) || copy == null)
+                return;
+            Floors054 saved = BdgklSplitView050.ShowModalWithResult(copy);
+            if (saved != null)
+            {
+                FloorsHostBridge034.ApplyHostResult(host, saved, floorIdx, roomId,
+                    "ĐÃ ĐỒNG BỘ & LƯU INPUT TỪ XEM TRƯỚC BKL VÀO DWG.");
+            }
         }
 
         public static List<PipeRule057> LoadCatalogPipeRules(string catalogPath)
@@ -330,7 +348,7 @@ namespace Tvxd.Meps
             return rules;
         }
 
-        private static string ResolveCatalogPath()
+        internal static string ResolveCatalogPath()
         {
             string directory = Path.GetDirectoryName(typeof(BdgklInputTab).Assembly.Location);
             string cand = string.IsNullOrEmpty(directory) ? null : Path.Combine(directory, CatalogFile);
@@ -504,6 +522,9 @@ namespace Tvxd.Meps
 
         [CommandMethod("MEPS_BKL_ZONE_VISIBLE")]
         public static void ToggleZones() { BdgklZones042.Toggle(); }
+
+        [CommandMethod("MEPS_BKL_PREVIEW", CommandFlags.Modal | CommandFlags.NoUndoMarker)]
+        public static void OpenSplitViewPreview() { BdgklSplitView050.ShowModal(); }
 
         [CommandMethod("MEPS_BDGKL_TAB")]
         public static void ShowInput()

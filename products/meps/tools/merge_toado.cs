@@ -154,6 +154,28 @@ class MergeMeps {
         while (!bdgklLines[bdgklAttributeEnd].Split(new[] { "//" }, StringSplitOptions.None)[0].Contains(" )"))
             bdgklAttributeEnd++;
 
+        var extraAssemblyExterns = new StringBuilder();
+        var knownExterns = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal) {
+            "mscorlib", "System.Windows.Forms", "Acdbmgd", "accoremgd", "System", "System.Core",
+            "System.Drawing", "System.Web.Extensions", "System.IO.Compression", "System.Xml",
+            "Meps.SheetSet.Interop", "Acmgd", "Microsoft.CSharp", "WindowsBase", "TVXD.Meps"
+        };
+        for (int i = 0; i < bdgklAssembly; i++) {
+            string trimmed = bdgklLines[i].Trim();
+            if (trimmed.StartsWith(".assembly extern ", StringComparison.Ordinal)) {
+                string asmName = trimmed.Substring(".assembly extern ".Length).Trim().Trim('\'');
+                int braceEnd = i;
+                while (braceEnd < bdgklAssembly && !bdgklLines[braceEnd].Trim().StartsWith("}", StringComparison.Ordinal))
+                    braceEnd++;
+                if (!knownExterns.Contains(asmName)) {
+                    knownExterns.Add(asmName);
+                    for (int k = i; k <= braceEnd; k++)
+                        extraAssemblyExterns.AppendLine(bdgklLines[k]);
+                }
+                i = braceEnd;
+            }
+        }
+
         // Byte replacements for Palette uppercase title and button name
         // 1. "Triển khai và thống kê" -> "TRIỂN KHAI VÀ THỐNG KÊ"
         string origTitle1 = "54 00 72 00 69 00 C3 1E 6E 00 20 00 6B 00 68 00";
@@ -660,6 +682,8 @@ class MergeMeps {
                 }
 
                 if (line.StartsWith(".assembly TVXD.Meps")) {
+                    if (extraAssemblyExterns.Length > 0)
+                        writer.Write(extraAssemblyExterns.ToString());
                     writer.WriteLine(line);
                     writer.WriteLine(reader.ReadLine());
                     for (int i = bdgklAttribute; i <= bdgklAttributeEnd; i++)

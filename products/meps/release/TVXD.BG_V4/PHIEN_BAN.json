@@ -1,7 +1,7 @@
-{
+﻿{
   "name": "TUVANXD.BG",
   "source_commit": "f73dbdf6c78692be9d891c0944f7c2f97a9b6164",
-  "dll_sha256":  "a6f4eefa73cfe0a684aea050916f8a77702093c5327c4f5b85402bbf931881f0",
+  "dll_sha256":  "60b598789480f4cfee778846fd2f3b45da9acde0840af4f20a6c097d9ee13d11",
   "dll_patch_20261208": "TASK-0049 R2 (Claude): layer thiet bi dien (E-DEN..E-SDNL-TB, E-COT) va HTKT (E-HT-*) chuyen 0.13 mm, tu nang layer 0.18 cu khi chen; bang HTKT (sourcePanel, HtktPanel080::Apply) gan 0.13; lenh MEPS_NET013 nang dinh nghia block MEPS cu va layer 0.18 len 0.13; DAYCHUAN tra lai CELWEIGHT. Va IL tu DLL goc 413148dac2a2d9f9269dafa1b85e66830b1bc18689a065ae0a4c8a0ae5ffeae2 bang tools/patch_v38_013.mjs.",
   "dll_patch_20261207": "TASK-0043 b1c00d3 tren nguon R5 codex/meps-v38-r5 60e5c0a: dat ky hieu HTKT khong kem bang/chu, gan nhan sau bang T-HTKTNHAN. IL chi khac DLL goc o 5 ham HTKT. DLL goc: d8021aaaeef3f2c1369ca1d61e9a9a505bf908b375fead8ca58560d9c4129326. TASK-0043 57c739c: 21 block HTKT con lai dat ten chuan E- (E-HTKT-*, E-DEN-COT-KEP-xM-LAP90), van nhan ban ve cu. DLL truoc: 82460ccde5f0ae5315d8f51517cecbe48eafb5177f7e664e414ee9650db8c96f",
   "installer_source_commit": "ed35da35ab71e1c69c5df998e4b3a32d579e9409",

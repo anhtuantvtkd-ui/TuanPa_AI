@@ -788,3 +788,20 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
   3. `Excel 16.0 (Build 19127)` `CalculateFullRebuild()`: `CHECKED_CELLS=172 BEFORE_AFTER_DIFFS=0` (`VERIFY_EXIT=0`).
   4. Chụp màn hình UI (`demo_optionA_tab1.png`, `demo_optionA_tab2.png`) và kiểm tra trực quan: hiển thị rõ ràng, không vỡ/chồng chéo.
 - **NEXT_ACTOR**: Chủ sở hữu Phùng Anh Tuấn (mở bản demo tương tác để duyệt giao diện & luồng tính trước khi tích hợp vào `TVXD.Meps.dll`) + Codex / Claude review.
+
+
+---
+
+## [2026-12-09 18:47] GEMINI (COORDINATOR + `meps_prod_writer`): TÍCH HỢP PHƯƠNG ÁN A VÀO `TVXD.Meps.dll` & KIỂM THỬ NATIVE AUTOCAD (`TASK-0050`)
+- **Tệp sản xuất mới / đã cập nhật**:
+  - `products/meps/src/Modules/BdgklSplitView050.cs`: Mô-đun Split-View (`BdgklSplitViewForm050`), quét tuyến thực tế (`BdgklCadAdapter050`: ưu tiên `BdgklCad034.ScanModel`, fallback quét polyline/line lớp dây + ranh phòng `TVXD_BKL_ZONE_042` + quy đổi `INSUNITS`), tính động (`BdgklCalculator050`), xuất Excel 5 sheet qua OpenXML kèm `AssemblyResolve` (`BdgklOpenXmlExporter050`), và lưu `Floors054` về DWG qua `FloorsCad054.Save`.
+  - `products/meps/src/Modules/BdgklInputTab.cs`: Đăng ký lệnh `[CommandMethod("MEPS_BKL_PREVIEW")]` và gắn nút `XEM TRƯỚC & XUẤT BKL` trên thanh đầu `FloorsUi054`.
+  - `products/meps/tools/build_v4.cmd`, `merge_toado.cs`, `update_v4.cs`: Bổ sung `BdgklSplitView050.cs`, copy `.assembly extern` OpenXML vào `meps_final.il`, đóng gói kèm `DocumentFormat.OpenXml.dll` & `DocumentFormat.OpenXml.Framework.dll` trong `products/meps/release/TVXD.BG_V4/MEPS060/`.
+- **Kết quả Build & Kiểm chứng thật**:
+  1. `build_v4.cmd`: `BUILD V4 COMPLETED SUCCESSFULLY`, `TVXD.Meps.dll` SHA-256 `60b598789480f4cfee778846fd2f3b45da9acde0840af4f20a6c097d9ee13d11`.
+  2. `SHA256SUMS.json`: `checked=298 expected=298 unlisted=0 mismatch=0`.
+  3. **AutoCAD 2021 Native (`accoreconsole.exe` + `NETLOAD TVXD.Meps.dll` mới) trên bản sao `CAP DIEN DL QUE VO.dwg`**:
+     - `CMD_MEPS_BKL_PREVIEW_REGISTERED=True`
+     - Ca 1 (DWG gốc chưa cài `Floors054`): `PASS=0 CHECK=0 MISSING=500 TOTAL=0.00 OPENXML_ERRORS=0 ROUTES=500` (không tự điền 0 khi thiếu cao độ; `Excel 16.0`: `CHECKED_CELLS=49 BEFORE_AFTER_DIFFS=0`).
+     - Ca 2 (sau `FloorsCad054.Save` gán trần `4.0m` & cao độ thiết bị): `PASS=500 CHECK=0 MISSING=0 TOTAL=9173.64 OPENXML_ERRORS=0 ROUTES=500` (`Excel 16.0`: `CHECKED_CELLS=408 BEFORE_AFTER_DIFFS=0`).
+- **NEXT_ACTOR**: Chủ sở hữu Phùng Anh Tuấn (xác nhận để đóng gói bản `42. TVXD.BG V39` vào `D:\OneDrive\TuanPa_AI\OUTPUT\`) + Codex / Claude review.

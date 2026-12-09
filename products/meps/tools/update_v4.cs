@@ -78,7 +78,9 @@ class FixV4Checksums {
         foreach (string asset in new[] {
             "MEPS060/BDGKL_DANH_MUC_PVC.tsv",
             "MEPS060/MEPSA1SCAN.lsp",
-            "MEPS060/Export-BdgklTemplate.ps1"
+            "MEPS060/Export-BdgklTemplate.ps1",
+            "MEPS060/DocumentFormat.OpenXml.dll",
+            "MEPS060/DocumentFormat.OpenXml.Framework.dll"
         }) {
             if (entries.Exists(entry => entry.StartsWith("{\"path\":\"" + asset + "\"", StringComparison.Ordinal)))
                 continue;
