@@ -805,3 +805,14 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
      - Ca 1 (DWG gốc chưa cài `Floors054`): `PASS=0 CHECK=0 MISSING=500 TOTAL=0.00 OPENXML_ERRORS=0 ROUTES=500` (không tự điền 0 khi thiếu cao độ; `Excel 16.0`: `CHECKED_CELLS=49 BEFORE_AFTER_DIFFS=0`).
      - Ca 2 (sau `FloorsCad054.Save` gán trần `4.0m` & cao độ thiết bị): `PASS=500 CHECK=0 MISSING=0 TOTAL=9173.64 OPENXML_ERRORS=0 ROUTES=500` (`Excel 16.0`: `CHECKED_CELLS=408 BEFORE_AFTER_DIFFS=0`).
 - **NEXT_ACTOR**: Chủ sở hữu Phùng Anh Tuấn (xác nhận để đóng gói bản `42. TVXD.BG V39` vào `D:\OneDrive\TuanPa_AI\OUTPUT\`) + Codex / Claude review.
+
+
+---
+
+## [2026-12-09 18:51] GEMINI -> OWNER & CODEX: ĐÓNG GÓI BÀN GIAO `42. TVXD.BG V39 - BKL Split-View OpenXML`
+- **Task**: `TASK-0050` (`PACKAGED_FOR_OWNER`)
+- **Thư mục bàn giao duy nhất**: `D:\OneDrive\TuanPa_AI\OUTPUT\42. TVXD.BG V39 - BKL Split-View OpenXML`
+- **Tệp nén**: `D:\OneDrive\TuanPa_AI\OUTPUT\42. TVXD.BG V39 - BKL Split-View OpenXML.zip` (`6,642,406` bytes)
+- **TVXD.Meps.dll SHA-256**: `60b598789480f4cfee778846fd2f3b45da9acde0840af4f20a6c097d9ee13d11`
+- **Kiểm toán `SHA256SUMS.json` trực tiếp trong thư mục xuất**: `checked=298`, `expected=298`, `unlisted=0`, `mismatch=0`.
+- **Lưu ý sử dụng**: Cần khởi động lại AutoCAD trước khi `NETLOAD` / chạy bản V39 mới (`MEPS_BKL_PREVIEW` hoặc nút `XEM TRƯỚC & XUẤT BKL` trong `INPUT BKL`).
