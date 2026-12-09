@@ -156,27 +156,35 @@ namespace OpenXmlSpikeTask0050
         }
 
         // Style indices:
-        // 0 = Normal left, 1 = Title bold 13pt, 2 = Header bold centered wrap + fill + border,
-        // 3 = Section bold + light fill + border, 4 = Data text + border, 5 = Data center + border,
-        // 6 = Data number 0.00 + border, 7 = Data int 0 + border, 8 = Warn (CHECK/MISSING_DATA) bold + amber fill + border
+        // 0  = Normal 9.5pt, 1 = Title bold 12pt, 2 = Header Navy 9pt, 3 = Section bold + soft blue fill,
+        // 4  = Data text 9.5pt + border, 5 = Data center 9.5pt + border, 6 = Data formula num 0.00 + border,
+        // 7  = Data int 0 + border, 8 = Warn (CHECK/MISSING_DATA) amber + border,
+        // 9  = Header Wire Teal 9pt, 10 = Header Pipe Hidden Green 9pt, 11 = Header Pipe Exposed Gold 9pt,
+        // 12 = Input blue center 9.5pt + border, 13 = Input blue num 0.00 + border, 14 = Status PASS green + border
         static Stylesheet BuildStylesheet()
         {
             var numFmts = new NumberingFormats(
                 new NumberingFormat { NumberFormatId = 164U, FormatCode = "0.00" }
             );
             var fonts = new Fonts(
-                new Font(new FontSize { Val = 11 }, new FontName { Val = "Times New Roman" }),
-                new Font(new Bold(), new FontSize { Val = 13 }, new Color { Rgb = "FF1F4E78" }, new FontName { Val = "Times New Roman" }),
-                new Font(new Bold(), new FontSize { Val = 10 }, new Color { Rgb = "FFFFFFFF" }, new FontName { Val = "Times New Roman" }),
-                new Font(new Bold(), new FontSize { Val = 11 }, new Color { Rgb = "FF1F4E78" }, new FontName { Val = "Times New Roman" }),
-                new Font(new Bold(), new FontSize { Val = 10 }, new Color { Rgb = "FF9C0006" }, new FontName { Val = "Times New Roman" })
+                new Font(new FontSize { Val = 9.5 }, new FontName { Val = "Times New Roman" }),
+                new Font(new Bold(), new FontSize { Val = 12 }, new Color { Rgb = "FF1F4E78" }, new FontName { Val = "Times New Roman" }),
+                new Font(new Bold(), new FontSize { Val = 9 }, new Color { Rgb = "FFFFFFFF" }, new FontName { Val = "Times New Roman" }),
+                new Font(new Bold(), new FontSize { Val = 9.5 }, new Color { Rgb = "FF1F4E78" }, new FontName { Val = "Times New Roman" }),
+                new Font(new Bold(), new FontSize { Val = 9 }, new Color { Rgb = "FF9C0006" }, new FontName { Val = "Times New Roman" }),
+                new Font(new FontSize { Val = 9.5 }, new Color { Rgb = "FF0055AA" }, new FontName { Val = "Times New Roman" }),
+                new Font(new Bold(), new FontSize { Val = 9 }, new Color { Rgb = "FF276221" }, new FontName { Val = "Times New Roman" })
             );
             var fills = new Fills(
                 new Fill(new PatternFill { PatternType = PatternValues.None }),
                 new Fill(new PatternFill { PatternType = PatternValues.Gray125 }),
                 new Fill(new PatternFill(new ForegroundColor { Rgb = "FF1F4E78" }) { PatternType = PatternValues.Solid }),
                 new Fill(new PatternFill(new ForegroundColor { Rgb = "FFD9E1F2" }) { PatternType = PatternValues.Solid }),
-                new Fill(new PatternFill(new ForegroundColor { Rgb = "FFFFF2CC" }) { PatternType = PatternValues.Solid })
+                new Fill(new PatternFill(new ForegroundColor { Rgb = "FFFFF2CC" }) { PatternType = PatternValues.Solid }),
+                new Fill(new PatternFill(new ForegroundColor { Rgb = "FF186677" }) { PatternType = PatternValues.Solid }),
+                new Fill(new PatternFill(new ForegroundColor { Rgb = "FF2E6B4E" }) { PatternType = PatternValues.Solid }),
+                new Fill(new PatternFill(new ForegroundColor { Rgb = "FF8C6200" }) { PatternType = PatternValues.Solid }),
+                new Fill(new PatternFill(new ForegroundColor { Rgb = "FFE2EFDA" }) { PatternType = PatternValues.Solid })
             );
             var thinSide = new BorderStyleValues?(BorderStyleValues.Thin);
             var thinColor = new Color { Rgb = "FFBFBFBF" };
@@ -209,6 +217,18 @@ namespace OpenXmlSpikeTask0050
                 new CellFormat { NumberFormatId = 1U, FontId = 0U, FillId = 0U, BorderId = 1U, FormatId = 0U, ApplyNumberFormat = true, ApplyFont = true, ApplyBorder = true, ApplyAlignment = true,
                     Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center } },
                 new CellFormat { NumberFormatId = 0U, FontId = 4U, FillId = 4U, BorderId = 1U, FormatId = 0U, ApplyFont = true, ApplyFill = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center } },
+                new CellFormat { NumberFormatId = 0U, FontId = 2U, FillId = 5U, BorderId = 1U, FormatId = 0U, ApplyFont = true, ApplyFill = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center, WrapText = true } },
+                new CellFormat { NumberFormatId = 0U, FontId = 2U, FillId = 6U, BorderId = 1U, FormatId = 0U, ApplyFont = true, ApplyFill = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center, WrapText = true } },
+                new CellFormat { NumberFormatId = 0U, FontId = 2U, FillId = 7U, BorderId = 1U, FormatId = 0U, ApplyFont = true, ApplyFill = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center, WrapText = true } },
+                new CellFormat { NumberFormatId = 0U, FontId = 5U, FillId = 0U, BorderId = 1U, FormatId = 0U, ApplyFont = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center } },
+                new CellFormat { NumberFormatId = 164U, FontId = 5U, FillId = 0U, BorderId = 1U, FormatId = 0U, ApplyNumberFormat = true, ApplyFont = true, ApplyBorder = true, ApplyAlignment = true,
+                    Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Right, Vertical = VerticalAlignmentValues.Center } },
+                new CellFormat { NumberFormatId = 0U, FontId = 6U, FillId = 8U, BorderId = 1U, FormatId = 0U, ApplyFont = true, ApplyFill = true, ApplyBorder = true, ApplyAlignment = true,
                     Alignment = new Alignment { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center } }
             );
             var cellStyles = new CellStyles(
@@ -384,9 +404,13 @@ namespace OpenXmlSpikeTask0050
                 "P","Q","R","S","T","U","V","W","X","Y","Z","AA","AB","AC","AD","AE","AF","AG",
                 "AH","AI","AJ","AK"
             };
-            for (int i = 0; i < h10.Length; i++) SetText(r10, c10[i], h10[i], 2);
+            for (int i = 0; i < h10.Length; i++)
+            {
+                uint hs = (i >= 15 && i <= 19) ? 9U : (i >= 25 && i <= 28) ? 10U : (i >= 29 && i <= 32) ? 11U : 2U;
+                SetText(r10, c10[i], h10[i], hs);
+            }
 
-            var r11 = EnsureRow(d, 11, 22);
+            var r11 = EnsureRow(d, 11, 20);
             var sub11 = new Dictionary<string, string> {
                 {"P","2x10+E10"},{"Q","2x6+E6"},{"R","2x4+E4"},{"S","2x2.5+E2.5"},{"T","2x1.5"},
                 {"Z","D32"},{"AA","D25"},{"AB","D20"},{"AC","D16"},
@@ -394,8 +418,9 @@ namespace OpenXmlSpikeTask0050
             };
             for (int i = 0; i < c10.Length; i++)
             {
+                uint hs = (i >= 15 && i <= 19) ? 9U : (i >= 25 && i <= 28) ? 10U : (i >= 29 && i <= 32) ? 11U : 2U;
                 string txt = sub11.ContainsKey(c10[i]) ? sub11[c10[i]] : "";
-                SetText(r11, c10[i], txt, 2);
+                SetText(r11, c10[i], txt, hs);
             }
 
             foreach (var m in new[] { "A10:A11","B10:B11","C10:C11","D10:D11","E10:E11","F10:F11","G10:G11","H10:H11","I10:I11","J10:J11","K10:K11","L10:L11","M10:M11","N10:N11","O10:O11","P10:T10","U10:U11","V10:V11","W10:W11","X10:X11","Y10:Y11","Z10:AC10","AD10:AG10","AH10:AH11","AI10:AI11","AJ10:AJ11","AK10:AK11" })
@@ -405,13 +430,13 @@ namespace OpenXmlSpikeTask0050
             {
                 var c = rows[idx];
                 uint n = (uint)(15 + idx);
-                var r = EnsureRow(d, n, 22);
+                var r = EnsureRow(d, n, 19);
                 SetNum(r, "A", idx + 1, 7);
                 SetText(r, "B", c.ItemDesc, 4);
-                SetText(r, "C", c.StartCode, 5);
-                SetText(r, "D", c.EndCode, 5);
-                SetText(r, "E", c.Mode, 5);
-                if (c.HorizontalM.HasValue) SetNum(r, "F", c.HorizontalM.Value); else SetText(r, "F", "", 4);
+                SetText(r, "C", c.StartCode, 12);
+                SetText(r, "D", c.EndCode, 12);
+                SetText(r, "E", c.Mode, 12);
+                if (c.HorizontalM.HasValue) SetNum(r, "F", c.HorizontalM.Value, 13); else SetText(r, "F", "", 4);
                 if (c.CeilingM.HasValue) SetNum(r, "G", c.CeilingM.Value); else SetText(r, "G", "", 4);
                 if (c.StartHeightM.HasValue) SetNum(r, "H", c.StartHeightM.Value); else SetText(r, "H", "", 4);
                 if (c.EndHeightM.HasValue) SetNum(r, "I", c.EndHeightM.Value); else SetText(r, "I", "", 4);
@@ -493,7 +518,7 @@ namespace OpenXmlSpikeTask0050
                 string ahFormula = string.Format(
                     "IF(OR(C{0}=\"\",D{0}=\"\",E{0}=\"\",F{0}=\"\",O{0}=\"\",H{0}=\"\",I{0}=\"\",AND(E{0}=\"TRẦN\",G{0}=\"\")),\"MISSING_DATA\"," +
                     "IF(OR(X{0}<0,Y{0}<0,AND(K{0}<>\"\",AK{0}=1)),\"CHECK\",\"PASS\"))", n);
-                SetFormulaText(r, "AH", ahFormula, c.Status, c.Status == "PASS" ? 5U : 8U);
+                SetFormulaText(r, "AH", ahFormula, c.Status, c.Status == "PASS" ? 14U : 8U);
                 SetNum(r, "AI", jCs);
                 SetText(r, "AJ", c.Note ?? (c.KManual.HasValue ? ("delta=" + Num(jExcel - jCs)) : ""), 4);
                 SetNum(r, "AK", c.AkCount, 7);

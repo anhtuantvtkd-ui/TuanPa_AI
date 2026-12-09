@@ -773,3 +773,18 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
   1. `OpenXmlValidator(Office2016)`: `OPENXML_ERRORS=0`, `SPIKE_STATUS=PASS`.
   2. Mở trực tiếp bằng `Excel 16.0 (Build 19127)` & chạy `CalculateFullRebuild()`: `BEFORE_AFTER_DIFFS=0` (không lỗi sửa tệp; giá trị cached khi mở khớp 100% sau tính lại: `R16 J=2.8/N=8.8/PASS`, `R24 J=7.6/N=31.6/PASS`, `R26 J=3.4/CHECK`, `MISS=MISSING_DATA`, `ĐN.TX J=8.4/S=20.9`, `THKL` chỉ cộng dòng `PASS`).
 - **NEXT_ACTOR**: Codex / Claude / Chủ sở hữu (review bài thử OpenXML trước khi tích hợp vào `TVXD.Meps.dll`).
+
+
+---
+
+## [2026-12-09 18:27] GEMINI (COORDINATOR + WRITER SUBAGENT): HOÀN TẤT BẢN DEMO WINFORMS SPLIT-VIEW PHƯƠNG ÁN A (`TASK-0050`)
+- **Tệp mã nguồn mới**: `products/meps/test/DemoBdgklSplitView050.cs` (C# 5 / `.NET 4.x`, chưa đụng `TVXD.Meps.dll` sản xuất; đồng bộ kèm bản chỉnh font 9.5pt/màu nhóm của `products/meps/test/OpenXmlSpikeTask0050.cs`).
+- **Chức năng chính**:
+  - Khung trên (`TabControl`): nhúng trực tiếp `ElevationSectionPanel035` (`MẶT CẮT TẦNG`) và `DeviceHeightsPanel033` (`CAO ĐỘ THIẾT BỊ`) gắn vào `Floors054`, tự đồng bộ hai chiều qua `Floors054.Encode()` mỗi 300ms và khi chuyển tab.
+  - Khung dưới (`BufferedDataGridView` + action bar): 4 tab xem trước (`BDGKL`, `ĐN.TX`, `NĐP.TX`, `THKL`), header 2 tầng tô màu theo nhóm (`Navy`, `Teal`, `Green`, `Gold/Amber`), chữ xanh cho ô INPUT, nhãn `PASS`/`CHECK`/`MISSING_DATA`, chỉnh được `Đầu tủ NĐP (m)`, có nút `XUẤT EXCEL (.XLSX)` xuất trực tiếp công thức thật qua OpenXML (đủ 5 sheet `DM.DIEM`, `BDGKL`, `ĐN.TX`, `NĐP.TX`, `THKL`, bỏ bảng tra `Q4:V5`, mỗi điều hòa 1 ống riêng `U=V=0`, `THKL` chỉ cộng dòng `PASS`).
+- **Bằng chứng kiểm chứng (Coordinator/Verifier độc lập)**:
+  1. `DemoBdgklSplitView050.exe --self-test`: `INITIAL_COUNTS PASS=9 CHECK=1 MISSING=1 THKL_TOTAL=358.00` → gán cao độ `ĐIỀU HÒA` cho `P101` (`3.0m`) → `AFTER_AC_P101 PASS=10 CHECK=1 MISSING=0 THKL_TOTAL=387.10 DELTA=29.10` → `SELF_TEST=PASS`.
+  2. `DemoBdgklSplitView050.exe --export`: `OPENXML_ERRORS=0` (`OpenXmlValidator(Office2016)`).
+  3. `Excel 16.0 (Build 19127)` `CalculateFullRebuild()`: `CHECKED_CELLS=172 BEFORE_AFTER_DIFFS=0` (`VERIFY_EXIT=0`).
+  4. Chụp màn hình UI (`demo_optionA_tab1.png`, `demo_optionA_tab2.png`) và kiểm tra trực quan: hiển thị rõ ràng, không vỡ/chồng chéo.
+- **NEXT_ACTOR**: Chủ sở hữu Phùng Anh Tuấn (mở bản demo tương tác để duyệt giao diện & luồng tính trước khi tích hợp vào `TVXD.Meps.dll`) + Codex / Claude review.
