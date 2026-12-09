@@ -1,0 +1,85 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0051",
+  "title": "Thêm tỷ lệ 1/180 cho lệnh dàn trang T-CK và đồng bộ T-TKI",
+  "status": "IMPLEMENTING",
+  "module": "cad",
+  "risk": "medium",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Gemini (Gemini 4 Neon Medium)",
+  "reviewer": "Codex (gpt-6.2-sol)",
+  "base_commit": "d50e582b90b744aa8c588ad7e3d6067a189a5f46",
+  "branch": "task/TASK-0051-layout030-scale-180",
+  "scope": [
+    "Thêm tỷ lệ 1/180 vào danh sách tỷ lệ mm (*DT-TYLE*) và m (*DT-TYLE-M*) trong products/meps/release/TVXD.BG_V4/MEPS060/Layout030.lsp",
+    "Đảm bảo T-TKI tạo đủ bộ block mới (20 hệ mm + 9 hệ m = 29 block) và T-CK tự bổ sung block còn thiếu (kể cả trên bản vẽ cũ đã có bộ block trước đó) mà không xóa khung đã đặt, kèm cảnh báo nếu vẫn còn thiếu",
+    "Cập nhật SHA256SUMS.json và kiểm thử native AutoCAD 2021 cho T-TKI, T-CK, dt-doc-khung (T-DTL/T-DTM), T-STT"
+  ],
+  "out_of_scope": [
+    "Không đổi TVXD.Meps.dll hay danh sách 5 lệnh dàn trang trong Layout030.cs",
+    "Không tự đóng gói ra OUTPUT hoặc ghi đè cài đặt AutoCAD trước khi Chủ sở hữu duyệt"
+  ],
+  "sources": [
+    "Yêu cầu Chủ sở hữu Phùng Anh Tuấn (2026-12-09): thêm tỷ lệ 1/180 trong lệnh T-CK thanh dàn trang và xử lý phần ảnh hưởng đến T-TKI",
+    "products/meps/release/TVXD.BG_V4/MEPS060/Layout030.lsp"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "Trên bản vẽ mới trong AutoCAD 2021, T-TKI tạo đủ 29 block (20 hệ mm + 9 hệ m), gồm KHUNG-IN-A3-0180 (62100 x 51660 mm, TY_LE=180) và KHUNG-IN-A3-M0180 (62.10 x 51.66 m, TY_LE=180).",
+    "Trên bản vẽ cũ chỉ có bộ block cũ (thiếu 1/180), dt-thieu-block-p trả về T và cơ chế bổ sung của T-CK / T-TKI (Khong) chỉ tạo đúng 2 block còn thiếu mà không xóa khung hiện hữu; nếu tạo thất bại sẽ in cảnh báo rõ.",
+    "dt-ds-tyle liệt kê đủ (180 . T) và (180 . nil) đúng thứ tự tăng dần; dt-doc-khung (T-DTL/T-DTM) đọc đúng n=180, hs=180.0/0.18; tvxd30-tach-ten (T-STT) nhận diện đúng cả 2 block.",
+    "SHA256SUMS.json cập nhật khớp 100% (Unlisted=0, Mismatch=0) và workflow:check không báo lỗi TASK-0051."
+  ],
+  "required_checks": [
+    "native_layout030_180",
+    "manifest_sha256_audit",
+    "workflow_check",
+    "independent_review"
+  ],
+  "evidence": [
+    {
+      "check": "native_layout030_180",
+      "status": "PASS",
+      "reference": "products/meps/test/test_layout030_180.lsp",
+      "summary": "AutoCAD 2021 desktop on blank fixtures Drawing1.dwg & Drawing2.dwg (closed without saving): DT_TYLE_LEN=20, DT_TYLE_M_LEN=9, CREATED_FULL=29, W_0180=62100.00 mm, W_M0180=62.1000 m, ORDER_M=PASS, ORDER_MM=PASS, INS_180=PASS (TY_LE=180, SO_TO=02), dt-doc-khung DTL_MM_N=180 HS=180.0000 MVIEW=0.0056 & DTL_M_N=180 HS=0.1800 MVIEW=5.5556, STT_MM=(180), STT_M=(180 . T), old drawing sync SYNC_CREATED=2 PRESERVED=1, REBUILD_ALL=29."
+    },
+    {
+      "check": "manifest_sha256_audit",
+      "status": "PASS",
+      "reference": "products/meps/release/TVXD.BG_V4/SHA256SUMS.json",
+      "summary": "Updated MEPS060/Layout030.lsp SHA256 to 02dc75001c57d72fe2bf96eb0a06475cd5c4122077d005b543606b1a8bfa0a10 via update_v4.cs (298 items, 1 hash updated; Unlisted=0, Mismatch=0)."
+    },
+    {
+      "check": "independent_review",
+      "status": "PASS",
+      "reference": "Codex gpt-6.2-sol session 01a25b26-a3d5-7de2-aefe-78fc76f6a746",
+      "summary": "Codex gpt-6.2-sol verified 1/180 geometry and T-TKI (29 blocks), raised 2 concerns (warn when sync fails to create missing blocks; add direct evidence for T-DTL/T-DTM/T-STT). Both resolved: warning added in c:T-CK and dt-doc-khung + tvxd30-tach-ten verified PASS in AutoCAD 2021."
+    }
+  ],
+  "review": {
+    "reviewer": "Codex (gpt-6.2-sol)",
+    "status": "CONCERN_ADDRESSED",
+    "summary": "Đã xử lý 2 lưu ý từ review độc lập: thêm cảnh báo khi T-CK không bổ sung được hết block thiếu và bổ sung kiểm chứng native dt-doc-khung (T-DTL/T-DTM) + tvxd30-tach-ten (T-STT) cho 1/180."
+  },
+  "approval": {
+    "approver": "Phùng Anh Tuấn",
+    "status": "PACKAGED_BY_OWNER_REQUEST",
+    "note": "Chủ sở hữu yêu cầu đóng gói bản 43. TVXD.BG V40 - Dan trang T-CK 1-180 (2026-12-09 21:31)."
+  },
+  "release": {
+    "version": "43. TVXD.BG V40 - Dan trang T-CK 1-180",
+    "output_dir": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\43. TVXD.BG V40 - Dan trang T-CK 1-180",
+    "zip_path": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\43. TVXD.BG V40 - Dan trang T-CK 1-180.zip",
+    "zip_bytes": 6618069,
+    "dll_sha256": "60b598789480f4cfee778846fd2f3b45da9acde0840af4f20a6c097d9ee13d11",
+    "layout030_sha256": "02dc75001c57d72fe2bf96eb0a06475cd5c4122077d005b543606b1a8bfa0a10",
+    "manifest_audit": "checked=298 expected=298 missing=0 mismatch=0 unlisted=0"
+  },
+  "checkpoint": {
+    "next_actor": "Owner (Phùng Anh Tuấn)",
+    "base_commit": "d50e582b90b744aa8c588ad7e3d6067a189a5f46",
+    "branch": "task/TASK-0051-layout030-scale-180",
+    "layout030_sha256": "02dc75001c57d72fe2bf96eb0a06475cd5c4122077d005b543606b1a8bfa0a10",
+    "packaged_output": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\43. TVXD.BG V40 - Dan trang T-CK 1-180"
+  }
+}

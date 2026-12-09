@@ -31,6 +31,7 @@
 ;;;     Dong khong co chu "(m)" giu nguyen nhu cu, danh cho ban ve he mm.
 ;;;     Doi chieu nhanh cho he met:
 ;;;        1:100  khung  34.50 x  28.70 m   mview 10
+;;;        1:180  khung  62.10 x  51.66 m   mview 5.5556
 ;;;        1:200  khung  69.00 x  57.40 m   mview 5
 ;;;        1:250  khung  86.25 x  71.75 m   mview 4
 ;;;        1:400  khung 138.00 x 114.80 m   mview 2.5
@@ -125,11 +126,11 @@
                                       ; doi nil thanh T.
 (setq *DT-CHIEUTW*  nil)              ; chieu xoay view, lisp tu do o to dau tien
 (setq *DT-TYLE*
-  '(5 10 15 20 25 30 40 50 60 75 80 100 125 150 175 200 250 500 1000))
+  '(5 10 15 20 25 30 40 50 60 75 80 100 125 150 175 180 200 250 500 1000))
 ;; Ty le cho ban ve ve theo HE MET tren model. So dien vao van la MAU SO ty le
 ;; that, lisp tu chia 1000 khi dung block. Block sinh ra mang them chu M trong
 ;; ten, vi du 1:500 he m thanh KHUNG-IN-A3-M0500, nen khong de len bo mm.
-(setq *DT-TYLE-M* '(100 200 250 400 500 750 1000 2000))
+(setq *DT-TYLE-M* '(100 180 200 250 400 500 750 1000 2000))
 (setq *DT-DAUM*   "M")                ; dau danh cho block he met trong ten block
 ;;; -------------------------------------------------------------------------
 
@@ -557,6 +558,15 @@
       (if lst (entmake '((0 . "SEQEND") (100 . "AcDbEntity") (8 . "0"))))
       T)))
 
+;;; --- Kiem tra con thieu block ty le nao trong cau hinh khong -------------
+(defun dt-thieu-block-p ( / res)
+  (setq res nil)
+  (foreach n *DT-TYLE*
+    (if (not (tblsearch "BLOCK" (dt-ten-block (cons n nil)))) (setq res T)))
+  (foreach n *DT-TYLE-M*
+    (if (not (tblsearch "BLOCK" (dt-ten-block (cons n T)))) (setq res T)))
+  res)
+
 (defun c:T-CK ( / ds vt r ins nm hs soto tento dem clayer0 *error*)
   (defun *error* (m)
     (dt-ao-xoa)
@@ -567,10 +577,15 @@
   ;; do o trong khung ten roi dong bo bo block cho khop
   (dt-dong-bo)
   ;; thieu block thi tu tao, khong bat nguoi dung go T-TKI
-  (if (null (dt-ds-tyle))
-    (progn
-      (princ "\n>> Ban ve chua co block khung vung in, dang tao...")
-      (princ (strcat "\n>> Xong " (itoa (dt-tao-bo-block nil)) " block."))))
+  (cond
+    ((null (dt-ds-tyle))
+     (princ "\n>> Ban ve chua co block khung vung in, dang tao...")
+     (princ (strcat "\n>> Xong " (itoa (dt-tao-bo-block nil)) " block.")))
+    ((dt-thieu-block-p)
+     (princ "\n>> Bo sung block khung vung in con thieu...")
+     (princ (strcat "\n>> Da bo sung " (itoa (dt-tao-bo-block nil)) " block."))
+     (if (dt-thieu-block-p)
+       (princ "\n[CANH BAO] Chua bo sung duoc het block ty le con thieu; kiem tra kieu chu SO_TO hoac chay T-TKI."))))
 
   (setq ds (dt-ds-tyle))
   (if (null ds)

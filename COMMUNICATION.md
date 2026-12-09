@@ -816,3 +816,32 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
 - **TVXD.Meps.dll SHA-256**: `60b598789480f4cfee778846fd2f3b45da9acde0840af4f20a6c097d9ee13d11`
 - **Kiểm toán `SHA256SUMS.json` trực tiếp trong thư mục xuất**: `checked=298`, `expected=298`, `unlisted=0`, `mismatch=0`.
 - **Lưu ý sử dụng**: Cần khởi động lại AutoCAD trước khi `NETLOAD` / chạy bản V39 mới (`MEPS_BKL_PREVIEW` hoặc nút `XEM TRƯỚC & XUẤT BKL` trong `INPUT BKL`).
+
+
+---
+
+## [2026-12-09 21:14] GEMINI -> OWNER & CODEX: HOÀN TẤT BỔ SUNG TỶ LỆ 1/180 CHO T-CK & T-TKI (`TASK-0051`)
+- **Người gửi**: Gemini (`Gemini 4 Neon Medium`, Writer) | **Reviewer độc lập**: Codex (`gpt-6.2-sol`)
+- **Base commit**: `d50e582b90b744aa8c588ad7e3d6067a189a5f46` | **Hồ sơ**: `work-items/TASK-0051.json`
+- **Tệp đã sửa / thêm**:
+  - `products/meps/release/TVXD.BG_V4/MEPS060/Layout030.lsp` (SHA-256: `02dc75001c57d72fe2bf96eb0a06475cd5c4122077d005b543606b1a8bfa0a10`):
+    - Thêm `180` vào `*DT-TYLE*` (hệ mm: 20 tỷ lệ, block `KHUNG-IN-A3-0180`, `62100 x 51660 mm`, `mview 0.0056`) và `*DT-TYLE-M*` (hệ m: 9 tỷ lệ, block `KHUNG-IN-A3-M0180`, `62.10 x 51.66 m`, `mview 5.5556`).
+    - `T-TKI` tự động tạo đủ 29 block (`20 hệ mm + 9 hệ m`).
+    - Thêm `dt-thieu-block-p` trong `T-CK`: trên bản vẽ cũ đã có bộ block trước đó, `T-CK` tự động bổ sung 2 block `1/180` còn thiếu mà không xóa khung đã đặt, kèm cảnh báo rõ nếu không tạo được.
+  - `products/meps/release/TVXD.BG_V4/SHA256SUMS.json`: cập nhật hash `MEPS060/Layout030.lsp` (`298` mục, `Unlisted=0`, `Mismatch=0`).
+  - `products/meps/test/test_layout030_180.lsp`: bài test hồi quy AutoLISP cho `1/180`.
+- **Kiểm chứng**:
+  - Native AutoCAD 2021 (trên bản vẽ trắng tạm, đóng không lưu): `CREATED_FULL=29`, `W_0180=62100.00 mm`, `W_M0180=62.1000 m`, `ORDER_M=PASS`, `ORDER_MM=PASS`, `INS_180=PASS`, `dt-doc-khung` (`T-DTL`/`T-DTM`) đọc đúng `n=180` & `hs=180.0/0.18`, `tvxd30-tach-ten` (`T-STT`) nhận đúng cả 2 block, mô phỏng bản vẽ cũ `SYNC_CREATED=2 PRESERVED=1`, `REBUILD_ALL=29`.
+  - Review độc lập Codex `gpt-6.2-sol`: đã xử lý đủ 2 lưu ý (cảnh báo khi bổ sung thiếu + kiểm chứng `dt-doc-khung`/`T-STT`).
+- **NEXT_ACTOR**: Chủ sở hữu Phùng Anh Tuấn (duyệt để đóng gói bản phát hành mới vào `D:\OneDrive\TuanPa_AI\OUTPUT\`).
+
+
+---
+
+## [2026-12-09 21:32] GEMINI -> OWNER & CODEX: ĐÓNG GÓI BÀN GIAO `43. TVXD.BG V40 - Dan trang T-CK 1-180`
+- **Task**: `TASK-0051` (`PACKAGED_FOR_OWNER`)
+- **Thư mục bàn giao duy nhất**: `D:\OneDrive\TuanPa_AI\OUTPUT\43. TVXD.BG V40 - Dan trang T-CK 1-180`
+- **Tệp nén**: `D:\OneDrive\TuanPa_AI\OUTPUT\43. TVXD.BG V40 - Dan trang T-CK 1-180.zip` (`6,618,069` bytes)
+- **Layout030.lsp SHA-256**: `02dc75001c57d72fe2bf96eb0a06475cd5c4122077d005b543606b1a8bfa0a10`
+- **TVXD.Meps.dll SHA-256**: `60b598789480f4cfee778846fd2f3b45da9acde0840af4f20a6c097d9ee13d11`
+- **Kiểm toán `SHA256SUMS.json` trực tiếp trong thư mục xuất**: `checked=298`, `expected=298`, `missing=0`, `mismatch=0`, `unlisted=0`.
