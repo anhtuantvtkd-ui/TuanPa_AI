@@ -1,0 +1,47 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0052",
+  "title": "Thử xuất workbook bóc khối lượng A1 bằng C#/OpenXML",
+  "status": "IMPLEMENTING",
+  "module": "cad",
+  "risk": "medium",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Codex",
+  "reviewer": "Gemini và Claude qua bộ điều phối",
+  "base_commit": "a31083f82716fadfefb6c7935646f001e505ecc6",
+  "branch": "task/TASK-0052-a1-openxml-spike",
+  "scope": [
+    "products/meps/test/OpenXmlA1",
+    "DOCS/tasks/TASK-0052-a1-openxml-spike.md",
+    "work-items/TASK-0052.json"
+  ],
+  "out_of_scope": [
+    "Cập nhật DLL, mã sản phẩm, Excel mẫu, bản vẽ khách hàng, cài đè AutoCAD"
+  ],
+  "sources": [
+    "https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38#issuecomment-7507742810"
+  ],
+  "missing_inputs": [],
+  "acceptance_criteria": [
+    "C# .NET Framework build/XLSX OpenXML without Excel COM. BDGKL R16 and R24 match 2.8m and 7.6m; R26 remains CHECK with delta vs reference, missing data excluded; synthetic inter-floor case checked.",
+    "IN/CAM/WIFI 21/9/3 direct distinct values, no Excel dynamic array formulas. OpenXmlValidator and independent cached/formula check."
+  ],
+  "required_checks": [
+    "net_framework_build",
+    "openxml_validation",
+    "a1_known_cases",
+    "three_ai_review"
+  ],
+  "evidence": [
+    "C# .NET Framework build and run exit 0, CS1685 warning, Open XML SDK 3.3.0 net46",
+    "OpenXmlValidator Office2016 returned 0 errors",
+    "Independent openpyxl checks passed for data and cached formulas, see review packet",
+    "Automated three-model packet review on a3c1294ce24258f4cf7f570cabfa8fba2feed90a. Gemini, Codex and Claude each returned a response, passed forward in order. https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38#issuecomment-7510300812",
+    "Independent source recount found IN/CAM/WIFI = 21/9/3 and no blank point codes in eligible A1 source rows.",
+    "Gemini (Antigravity) ran native Excel 16.0 build 19127 with Test-A1GeminiExcel.ps1 on a workbook copy from e84165b3a7061b8dd967fb570979793e4858c084. CalculateFullRebuild passed before and after setting BDGKL F4/G4/F5/G5 to 999. THKL 46.0/41.5 m, 2 exclusions and IN/CAM/WIFI 21/9/3 stayed unchanged. https://github.com/anhtuantvtkd-ui/TuanPa_AI/issues/38#issuecomment-7510632207",
+    "Next before integration: missing-data and point-key edge cases, NĐP.TX detailed coverage and independent code review. R26 stays CHECK."
+  ],
+  "review": null,
+  "approval": null,
+  "release": null
+}
