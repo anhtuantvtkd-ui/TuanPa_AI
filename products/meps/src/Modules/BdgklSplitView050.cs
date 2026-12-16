@@ -2933,10 +2933,10 @@ namespace Tvxd.Meps
                 RecalculateAndBind(true);
             };
 
-            btnRescanDwg = CreateActionButton("QUÉT LẠI DWG", Drawing.Color.FromArgb(241, 245, 249), Drawing.Color.FromArgb(30, 58, 95), true);
+            btnRescanDwg = CreateActionButton("QUÉT LẠI DWG", Drawing.Color.FromArgb(226, 236, 244), Drawing.Color.FromArgb(15, 23, 42), true);
             btnRescanDwg.Click += OnRescanDwgClicked;
 
-            btnLoadSample = CreateActionButton("NẠP MẪU A1", Drawing.Color.FromArgb(241, 245, 249), Drawing.Color.FromArgb(30, 58, 95), true);
+            btnLoadSample = CreateActionButton("NẠP MẪU A1", Drawing.Color.FromArgb(226, 236, 244), Drawing.Color.FromArgb(15, 23, 42), true);
             btnLoadSample.Click += OnLoadSampleClicked;
 
             btnSaveDwg = CreateActionButton("LƯU INPUT VÀO DWG", HeaderNavy, Drawing.Color.White, false);
@@ -2973,7 +2973,15 @@ namespace Tvxd.Meps
                 Margin = new Padding(0, 1, 5, 0)
             };
             btn.FlatAppearance.BorderSize = border ? 1 : 0;
-            if (border) btn.FlatAppearance.BorderColor = Drawing.Color.FromArgb(203, 213, 225);
+            if (border)
+            {
+                btn.FlatAppearance.BorderColor = Drawing.Color.FromArgb(100, 116, 139);
+                btn.FlatAppearance.MouseOverBackColor = Drawing.Color.FromArgb(203, 220, 235);
+            }
+            else
+            {
+                btn.FlatAppearance.MouseOverBackColor = ControlPaint.Light(back, 0.12f);
+            }
             return btn;
         }
 
@@ -2990,6 +2998,7 @@ namespace Tvxd.Meps
                 Cursor = Cursors.Hand,
                 Margin = new Padding(0, 1, 5, 0)
             };
+            btn.FlatAppearance.BorderSize = 1;
             btn.Click += delegate
             {
                 activeBottomSheetIndex = sheetIndex;
@@ -3005,9 +3014,10 @@ namespace Tvxd.Meps
             for (int i = 0; i < btns.Length; i++)
             {
                 bool active = i == activeBottomSheetIndex;
-                btns[i].BackColor = active ? HeaderNavy : Drawing.Color.FromArgb(241, 245, 249);
-                btns[i].ForeColor = active ? Drawing.Color.White : Drawing.Color.FromArgb(51, 65, 85);
-                btns[i].FlatAppearance.BorderColor = active ? HeaderNavy : Drawing.Color.FromArgb(203, 213, 225);
+                btns[i].BackColor = active ? HeaderNavy : Drawing.Color.FromArgb(226, 232, 240);
+                btns[i].ForeColor = active ? Drawing.Color.White : Drawing.Color.FromArgb(15, 23, 42);
+                btns[i].FlatAppearance.BorderColor = active ? HeaderNavy : Drawing.Color.FromArgb(100, 116, 139);
+                btns[i].FlatAppearance.MouseOverBackColor = active ? HeaderNavy : Drawing.Color.FromArgb(203, 213, 225);
             }
         }
 

@@ -16,9 +16,9 @@ namespace Tvxd.Meps
         // the library entries E-X-COT-HT-CH and the V34 cable-pit family.
         internal static readonly string[] Names = { "E-COT", "E-BECAP" };
         internal static readonly string[] Descriptions = { "Cột điện", "Bể cáp" };
-        internal static readonly int[] Weights = { 18, 15 };
+        internal static readonly int[] Weights = { 13, 15 };
         internal static readonly string[] Provenance = {
-            "TASK-0042: 0.18 mm theo E-X-COT-HT-CH (790cd8f14b2a); ACI 3, Continuous, in.",
+            "TASK-0042 + TASK-0049 R2: 0.13 mm (truoc la 0.18 mm theo E-X-COT-HT-CH 790cd8f14b2a); ACI 3, Continuous, in.",
             "TASK-0042: 0.15 mm theo nhóm bể cáp V34; ACI 3, Continuous, in."
         };
     }

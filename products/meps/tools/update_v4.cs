@@ -88,6 +88,20 @@ class FixV4Checksums {
             entries.Add(string.Format("{{\"path\":\"{0}\",\"sha256\":\"{1}\"}}", asset, assetHash));
         }
 
+        // Automatically include any newly added library block or preview files
+        foreach (string sub in new[] { "MEPS060/LIBRARY/blocks", "MEPS060/LIBRARY/previews" }) {
+            string fullSub = Path.Combine(releaseDir, sub.Replace('/', Path.DirectorySeparatorChar));
+            if (!Directory.Exists(fullSub)) continue;
+            var subFiles = Directory.GetFiles(fullSub);
+            Array.Sort(subFiles, StringComparer.OrdinalIgnoreCase);
+            foreach (string f in subFiles) {
+                string rel = sub + "/" + Path.GetFileName(f);
+                if (entries.Exists(entry => entry.StartsWith("{\"path\":\"" + rel + "\"", StringComparison.Ordinal)))
+                    continue;
+                entries.Add(string.Format("{{\"path\":\"{0}\",\"sha256\":\"{1}\"}}", rel, HashFile(f)));
+            }
+        }
+
         string newSums = "[" + string.Join(",", entries.ToArray()) + "]";
         File.WriteAllText(sumsPath, newSums, Encoding.UTF8);
         Console.WriteLine(string.Format("SHA256SUMS.json written with {0} items ({1} hashes updated).", entries.Count, updated));

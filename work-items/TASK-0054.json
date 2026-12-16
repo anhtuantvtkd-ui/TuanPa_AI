@@ -1,0 +1,31 @@
+{
+  "id": "TASK-0054",
+  "title": "Fix lỗi không vẽ được đèn mới (layer E-DEN 0.13mm), khôi phục 2 nét biên đèn M26 và thêm Đèn LED Highbay HB03 350/150W (V44)",
+  "level": "Vừa",
+  "status": "READY_FOR_OWNER_TRIAL",
+  "date": "2026-12-13",
+  "writer": "Gemini (Antigravity)",
+  "reviewer": "PENDING_INDEPENDENT_REVIEW",
+  "root_causes": [
+    "Từ bản V39-V43, build_v4.cmd dựng lại TVXD.Meps.dll từ products/meps/tools/base/meps_orig.il chưa tích hợp bản vá TASK-0049 R2 (0.13mm), làm Standards012::Layers quay về 0.18mm. Khi chèn đèn vào bản vẽ đã có layer E-DEN 0.13mm, plugin báo lỗi: InvalidOperationException: Layer chuẩn E-DEN: độ đậm 13 != 18.",
+    "Bản 46. TVXD.BG V43 bị copy trùng nguyên bản V41 nên mất cả 15 block Wipeout 24 đỉnh từ V42.",
+    "Block E-DEN-M26 (d570abf99f93.dwg) thiếu 2 nét thẳng biên ngoài trái/phải nối hai đầu bán nguyệt (x = +-54.26, y = -600..600)."
+  ],
+  "changes": [
+    "Áp toàn bộ bản vá TASK-0049 R2 (0.13mm cho E-DEN..E-SDNL-TB, E-COT, E-HT-*, tự nâng 0.18->0.13, lệnh MEPS_NET013) trực tiếp vào products/meps/tools/base/meps_orig.il và HtktStandards042.cs; cập nhật merge_toado.cs để tương thích branch dài.",
+    "Đồng bộ 15 block Wipeout 24 đỉnh từ bản 45. TVXD.BG V42 vào products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/blocks/.",
+    "Bổ sung 2 nét biên ngoài (Layer 0, ACI 3, 0.13mm) cho E-DEN-M26 (d570abf99f93.dwg + previews/d570abf99f93.json).",
+    "Tạo mới đèn Đèn LED Highbay HB03 350/150W (E-DEN-HB03-350-150W, id=6036946a88e0, D350mm vòng ngoài + D190mm vòng trong + dấu X chéo) kèm blocks/6036946a88e0.dwg, previews/6036946a88e0.json, catalog.json và legend.json.",
+    "Cập nhật update_v4.cs để tự động đưa mọi block/preview mới vào SHA256SUMS.json."
+  ],
+  "artifacts": {
+    "dll_sha256": "1ed93a6b5fb24fda9879933ae5fa80a1d2617016d249182a2a8190752745b2a9",
+    "output_package": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\47. TVXD.BG V44 - Fix den 0.13mm, M26 & Highbay HB03",
+    "sha256sums_verify": "Files=300, Unlisted=0, Mismatch=0"
+  },
+  "verification": [
+    "build_v4.cmd: PASS (TVXD.Meps.dll SHA256 1ed93a6b5fb24fda9879933ae5fa80a1d2617016d249182a2a8190752745b2a9)",
+    "AutoCAD 2021 CoreConsole (VERIFY_V44_LIGHTS): PASS — chèn E-DEN-M26, E-DEN-OP-D300, E-DEN-HB03-350-150W trên bản vẽ có sẵn layer E-DEN 0.13mm thành công, đúng LineWeight013 và Identity015.",
+    "Kiểm tra ảnh render preview m26_fixed_preview.png và hb03_preview.png: đạt đúng hình mẫu."
+  ]
+}

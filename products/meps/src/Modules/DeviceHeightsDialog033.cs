@@ -666,12 +666,13 @@ namespace Tvxd.Meps
                 Size = new Size(width, 30),
                 Location = new Point(left, 6),
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.White,
+                BackColor = Color.FromArgb(232, 240, 248),
                 ForeColor = Navy900,
                 Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
-            b.FlatAppearance.BorderColor = Slate300;
+            b.FlatAppearance.BorderColor = Color.FromArgb(100, 116, 139);
+            b.FlatAppearance.MouseOverBackColor = Color.FromArgb(212, 226, 240);
             return b;
         }
 
@@ -697,14 +698,14 @@ namespace Tvxd.Meps
             var tabHost = new System.Windows.Forms.Panel
             {
                 Dock = DockStyle.Right,
-                Width = 224,
-                BackColor = Slate100,
+                Width = 256,
+                BackColor = Color.FromArgb(226, 232, 240),
                 Padding = new Padding(2)
             };
             btnViewSection = new Button
             {
                 Text = "Mặt cắt phòng",
-                Size = new Size(106, 24),
+                Size = new Size(108, 24),
                 Location = new Point(2, 3),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
@@ -716,8 +717,8 @@ namespace Tvxd.Meps
             btnViewMatrix = new Button
             {
                 Text = "So sánh các phòng",
-                Size = new Size(112, 24),
-                Location = new Point(110, 3),
+                Size = new Size(140, 24),
+                Location = new Point(112, 3),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
                 Cursor = Cursors.Hand
@@ -898,13 +899,13 @@ namespace Tvxd.Meps
 
         private void RefreshScopeControls()
         {
-            btnModeCommon.BackColor = roomMode ? Slate100 : Navy900;
-            btnModeCommon.ForeColor = roomMode ? Slate600 : Color.White;
-            btnModeCommon.FlatAppearance.BorderColor = roomMode ? Slate300 : Navy900;
+            btnModeCommon.BackColor = roomMode ? Color.FromArgb(226, 232, 240) : Navy900;
+            btnModeCommon.ForeColor = roomMode ? Navy900 : Color.White;
+            btnModeCommon.FlatAppearance.BorderColor = roomMode ? Color.FromArgb(100, 116, 139) : Navy900;
 
-            btnModeRoom.BackColor = roomMode ? Navy900 : Slate100;
-            btnModeRoom.ForeColor = roomMode ? Color.White : Slate600;
-            btnModeRoom.FlatAppearance.BorderColor = roomMode ? Navy900 : Slate300;
+            btnModeRoom.BackColor = roomMode ? Navy900 : Color.FromArgb(226, 232, 240);
+            btnModeRoom.ForeColor = roomMode ? Color.White : Navy900;
+            btnModeRoom.FlatAppearance.BorderColor = roomMode ? Navy900 : Color.FromArgb(100, 116, 139);
 
             floorCombo.Items.Clear();
             foreach (var f in model.floors) floorCombo.Items.Add(f.name);

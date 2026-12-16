@@ -178,7 +178,7 @@ namespace Tvxd.Meps
             AttachPipeCatalogSync(host);
             BdgklZones042.Attach(FindFirstTabControl(form));
             FloorsHostBridge034.AddTopBarButton(host, "btnBklSplitView050", "XEM TRƯỚC & XUẤT BKL",
-                FloorsHostBridge034.Navy900, delegate { OpenPreviewFromFloorsHost(host); });
+                FloorsHostBridge034.Teal600, delegate { OpenPreviewFromFloorsHost(host); });
         }
 
         private static void OpenPreviewFromFloorsHost(FloorsUi054 host)

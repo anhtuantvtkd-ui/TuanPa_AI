@@ -125,7 +125,7 @@ namespace Tvxd.Meps {
    bool ok=(r.kind==KindBlock&&(r.origin==OriginFrozen||r.origin==OriginImported))||(r.kind==KindPreset&&r.origin==OriginPreset)||(r.kind==KindSample&&r.origin==OriginSample);
 #if CABLES016
    // Cable preset: only a Cable016 code with its own layer as alias and no source ID/hash/category.
-   if(!ok&&r.kind==KindPreset&&r.origin==OriginCable){var c=Cable016.ByCode(r.code);ok=c!=null&&Same(r.alias,c.layer)&&r.sourceId==""&&r.sourceSha256==""&&r.category=="";}
+   if(!ok&&r.kind==KindPreset&&r.origin==OriginCable){var c=Cable016.ByCode(r.code);ok=c!=null&&HtktWireFix027.SameCableLayer(r.alias,c.layer)&&r.sourceId==""&&r.sourceSha256==""&&r.category=="";}
 #endif
    if(!ok||!ValidCode(r.code))throw new InvalidOperationException("Bản ghi mã không hợp lệ ("+r.kind+"/"+r.origin+" "+r.code+").");
    foreach(var s in new[]{r.sourceId,r.alias,r.sourceSha256,r.category})if(s==null||s.Length>MaxText||s.Any(char.IsControl))throw new InvalidOperationException("Bản ghi mã "+r.code+" có giá trị thiếu/quá dài/ký tự điều khiển.");}

@@ -1,0 +1,35 @@
+{
+  "id": "TASK-0053",
+  "title": "Hien nut XEM TRUOC & XUAT BKL trong INPUT BKL va tang tuong phan cac nut bi mo (V41)",
+  "level": "medium",
+  "status": "completed",
+  "branch": "task/TASK-0051-layout030-scale-180",
+  "base_commit": "c21521e737f2563bbf852b3b2a6349f2ebc8209c",
+  "coordinator": "Gemini (Antigravity)",
+  "writer": "Gemini (Antigravity)",
+  "reviewer": "Self-verified via WinForms harness + screenshot inspection (codex CLI not in sandbox PATH)",
+  "changed_files": [
+    "products/meps/src/Modules/ElevationSection032.cs",
+    "products/meps/src/Modules/BdgklInputTab.cs",
+    "products/meps/src/Modules/BdgklSplitView050.cs",
+    "products/meps/src/Modules/DeviceHeightsDialog033.cs",
+    "products/meps/src/Modules/BdgklZones042.cs",
+    "products/meps/release/TVXD.BG_V4/MEPS060/TVXD.Meps.dll",
+    "products/meps/release/TVXD.BG_V4/MEPS060/RELEASE.json",
+    "products/meps/release/TVXD.BG_V4/PHIEN_BAN.json",
+    "products/meps/release/TVXD.BG_V4/SHA256SUMS.json"
+  ],
+  "build": {
+    "command": "cmd /c D:\\TuanPa_AI\\products\\meps\\tools\\build_v4.cmd",
+    "dll_sha256": "e152adeeff5acfc9dc6577f61e07523f73d389321c9022bb0ba2f79a4740de52",
+    "result": "PASS"
+  },
+  "verification": {
+    "ui_harness": "TOP_BAR_FOUND=True, TOP_BAR_VISIBLE=True, BKL_BTN_FOUND=True, BKL_BTN_VISIBLE=True, TEXT=XEM TRƯỚC & XUẤT BKL, BACK=Teal600(13,148,136), VERIFY_UI_RESULT=PASS",
+    "screenshots": [
+      "verify_v41_input_bkl.png",
+      "verify_v41_splitview.png"
+    ]
+  },
+  "package": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\44. TVXD.BG V41 - Hien nut BKL & ro nut UI"
+}

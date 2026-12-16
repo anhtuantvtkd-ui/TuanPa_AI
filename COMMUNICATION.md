@@ -845,3 +845,34 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
 - **Layout030.lsp SHA-256**: `02dc75001c57d72fe2bf96eb0a06475cd5c4122077d005b543606b1a8bfa0a10`
 - **TVXD.Meps.dll SHA-256**: `60b598789480f4cfee778846fd2f3b45da9acde0840af4f20a6c097d9ee13d11`
 - **Kiểm toán `SHA256SUMS.json` trực tiếp trong thư mục xuất**: `checked=298`, `expected=298`, `missing=0`, `mismatch=0`, `unlisted=0`.
+
+
+---
+## TASK-0053 — Hiện nút XEM TRƯỚC & XUẤT BKL trong INPUT BKL & tăng tương phản nút bị mờ (V41)
+- **Thời gian**: 2026-12-11
+- **Nhánh / Base**: `task/TASK-0051-layout030-scale-180` (`c21521e737f2563bbf852b3b2a6349f2ebc8209c`)
+- **Nguyên nhân gốc**: `ElevationSection032.Attach` ẩn thanh `top` cũ (`datumCtrl.Parent.Visible = false`) trước khi `FloorsHostBridge034.AddTopBarButton` gắn nút `XEM TRƯỚC & XUẤT BKL` vào đúng thanh `top` đó.
+- **Thay đổi chính**:
+  - `ElevationSection032.cs` + `BdgklInputTab.cs`: Tạo thanh thao tác riêng luôn hiện (`mepsInputTopActionBar053`, `Visible=true`) trên cùng `FloorsUi054` với nút **`XEM TRƯỚC & XUẤT BKL`** màu Teal600 nổi bật (giữ màu sau `ModernThemeEngine`); tăng viền & độ tương phản nút `MỞ MẪU`, `LƯU MẪU`.
+  - `BdgklSplitView050.cs`: Tăng tương phản nền/viền/chữ cho `QUÉT LẠI DWG`, `NẠP MẪU A1` và các tab sheet chưa chọn (`BDGKL`, `ĐN.TX`, `NĐP.TX`, `THKL`).
+  - `DeviceHeightsDialog033.cs`: Tăng tương phản `Thông số chung`, `Riêng theo phòng`, `+ Thêm loại`, `Đổi tên`, `Xóa`; mở rộng nút `So sánh các phòng` hết bị cắt chữ.
+  - `BdgklZones042.cs`: Tạo kiểu rõ nét cho nút `QUÉT TẦNG`, `ĐẶT TÊN VÙNG`.
+- **Build & Kiểm chứng**: `build_v4.cmd` PASS, `TVXD.Meps.dll` SHA-256 `e152adeeff5acfc9dc6577f61e07523f73d389321c9022bb0ba2f79a4740de52`, WinForms harness `VERIFY_UI_RESULT=PASS` + kiểm tra trực quan ảnh `verify_v41_input_bkl.png` và `verify_v41_splitview.png`.
+- **Đóng gói**: `D:\OneDrive\TuanPa_AI\OUTPUT\44. TVXD.BG V41 - Hien nut BKL & ro nut UI`.
+
+## 2026-12-13 — TASK-0054 (V44: Fix đèn 0.13mm, khôi phục nét M26 & thêm Đèn LED Highbay HB03 350/150W)
+- **Nguyên nhân**: Từ V39–V43, `build_v4.cmd` dựng DLL từ `meps_orig.il` chưa có bản vá `TASK-0049 R2` (0.13 mm) nên layer `E-DEN` bị quay về chuẩn `0.18 mm`, gây lỗi `độ đậm 13 ≠ 18` khi vẽ đèn mới trên bản vẽ đã dùng nét `0.13 mm`. Bản V43 còn bị copy nhầm toàn bộ V41 nên mất 15 block Wipeout 24 đỉnh của V42. Riêng block `E-DEN-M26` (`d570abf99f93.dwg`) thiếu 2 nét thẳng biên ngoài trái/phải.
+- **Đã xử lý**:
+  1. Tích hợp vĩnh viễn bản vá `TASK-0049 R2` (0.13 mm + tự nâng 0.18→0.13 + `MEPS_NET013`) vào `meps_orig.il` và `HtktStandards042.cs`, giữ nguyên toàn bộ UI/BKL V41 và 15 block Wipeout 24 đỉnh của V42.
+  2. Khôi phục 2 nét biên ngoài cho `E-DEN-M26` (`blocks/d570abf99f93.dwg` + `previews/d570abf99f93.json`).
+  3. Thêm đèn mới `Đèn LED Highbay HB03 350/150W` (`E-DEN-HB03-350-150W`, ID `6036946a88e0`, vòng ngoài D350 mm + vòng trong D190 mm + dấu X chéo) vào `blocks/`, `previews/`, `catalog.json`, `legend.json`.
+- **Kiểm chứng**: `build_v4.cmd` PASS (`TVXD.Meps.dll` SHA-256 `1ed93a6b...`); `accoreconsole.exe` (`VERIFY_V44_LIGHTS`) chèn thật `E-DEN-M26`, `E-DEN-OP-D300`, `E-DEN-HB03-350-150W` trên bản vẽ có sẵn `E-DEN` 0.13 mm -> `VERIFY_V44_LIGHTS_RESULT=PASS`.
+- **Bàn giao**: `D:\OneDrive\TuanPa_AI\OUTPUT\47. TVXD.BG V44 - Fix den 0.13mm, M26 & Highbay HB03` (`Files=300, Unlisted=0, Mismatch=0`).
+
+## 2026-12-16 — TASK-0055 (TVXD.BG V45): Fix nét dây 1.5/2.5 (bỏ 1P5/2P5) & mặc định nét đứt tỷ lệ 50
+- **Người thực hiện**: Antigravity (Gemini)
+- **Thay đổi**:
+  - Sửa `CableSpec016` (`HtktWireFix027.FormatCableLayer` + `meps_orig.il` + `Cable016.cs`) để layer giữ dấu chấm (`E-DAY-PVC-1.5`, `E-DAY-PVC-2.5`, `E-DAY-XLPE-2X2.5`, `E-DAY-XLPE-4X2.5`) thay vì `1P5`/`2P5`, đồng thời vẫn tương thích ngược 100% với bản vẽ cũ (`E-DAY-PVC-1P5`/`2P5`) và BKL (`TVXD_WIRE_PVC_1P5`/`2P5`).
+  - Đặt mặc định `"pattern": "NÉT ĐỨT"`, `"scale": 50` cho toàn bộ 26 nét dây thuộc 3 nhóm `PVC`, `XLPE 2 lõi`, `XLPE 4 lõi` trong `MEPS060/LIBRARY/wire-menu.json` và fallback `ReloadCatalog061` (giữ nguyên 14 nét HTKT/Trung thế/Hạ thế/Thông tin).
+- **Kiểm chứng**: Build `TVXD.Meps.dll` (`SHA256: 364263459c69c4df7ff4ddd27a7fdf4dd495fc9fe7dd585449b4ccb81ea32afa`), chạy kiểm thử thật trên AutoCAD 2021 (`accoreconsole.exe` → `VERIFY_V45_WIRES_RESULT=PASS`).
+- **Bàn giao**: `D:\OneDrive\TuanPa_AI\OUTPUT\48. TVXD.BG V45 - Fix net 1.5-2.5 & mac dinh net dut ty le 50` (kiểm tra `SHA256SUMS.json`: `Unlisted=0, Mismatch=0`).

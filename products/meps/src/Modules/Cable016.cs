@@ -16,7 +16,7 @@ namespace Tvxd.Meps {
   public readonly string code,layer,label,insulation,group;public readonly double section;public readonly int cores;
   internal CableSpec016(string insulation,int cores,double section){this.insulation=insulation;this.cores=cores;this.section=section;
    string s=Cable016.SectionText(section),token=(cores>0?cores.ToString(CultureInfo.InvariantCulture)+"X":"")+s.Replace('.','P');
-   code="TVXD_WIRE_"+insulation+"_"+token;layer="E-DAY-"+insulation+"-"+token;label=insulation+" "+(cores>0?cores.ToString(CultureInfo.InvariantCulture)+"×":"")+s+" mm²";
+   code="TVXD_WIRE_"+insulation+"_"+token;layer=HtktWireFix027.FormatCableLayer(insulation,cores,s);label=insulation+" "+(cores>0?cores.ToString(CultureInfo.InvariantCulture)+"×":"")+s+" mm²";
    group=cores>0?insulation+" "+cores.ToString(CultureInfo.InvariantCulture)+" lõi":insulation;}
   public bool CoresKnown{get{return cores>0;}}
   public string CoresText{get{return cores>0?cores.ToString(CultureInfo.InvariantCulture)+" lõi":"chưa xác định (không suy ra 1 lõi)";}}
@@ -26,7 +26,7 @@ namespace Tvxd.Meps {
   public const string Pvc="PVC",Xlpe="XLPE",Linetype="Continuous";
   public const int Count=26,Aci=2,SourceAci=2,Weight=25,Fields=7;public const bool Plot=true;
   static readonly CultureInfo Inv=CultureInfo.InvariantCulture;
-  static readonly Regex CodeRx=new Regex("^TVXD_WIRE_(PVC|XLPE)_[0-9A-Z]+$"),LayerRx=new Regex("^E-DAY-(PVC|XLPE)-[0-9A-Z]+$");
+  static readonly Regex CodeRx=new Regex("^TVXD_WIRE_(PVC|XLPE)_[0-9A-Z]+$"),LayerRx=new Regex("^E-DAY-(PVC|XLPE)-[0-9A-Z.]+$");
   public static string SectionText(double s){return s.ToString("0.##",Inv);}
   static CableSpec016 C(string insulation,int cores,double section){return new CableSpec016(insulation,cores,section);}
   static readonly CableSpec016[] Book=Validate(new[]{
@@ -43,7 +43,7 @@ namespace Tvxd.Meps {
    return b;}
   public static IList<CableSpec016> Entries{get{return Array.AsReadOnly(Book);}}
   // Exact layer (case-insensitive like CAD layer names) → entry; null when the layer is not one of the 19 (legacy presets, samples, other layers).
-  public static CableSpec016 Find(string layer){return layer==null?null:Book.FirstOrDefault(c=>string.Equals(c.layer,layer,StringComparison.OrdinalIgnoreCase));}
+  public static CableSpec016 Find(string layer){return layer==null?null:Book.FirstOrDefault(c=>HtktWireFix027.SameCableLayer(c.layer,layer));}
   public static CableSpec016 ByCode(string code){return code==null?null:Book.FirstOrDefault(c=>string.Equals(c.code,code,StringComparison.Ordinal));}
   public static bool IsCable(string layer){return Find(layer)!=null;}
   // The 19 profile layers (drafting aliases of E-DAY-CS; Standards012.Layers adds them under CABLES016 and checks them against E-DAY-CS).

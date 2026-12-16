@@ -1,0 +1,33 @@
+{
+  "task_id": "TASK-0055",
+  "title": "Fix layer 1P5/2P5 thanh 1.5/2.5 va mac dinh net dut ty le 50 cho day PVC, XLPE 2 loi, XLPE 4 loi (V45)",
+  "status": "READY_FOR_OWNER_REVIEW",
+  "level": "Vua",
+  "owner": "TuanPa",
+  "actor": "Antigravity (Gemini)",
+  "created_date": "2026-12-16",
+  "changed_files": [
+    "products/meps/src/Modules/HtktWireFix027.cs",
+    "products/meps/src/Modules/Cable016.cs",
+    "products/meps/src/Modules/Identity015.cs",
+    "products/meps/src/Modules/WireCatalogPlugin061.cs",
+    "products/meps/tools/base/meps_orig.il",
+    "products/meps/release/TVXD.BG_V4/MEPS060/LIBRARY/wire-menu.json",
+    "products/meps/release/TVXD.BG_V4/MEPS060/TVXD.Meps.dll",
+    "products/meps/release/TVXD.BG_V4/MEPS060/RELEASE.json",
+    "products/meps/release/TVXD.BG_V4/PHIEN_BAN.json",
+    "products/meps/release/TVXD.BG_V4/SHA256SUMS.json"
+  ],
+  "decisions": [
+    "Giu nguyen ma cap noi bo TVXD_WIRE_*_1P5 / 2P5 de tuong thich nguoc 100% voi BKL va ban ve cu, nhung sua ten layer hien thi tu E-DAY-PVC-1P5/2P5 (va XLPE 2X2P5/4X2P5) sang E-DAY-PVC-1.5/2.5 (va E-DAY-XLPE-2X2.5/4X2.5).",
+    "Bo sung HtktWireFix027.SameCableLayer va NormalizeWireCatalog de Cable016.Find, Identity015.Check va wire-menu.json cu van doc/chay on dinh khong bao loi.",
+    "Dat mac dinh pattern='NÉT ĐỨT' va scale=50 cho toan bo 26 loai day nhom PVC, XLPE 2 loi, XLPE 4 loi trong wire-menu.json va ReloadCatalog061; giu nguyen 14 net HTKT/Trung the/Ha the/Thong tin (GIỮ MẪU, scale=0.2)."
+  ],
+  "verification": {
+    "build_cmd": "products/meps/tools/build_v4.cmd",
+    "dll_sha256": "364263459c69c4df7ff4ddd27a7fdf4dd495fc9fe7dd585449b4ccb81ea32afa",
+    "wire_menu_sha256": "fe9168a431024116a1102bda2f2c9cbee9d8b18b1e2cf3b579b631c929ae56b5",
+    "autocad_coreconsole": "VERIFY_V45_WIRES_RESULT=PASS (AutoCAD 2021 accoreconsole.exe; verified E-DAY-PVC-1.5, E-DAY-PVC-2.5, E-DAY-XLPE-2X2.5, E-DAY-XLPE-4X2.5, E-DAY-XLPE-4X50 with LinetypeScale=50, Dashed=[6,-3], CableCad016.Read OK, legacy 1P5/2P5 compatibility OK)"
+  },
+  "output_package": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\48. TVXD.BG V45 - Fix net 1.5-2.5 & mac dinh net dut ty le 50"
+}

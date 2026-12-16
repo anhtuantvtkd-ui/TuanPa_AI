@@ -33,24 +33,61 @@ namespace Tvxd.Meps
         {
             if (host == null) return;
             var bar = host.Controls.OfType<FlowLayoutPanel>()
-                .FirstOrDefault(p => p.Controls.OfType<Button>().Any(b => b.Text == "LƯU MẪU"));
-            if (bar == null || bar.Controls.Cast<Control>().Any(c => c.Name == name)) return;
+                .FirstOrDefault(p => p.Name == "mepsInputTopActionBar053");
+            if (bar == null)
+            {
+                bar = new FlowLayoutPanel
+                {
+                    Name = "mepsInputTopActionBar053",
+                    Dock = DockStyle.Top,
+                    Height = 38,
+                    BackColor = Color.FromArgb(238, 244, 249),
+                    Padding = new Padding(10, 5, 10, 4),
+                    FlowDirection = FlowDirection.LeftToRight,
+                    WrapContents = false,
+                    Visible = true
+                };
+                bar.Paint += delegate(object s, PaintEventArgs e)
+                {
+                    using (var pen = new Pen(Color.FromArgb(180, 198, 214)))
+                        e.Graphics.DrawLine(pen, 0, bar.Height - 1, bar.Width, bar.Height - 1);
+                };
+                host.Controls.Add(bar);
+                var split = host.Controls.OfType<SplitContainer>().FirstOrDefault();
+                if (split != null) split.BringToFront();
+            }
+            bar.Visible = true;
+            if (bar.Controls.Cast<Control>().Any(c => c.Name == name)) return;
 
             var btn = new Button
             {
                 Name = name,
                 Text = text,
                 AutoSize = true,
-                Height = 24,
+                Height = 28,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = backColor,
                 ForeColor = Color.White,
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
+                UseMnemonic = false,
                 Cursor = Cursors.Hand,
-                Margin = new Padding(6, 3, 2, 3)
+                Padding = new Padding(10, 0, 10, 0),
+                Margin = new Padding(0, 0, 8, 0)
             };
-            btn.FlatAppearance.BorderSize = 0;
+            btn.FlatAppearance.BorderSize = 1;
+            btn.FlatAppearance.BorderColor = ControlPaint.Dark(backColor, 0.15f);
+            btn.FlatAppearance.MouseOverBackColor = ControlPaint.Light(backColor, 0.12f);
             btn.Click += delegate { onClick(); };
             bar.Controls.Add(btn);
+            host.Shown += delegate
+            {
+                if (!btn.IsDisposed)
+                {
+                    btn.BackColor = backColor;
+                    btn.ForeColor = Color.White;
+                    btn.FlatAppearance.BorderColor = ControlPaint.Dark(backColor, 0.15f);
+                }
+            };
         }
 
         public static void AddTabBanner(FloorsUi054 host, string tabText, string bannerName, string buttonText, Color backColor, Action onClick)
@@ -802,30 +839,34 @@ namespace Tvxd.Meps
             {
                 Name = "btnOpenTemplate038",
                 Text = "MỞ MẪU",
-                Size = new Size(66, 26),
+                Size = new Size(68, 26),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(220, 233, 242),
+                BackColor = Color.FromArgb(224, 236, 245),
                 ForeColor = FloorsHostBridge034.Navy900,
-                Font = new Font("Segoe UI", 7.4f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 7.6f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
-            btnOpenTemplate.FlatAppearance.BorderSize = 0;
+            btnOpenTemplate.FlatAppearance.BorderSize = 1;
+            btnOpenTemplate.FlatAppearance.BorderColor = Color.FromArgb(100, 136, 165);
+            btnOpenTemplate.FlatAppearance.MouseOverBackColor = Color.FromArgb(202, 222, 238);
             btnOpenTemplate.Click += delegate { OpenTemplateInline(); };
 
             btnSaveTemplate = new Button
             {
                 Name = "btnSaveTemplate038",
                 Text = "LƯU MẪU",
-                Size = new Size(68, 26),
+                Size = new Size(70, 26),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(220, 233, 242),
+                BackColor = Color.FromArgb(224, 236, 245),
                 ForeColor = FloorsHostBridge034.Navy900,
-                Font = new Font("Segoe UI", 7.4f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 7.6f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
-            btnSaveTemplate.FlatAppearance.BorderSize = 0;
+            btnSaveTemplate.FlatAppearance.BorderSize = 1;
+            btnSaveTemplate.FlatAppearance.BorderColor = Color.FromArgb(100, 136, 165);
+            btnSaveTemplate.FlatAppearance.MouseOverBackColor = Color.FromArgb(202, 222, 238);
             btnSaveTemplate.Click += delegate { SaveTemplateInline(); };
 
             btnSaveDwg = new Button

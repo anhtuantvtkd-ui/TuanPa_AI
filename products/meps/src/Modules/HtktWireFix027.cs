@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -7,6 +9,59 @@ namespace Tvxd.Meps
 {
     public static class HtktWireFix027
     {
+        // TASK-0055 (V45): Keep decimal dots in cable layer names (E-DAY-PVC-1.5, E-DAY-PVC-2.5,
+        // E-DAY-XLPE-2X2.5, E-DAY-XLPE-4X2.5) instead of 1P5/2P5 while staying 100% compatible
+        // with legacy E-DAY-*-*P5 layers and TVXD_WIRE_*_*P5 identity/BKL codes.
+        public static string FormatCableLayer(string insulation, int cores, string sectionText)
+        {
+            string prefix = cores > 0 ? cores.ToString(CultureInfo.InvariantCulture) + "X" : "";
+            return "E-DAY-" + insulation + "-" + prefix + sectionText;
+        }
+
+        public static bool SameCableLayer(string a, string b)
+        {
+            if (string.Equals(a, b, StringComparison.OrdinalIgnoreCase)) return true;
+            if (a == null || b == null) return false;
+            return string.Equals(a.Replace('.', 'P'), b.Replace('.', 'P'), StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static string NormalizeCableLayerName(string layer)
+        {
+            if (string.IsNullOrEmpty(layer)) return layer;
+            if (layer.EndsWith("1P5", StringComparison.OrdinalIgnoreCase))
+                return layer.Substring(0, layer.Length - 3) + "1.5";
+            if (layer.EndsWith("2P5", StringComparison.OrdinalIgnoreCase))
+                return layer.Substring(0, layer.Length - 3) + "2.5";
+            return layer;
+        }
+
+        public static void NormalizeWireCatalog(object catalogObj)
+        {
+            if (catalogObj == null) return;
+            try
+            {
+                var wiresField = catalogObj.GetType().GetField("wires");
+                if (wiresField == null) return;
+                var wires = wiresField.GetValue(catalogObj) as IEnumerable;
+                if (wires == null) return;
+                FieldInfo presetField = null;
+                foreach (var w in wires)
+                {
+                    if (w == null) continue;
+                    if (presetField == null) presetField = w.GetType().GetField("presetLayer");
+                    if (presetField == null) break;
+                    var pl = presetField.GetValue(w) as string;
+                    if (!string.IsNullOrEmpty(pl) && pl.StartsWith("E-DAY-", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var norm = NormalizeCableLayerName(pl);
+                        if (!string.Equals(norm, pl, StringComparison.Ordinal))
+                            presetField.SetValue(w, norm);
+                    }
+                }
+            }
+            catch { }
+        }
+
         // TASK-0043: standard E- names for the HTKT blocks that Library.Name095 has no
         // table row for. Library entries keep their legacy names, so entry ids, label
         // panels and drawings made with older versions are unchanged.

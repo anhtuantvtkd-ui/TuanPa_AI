@@ -26190,7 +26190,7 @@
     IL_0014:  ret
   } // end of method BlockStyle095::Children
 
-  .method private hidebysig static void  Paint(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction tr,
+  .method assembly hidebysig static void  Paint(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction tr,
                                                valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId id) cil managed
   {
     // Code size       148 (0x94)
@@ -26225,7 +26225,7 @@
     IL_001f:  br.s       IL_0093
 
     IL_0021:  ldloc.0
-    IL_0022:  ldc.i4.s   18
+    IL_0022:  ldc.i4.s   13
     IL_0024:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
     IL_0029:  nop
     IL_002a:  ldloc.0
@@ -26243,11 +26243,11 @@
 
     IL_003f:  nop
     IL_0040:  ldloc.1
-    IL_0041:  ldc.i4.s   18
+    IL_0041:  ldc.i4.s   13
     IL_0043:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Dimension::set_Dimlwd(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
     IL_0048:  nop
     IL_0049:  ldloc.1
-    IL_004a:  ldc.i4.s   18
+    IL_004a:  ldc.i4.s   13
     IL_004c:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Dimension::set_Dimlwe(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
     IL_0051:  nop
     IL_0052:  nop
@@ -26333,7 +26333,7 @@
 
     IL_0027:  ldloc.0
     IL_0028:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::get_LineWeight()
-    IL_002d:  ldc.i4.s   18
+    IL_002d:  ldc.i4.s   13
     IL_002f:  ceq
     IL_0031:  stloc.s    V_5
     IL_0033:  ldloc.s    V_5
@@ -26384,12 +26384,12 @@
 
     IL_009c:  ldloc.1
     IL_009d:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Dimension::get_Dimlwd()
-    IL_00a2:  ldc.i4.s   18
+    IL_00a2:  ldc.i4.s   13
     IL_00a4:  bne.un.s   IL_00b2
 
     IL_00a6:  ldloc.1
     IL_00a7:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Dimension::get_Dimlwe()
-    IL_00ac:  ldc.i4.s   18
+    IL_00ac:  ldc.i4.s   13
     IL_00ae:  ceq
     IL_00b0:  br.s       IL_00b3
 
@@ -26821,7 +26821,7 @@
 
       IL_017d:  ldstr      bytearray (43 00 68 00 B0 01 61 00 20 00 63 00 68 00 75 00   // C.h...a. .c.h.u.
                                       A9 1E 6E 00 20 00 68 00 F3 00 61 00 20 00 30 00   // ..n. .h...a. .0.
-                                      2E 00 31 00 38 00 20 00 6D 00 6D 00 3A 00 20 00 ) // ..1.8. .m.m.:. .
+                                      2E 00 31 00 33 00 20 00 6D 00 6D 00 3A 00 20 00 ) // ..1.3. .m.m.:. .
       IL_0182:  ldloc.s    V_5
       IL_0184:  call       string [mscorlib]System.String::Concat(string,
                                                                   string)
@@ -26924,14 +26924,12 @@
                                                                 string)
     IL_0068:  stfld      string Tvxd.Meps.CableSpec016::code
     IL_006d:  ldarg.0
-    IL_006e:  ldstr      "E-DAY-"
-    IL_0073:  ldarg.1
-    IL_0074:  ldstr      "-"
-    IL_0079:  ldloc.1
-    IL_007a:  call       string [mscorlib]System.String::Concat(string,
-                                                                string,
-                                                                string,
-                                                                string)
+    IL_006e:  ldarg.1
+    IL_006f:  ldarg.2
+    IL_0070:  ldloc.0
+    IL_007a:  call       string Tvxd.Meps.HtktWireFix027::FormatCableLayer(string,
+                                                                           int32,
+                                                                           string)
     IL_007f:  stfld      string Tvxd.Meps.CableSpec016::layer
     IL_0084:  ldarg.0
     IL_0085:  ldc.i4.5
@@ -27090,10 +27088,8 @@
       IL_0001:  ldfld      string Tvxd.Meps.CableSpec016::layer
       IL_0006:  ldarg.0
       IL_0007:  ldfld      string Tvxd.Meps.Cable016/'<>c__DisplayClass5'::layer
-      IL_000c:  ldc.i4.5
-      IL_000d:  call       bool [mscorlib]System.String::Equals(string,
-                                                                string,
-                                                                valuetype [mscorlib]System.StringComparison)
+      IL_000d:  call       bool Tvxd.Meps.HtktWireFix027::SameCableLayer(string,
+                                                                         string)
       IL_0012:  stloc.0
       IL_0013:  br.s       IL_0015
 
@@ -28064,7 +28060,7 @@
     IL_000a:  ldstr      "^TVXD_WIRE_(PVC|XLPE)_[0-9A-Z]+$"
     IL_000f:  newobj     instance void [System]System.Text.RegularExpressions.Regex::.ctor(string)
     IL_0014:  stsfld     class [System]System.Text.RegularExpressions.Regex Tvxd.Meps.Cable016::CodeRx
-    IL_0019:  ldstr      "^E-DAY-(PVC|XLPE)-[0-9A-Z]+$"
+    IL_0019:  ldstr      "^E-DAY-(PVC|XLPE)-[0-9A-Z.]+$"
     IL_001e:  newobj     instance void [System]System.Text.RegularExpressions.Regex::.ctor(string)
     IL_0023:  stsfld     class [System]System.Text.RegularExpressions.Regex Tvxd.Meps.Cable016::LayerRx
     IL_0028:  ldc.i4.s   26
@@ -163684,7 +163680,7 @@
     IL_0036:  ret
   } // end of method HtktLayer096::FromIdentity
 
-  .method private hidebysig static bool  Known(string name) cil managed
+  .method assembly hidebysig static bool  Known(string name) cil managed
   {
     // Code size       60 (0x3c)
     .maxstack  3
@@ -163747,7 +163743,7 @@
     IL_0002:  call       bool Tvxd.Meps.HtktLayer096::Known(string)
     IL_0007:  stloc.s    V_9
     IL_0009:  ldloc.s    V_9
-    IL_000b:  brtrue.s   IL_0018
+    IL_000b:  brtrue    IL_0018
 
     IL_000d:  ldstr      bytearray (4C 00 61 00 79 00 65 00 72 00 20 00 48 00 54 00   // L.a.y.e.r. .H.T.
                                     4B 00 54 00 20 00 6E 00 67 00 6F 00 E0 00 69 00   // K.T. .n.g.o...i.
@@ -163784,7 +163780,7 @@
       IL_0051:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTable::Has(string)
       IL_0056:  stloc.s    V_9
       IL_0058:  ldloc.s    V_9
-      IL_005a:  brtrue.s   IL_0067
+      IL_005a:  brtrue    IL_0067
 
       IL_005c:  ldstr      bytearray (54 00 68 00 69 00 BF 1E 75 00 20 00 6B 00 69 00   // T.h.i...u. .k.i.
                                       C3 1E 75 00 20 00 6E 00 E9 00 74 00 20 00 43 00   // ..u. .n...t. .C.
@@ -163806,7 +163802,7 @@
       IL_0080:  stloc.s    V_4
       IL_0082:  ldloc.s    V_4
       IL_0084:  callvirt   instance int32 [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LinetypeTableRecord::get_NumDashes()
-      IL_0089:  brtrue.s   IL_00a7
+      IL_0089:  brtrue    IL_00a7
 
       IL_008b:  ldloc.s    V_4
       IL_008d:  callvirt   instance float64 [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LinetypeTableRecord::get_PatternLength()
@@ -163815,13 +163811,13 @@
       IL_00a0:  cgt
       IL_00a2:  ldc.i4.0
       IL_00a3:  ceq
-      IL_00a5:  br.s       IL_00a8
+      IL_00a5:  br        IL_00a8
 
       IL_00a7:  ldc.i4.0
       IL_00a8:  nop
       IL_00a9:  stloc.s    V_9
       IL_00ab:  ldloc.s    V_9
-      IL_00ad:  brtrue.s   IL_00ba
+      IL_00ad:  brtrue    IL_00ba
 
       IL_00af:  ldstr      bytearray (43 00 6F 00 6E 00 74 00 69 00 6E 00 75 00 6F 00   // C.o.n.t.i.n.u.o.
                                       75 00 73 00 20 00 11 01 E3 00 20 00 62 00 CB 1E   // u.s. ..... .b...
@@ -163854,47 +163850,56 @@
       IL_00e5:  stloc.s    V_6
       IL_00e7:  ldloc.s    V_6
       IL_00e9:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTableRecord::get_IsDependent()
-      IL_00ee:  brtrue.s   IL_0169
+      IL_00ee:  brtrue    IL_0169
 
       IL_00f0:  ldloc.s    V_6
       IL_00f2:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_IsOff()
-      IL_00f7:  brtrue.s   IL_0169
+      IL_00f7:  brtrue    IL_0169
 
       IL_00f9:  ldloc.s    V_6
       IL_00fb:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_IsFrozen()
-      IL_0100:  brtrue.s   IL_0169
+      IL_0100:  brtrue    IL_0169
 
       IL_0102:  ldloc.s    V_6
       IL_0104:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_IsLocked()
-      IL_0109:  brtrue.s   IL_0169
+      IL_0109:  brtrue    IL_0169
 
       IL_010b:  ldloc.s    V_6
       IL_010d:  callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.Colors.Color [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_Color()
       IL_0112:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.Colors.ColorMethod [Acdbmgd]Autodesk.AutoCAD.Colors.Color::get_ColorMethod()
       IL_0117:  ldc.i4     0xc3
-      IL_011c:  bne.un.s   IL_0169
+      IL_011c:  bne.un    IL_0169
 
       IL_011e:  ldloc.s    V_6
       IL_0120:  callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.Colors.Color [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_Color()
       IL_0125:  callvirt   instance int16 [Acdbmgd]Autodesk.AutoCAD.Colors.Color::get_ColorIndex()
       IL_012a:  ldc.i4.3
-      IL_012b:  bne.un.s   IL_0169
+      IL_012b:  bne.un    IL_0169
 
       IL_012d:  ldloc.s    V_6
       IL_012f:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_LinetypeObjectId()
       IL_0134:  ldloc.3
       IL_0135:  call       bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId::op_Inequality(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,
                                                                                                    valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
-      IL_013a:  brtrue.s   IL_0169
+      IL_013a:  brtrue    IL_0169
 
       IL_013c:  ldloc.s    V_6
       IL_013e:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_LineWeight()
-      IL_0143:  ldc.i4.s   18
-      IL_0145:  bne.un.s   IL_0169
+                ldc.i4.s   18
+                bne.un    R2_HL_CHK
+                ldloc.s    V_6
+                callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.DBObject::UpgradeOpen()
+                ldloc.s    V_6
+                ldc.i4.s   13
+                callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
+      R2_HL_CHK: ldloc.s    V_6
+                callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_LineWeight()
+      IL_0143:  ldc.i4.s   13
+      IL_0145:  bne.un    IL_0169
 
       IL_0147:  ldloc.s    V_6
       IL_0149:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_IsPlottable()
-      IL_014e:  brfalse.s  IL_0169
+      IL_014e:  brfalse   IL_0169
 
       IL_0150:  ldloc.s    V_6
       IL_0152:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.Colors.Transparency [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_Transparency()
@@ -163903,13 +163908,13 @@
       IL_015b:  call       instance uint8 [Acdbmgd]Autodesk.AutoCAD.Colors.Transparency::get_Alpha()
       IL_0160:  ldc.i4     0xff
       IL_0165:  ceq
-      IL_0167:  br.s       IL_016a
+      IL_0167:  br        IL_016a
 
       IL_0169:  ldc.i4.0
       IL_016a:  nop
       IL_016b:  stloc.s    V_9
       IL_016d:  ldloc.s    V_9
-      IL_016f:  brtrue.s   IL_0187
+      IL_016f:  brtrue    IL_0187
 
       IL_0171:  ldstr      "Layer "
       IL_0176:  ldarg.1
@@ -163919,7 +163924,7 @@
                                       20 00 63 00 A5 1E 75 00 20 00 68 00 EC 00 6E 00   //  .c...u. .h...n.
                                       68 00 3A 00 20 00 6D 00 E0 00 75 00 33 00 2C 00   // h.:. .m...u.3.,.
                                       20 00 43 00 6F 00 6E 00 74 00 69 00 6E 00 75 00   //  .C.o.n.t.i.n.u.
-                                      6F 00 75 00 73 00 2C 00 30 00 2E 00 31 00 38 00   // o.u.s.,.0...1.8.
+                                      6F 00 75 00 73 00 2C 00 30 00 2E 00 31 00 33 00   // o.u.s.,.0...1.8.
                                       6D 00 6D 00 2C 00 20 00 63 00 F3 00 20 00 69 00   // m.m.,. .c... .i.
                                       6E 00 2C 00 20 00 6B 00 68 00 F4 00 6E 00 67 00   // n.,. .k.h...n.g.
                                       20 00 74 00 72 00 6F 00 6E 00 67 00 20 00 73 00   //  .t.r.o.n.g. .s.
@@ -163937,7 +163942,7 @@
       IL_0186:  throw
 
       IL_0187:  nop
-      IL_0188:  br.s       IL_0209
+      IL_0188:  br        IL_0209
 
       IL_018a:  nop
       IL_018b:  ldloc.1
@@ -163961,7 +163966,7 @@
       IL_01b8:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::set_LinetypeObjectId(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
       IL_01bd:  nop
       IL_01be:  ldloc.s    V_7
-      IL_01c0:  ldc.i4.s   18
+      IL_01c0:  ldc.i4.s   13
       IL_01c2:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
       IL_01c7:  nop
       IL_01c8:  ldloc.s    V_7
@@ -163972,7 +163977,7 @@
       IL_01d3:  ldstr      bytearray (4D 00 45 00 50 00 53 00 20 00 48 00 54 00 4B 00   // M.E.P.S. .H.T.K.
                                       54 00 20 00 14 20 20 00 6E 00 65 00 74 00 20 00   // T. ..  .n.e.t. .
                                       6C 00 69 00 65 00 6E 00 20 00 30 00 2E 00 31 00   // l.i.e.n. .0...1.
-                                      38 00 20 00 6D 00 6D 00 )                         // 8. .m.m.
+                                      33 00 20 00 6D 00 6D 00 )                         // 8. .m.m.
       IL_01d8:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::set_Description(string)
       IL_01dd:  nop
       IL_01de:  ldloc.s    V_7
@@ -163998,7 +164003,7 @@
       IL_020f:  nop
       IL_0210:  ldloc.s    V_5
       IL_0212:  stloc.s    V_8
-      IL_0214:  leave.s    IL_0228
+      IL_0214:  leave     IL_0228
 
     }  // end .try
     finally
@@ -164008,7 +164013,7 @@
       IL_0218:  ceq
       IL_021a:  stloc.s    V_9
       IL_021c:  ldloc.s    V_9
-      IL_021e:  brtrue.s   IL_0227
+      IL_021e:  brtrue    IL_0227
 
       IL_0220:  ldloc.0
       IL_0221:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -164613,7 +164618,7 @@
         IL_0265:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LinetypeScale(float64)
         IL_026a:  nop
         IL_026b:  ldloc.s    V_12
-        IL_026d:  ldc.i4.s   18
+        IL_026d:  ldc.i4.s   13
         IL_026f:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
         IL_0274:  nop
         IL_0275:  nop
@@ -165201,7 +165206,7 @@
 
     IL_0042:  ldarg.0
     IL_0043:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::get_LineWeight()
-    IL_0048:  ldc.i4.s   18
+    IL_0048:  ldc.i4.s   13
     IL_004a:  bne.un.s   IL_0061
 
     IL_004c:  ldarg.0
@@ -165217,7 +165222,7 @@
                                     20 00 63 00 68 00 B0 01 61 00 20 00 11 01 FA 00   //  .c.h...a. .....
                                     6E 00 67 00 20 00 6C 00 61 00 79 00 65 00 72 00   // n.g. .l.a.y.e.r.
                                     2F 00 43 00 6F 00 6E 00 74 00 69 00 6E 00 75 00   // /.C.o.n.t.i.n.u.
-                                    6F 00 75 00 73 00 2F 00 30 00 2E 00 31 00 38 00   // o.u.s./.0...1.8.
+                                    6F 00 75 00 73 00 2F 00 30 00 2E 00 31 00 33 00   // o.u.s./.0...1.3.
                                     2F 00 74 00 F7 1E 20 00 6C 00 C7 1E 31 00 3A 00   // /.t... .l...1.:.
                                     20 00 )                                           //  .
     IL_0066:  ldarg.0
@@ -169016,7 +169021,7 @@
     IL_000c:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database::get_UndoRecording()
     IL_0011:  stloc.s    V_42
     IL_0013:  ldloc.s    V_42
-    IL_0015:  brtrue.s   IL_0022
+    IL_0015:  brtrue    IL_0022
 
     IL_0017:  ldstr      bytearray (42 00 AD 1E 74 00 20 00 55 00 4E 00 44 00 4F 00   // B...t. .U.N.D.O.
                                     20 00 74 00 72 00 B0 01 DB 1E 63 00 2E 00 )       //  .t.r.....c...
@@ -169025,7 +169030,7 @@
 
     IL_0022:  ldarg.3
     IL_0023:  dup
-    IL_0024:  brtrue.s   IL_002c
+    IL_0024:  brtrue    IL_002c
 
     IL_0026:  pop
     IL_0027:  call       string Tvxd.Meps.HtktSymbol077::get_Root()
@@ -169099,20 +169104,20 @@
                                                                      class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord)
       IL_00d0:  stloc.3
       IL_00d1:  ldloc.3
-      IL_00d2:  brfalse.s  IL_00e9
+      IL_00d2:  brfalse   IL_00e9
 
       IL_00d4:  ldloc.3
       IL_00d5:  ldlen
       IL_00d6:  conv.i4
       IL_00d7:  ldc.i4.6
-      IL_00d8:  blt.s      IL_00e9
+      IL_00d8:  blt       IL_00e9
 
       IL_00da:  ldloc.3
       IL_00db:  ldc.i4.5
       IL_00dc:  ldelem.ref
       IL_00dd:  ldstr      "_STYLE095_018"
       IL_00e2:  callvirt   instance bool [mscorlib]System.String::Contains(string)
-      IL_00e7:  br.s       IL_00ea
+      IL_00e7:  br        IL_00ea
 
       IL_00e9:  ldc.i4.0
       IL_00ea:  nop
@@ -169133,7 +169138,7 @@
       IL_010b:  ceq
       IL_010d:  stloc.s    V_42
       IL_010f:  ldloc.s    V_42
-      IL_0111:  brtrue.s   IL_011c
+      IL_0111:  brtrue    IL_011c
 
       IL_0113:  ldarg.0
       IL_0114:  ldloc.s    V_7
@@ -169144,40 +169149,40 @@
       IL_011e:  ldloc.0
       IL_011f:  ldfld      class [mscorlib]System.Collections.Generic.List`1<class Tvxd.Meps.LibAttr> Tvxd.Meps.LibEntry::attributes
       IL_0124:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.LibAttr,bool> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate35'
-      IL_0129:  brtrue.s   IL_013e
+      IL_0129:  brtrue    IL_013e
 
       IL_012b:  ldnull
       IL_012c:  ldftn      bool Tvxd.Meps.HtktPanel080::'<Apply>b__2a'(class Tvxd.Meps.LibAttr)
       IL_0132:  newobj     instance void class [mscorlib]System.Func`2<class Tvxd.Meps.LibAttr,bool>::.ctor(object,
                                                                                                             native int)
       IL_0137:  stsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.LibAttr,bool> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate35'
-      IL_013c:  br.s       IL_013e
+      IL_013c:  br        IL_013e
 
       IL_013e:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.LibAttr,bool> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate35'
       IL_0143:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::Where<class Tvxd.Meps.LibAttr>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
                                                                                                                                                              class [mscorlib]System.Func`2<!!0,bool>)
       IL_0148:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.LibAttr,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate36'
-      IL_014d:  brtrue.s   IL_0162
+      IL_014d:  brtrue    IL_0162
 
       IL_014f:  ldnull
       IL_0150:  ldftn      string Tvxd.Meps.HtktPanel080::'<Apply>b__2b'(class Tvxd.Meps.LibAttr)
       IL_0156:  newobj     instance void class [mscorlib]System.Func`2<class Tvxd.Meps.LibAttr,string>::.ctor(object,
                                                                                                               native int)
       IL_015b:  stsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.LibAttr,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate36'
-      IL_0160:  br.s       IL_0162
+      IL_0160:  br        IL_0162
 
       IL_0162:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.LibAttr,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate36'
       IL_0167:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!1> [System.Core]System.Linq.Enumerable::Select<class Tvxd.Meps.LibAttr,string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
                                                                                                                                                                      class [mscorlib]System.Func`2<!!0,!!1>)
       IL_016c:  ldsfld     class [mscorlib]System.Func`2<string,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate37'
-      IL_0171:  brtrue.s   IL_0186
+      IL_0171:  brtrue    IL_0186
 
       IL_0173:  ldnull
       IL_0174:  ldftn      string Tvxd.Meps.HtktPanel080::'<Apply>b__2c'(string)
       IL_017a:  newobj     instance void class [mscorlib]System.Func`2<string,string>::.ctor(object,
                                                                                              native int)
       IL_017f:  stsfld     class [mscorlib]System.Func`2<string,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate37'
-      IL_0184:  br.s       IL_0186
+      IL_0184:  br        IL_0186
 
       IL_0186:  ldsfld     class [mscorlib]System.Func`2<string,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate37'
       IL_018b:  call       class [System.Core]System.Linq.IOrderedEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::OrderBy<string,string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -169194,7 +169199,7 @@
       IL_01a7:  ceq
       IL_01a9:  stloc.s    V_42
       IL_01ab:  ldloc.s    V_42
-      IL_01ad:  brtrue.s   IL_01ba
+      IL_01ad:  brtrue    IL_01ba
 
       IL_01af:  ldstr      bytearray (42 00 6C 00 6F 00 63 00 6B 00 20 00 6E 00 67 00   // B.l.o.c.k. .n.g.
                                       75 00 D3 1E 6E 00 20 00 6B 00 68 00 F4 00 6E 00   // u...n. .k.h...n.
@@ -169211,14 +169216,14 @@
       IL_01c1:  ldarg.2
       IL_01c2:  callvirt   instance class [mscorlib]System.Collections.Generic.ICollection`1<!0> class [mscorlib]System.Collections.Generic.IDictionary`2<string,string>::get_Keys()
       IL_01c7:  ldsfld     class [mscorlib]System.Func`2<string,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate38'
-      IL_01cc:  brtrue.s   IL_01e1
+      IL_01cc:  brtrue    IL_01e1
 
       IL_01ce:  ldnull
       IL_01cf:  ldftn      string Tvxd.Meps.HtktPanel080::'<Apply>b__2d'(string)
       IL_01d5:  newobj     instance void class [mscorlib]System.Func`2<string,string>::.ctor(object,
                                                                                              native int)
       IL_01da:  stsfld     class [mscorlib]System.Func`2<string,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate38'
-      IL_01df:  br.s       IL_01e1
+      IL_01df:  br        IL_01e1
 
       IL_01e1:  ldsfld     class [mscorlib]System.Func`2<string,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate38'
       IL_01e6:  call       class [System.Core]System.Linq.IOrderedEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::OrderBy<string,string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -169227,7 +169232,7 @@
                                                                                            class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>)
       IL_01f0:  stloc.s    V_42
       IL_01f2:  ldloc.s    V_42
-      IL_01f4:  brtrue.s   IL_0201
+      IL_01f4:  brtrue    IL_0201
 
       IL_01f6:  ldstr      bytearray (44 00 61 00 6E 00 68 00 20 00 73 00 E1 00 63 00   // D.a.n.h. .s...c.
                                       68 00 20 00 F4 00 20 00 63 00 68 00 EF 1E 20 00   // h. ... .c.h... .
@@ -169237,46 +169242,46 @@
       IL_0200:  throw
 
       IL_0201:  ldloc.s    V_4
-      IL_0203:  brfalse.s  IL_024e
+      IL_0203:  brfalse   IL_024e
 
       IL_0205:  ldloc.s    V_9
       IL_0207:  callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeCollection [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockReference::get_AttributeCollection()
       IL_020c:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::Cast<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>(class [mscorlib]System.Collections.IEnumerable)
       IL_0211:  ldloc.s    V_11
-      IL_0213:  brtrue.s   IL_0226
+      IL_0213:  brtrue    IL_0226
 
       IL_0215:  ldloc.s    V_12
       IL_0217:  ldftn      instance string Tvxd.Meps.HtktPanel080/'<>c__DisplayClass40'::'<Apply>b__2e'(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
       IL_021d:  newobj     instance void class [mscorlib]System.Func`2<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,string>::.ctor(object,
                                                                                                                                                     native int)
       IL_0222:  stloc.s    V_11
-      IL_0224:  br.s       IL_0226
+      IL_0224:  br        IL_0226
 
       IL_0226:  ldloc.s    V_11
       IL_0228:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!1> [System.Core]System.Linq.Enumerable::Select<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
                                                                                                                                                                                                            class [mscorlib]System.Func`2<!!0,!!1>)
       IL_022d:  ldloc.s    V_40
-      IL_022f:  brtrue.s   IL_0242
+      IL_022f:  brtrue    IL_0242
 
       IL_0231:  ldloc.s    V_41
       IL_0233:  ldftn      instance bool Tvxd.Meps.HtktPanel080/'<>c__DisplayClass3d'::'<Apply>b__2f'(string)
       IL_0239:  newobj     instance void class [mscorlib]System.Func`2<string,bool>::.ctor(object,
                                                                                            native int)
       IL_023e:  stloc.s    V_40
-      IL_0240:  br.s       IL_0242
+      IL_0240:  br        IL_0242
 
       IL_0242:  ldloc.s    V_40
       IL_0244:  call       bool [System.Core]System.Linq.Enumerable::Any<string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
                                                                                  class [mscorlib]System.Func`2<!!0,bool>)
       IL_0249:  ldc.i4.0
       IL_024a:  ceq
-      IL_024c:  br.s       IL_024f
+      IL_024c:  br        IL_024f
 
       IL_024e:  ldc.i4.1
       IL_024f:  nop
       IL_0250:  stloc.s    V_42
       IL_0252:  ldloc.s    V_42
-      IL_0254:  brtrue.s   IL_0261
+      IL_0254:  brtrue    IL_0261
 
       IL_0256:  ldstr      bytearray (54 00 68 00 69 00 BF 1E 74 00 20 00 62 00 CB 1E   // T.h.i...t. .b...
                                       20 00 11 01 E3 00 20 00 63 00 F3 00 20 00 74 00   //  ..... .c... .t.
@@ -169290,7 +169295,7 @@
       IL_0260:  throw
 
       IL_0261:  nop
-      IL_0262:  leave.s    IL_0282
+      IL_0262:  leave     IL_0282
 
     }  // end .try
     finally
@@ -169301,7 +169306,7 @@
       IL_026c:  ceq
       IL_026e:  stloc.s    V_42
       IL_0270:  ldloc.s    V_42
-      IL_0272:  brtrue.s   IL_0281
+      IL_0272:  brtrue    IL_0281
 
       IL_0274:  ldloc.s    V_12
       IL_0276:  ldfld      class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction Tvxd.Meps.HtktPanel080/'<>c__DisplayClass40'::tr
@@ -169369,7 +169374,7 @@
           IL_02ee:  castclass  [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockReference
           IL_02f3:  call       valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId Tvxd.Meps.HtktPanel080::Definition(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockReference)
           IL_02f8:  stloc.s    V_17
-          IL_02fa:  leave.s    IL_0310
+          IL_02fa:  leave     IL_0310
 
         }  // end .try
         finally
@@ -169379,7 +169384,7 @@
           IL_02ff:  ceq
           IL_0301:  stloc.s    V_42
           IL_0303:  ldloc.s    V_42
-          IL_0305:  brtrue.s   IL_030f
+          IL_0305:  brtrue    IL_030f
 
           IL_0307:  ldloc.s    V_18
           IL_0309:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -169442,7 +169447,7 @@
           IL_0383:  ceq
           IL_0385:  stloc.s    V_42
           IL_0387:  ldloc.s    V_42
-          IL_0389:  brtrue.s   IL_0397
+          IL_0389:  brtrue    IL_0397
 
           IL_038b:  ldloc.s    V_19
           IL_038d:  ldloc.s    V_21
@@ -169456,7 +169461,7 @@
           IL_039a:  ceq
           IL_039c:  stloc.s    V_42
           IL_039e:  ldloc.s    V_42
-          IL_03a0:  brtrue.s   IL_03ac
+          IL_03a0:  brtrue    IL_03ac
 
           IL_03a2:  ldloc.s    V_19
           IL_03a4:  ldloc.s    V_21
@@ -169480,7 +169485,7 @@
           IL_03c4:  ceq
           IL_03c6:  stloc.s    V_42
           IL_03c8:  ldloc.s    V_42
-          IL_03ca:  brtrue.s   IL_03e4
+          IL_03ca:  brtrue    IL_03e4
 
           IL_03cc:  ldstr      bytearray (48 00 EC 00 6E 00 68 00 20 00 74 00 68 00 69 00   // H...n.h. .t.h.i.
                                           BF 1E 74 00 20 00 62 00 CB 1E 20 00 11 01 E3 00   // ..t. .b... .....
@@ -169516,12 +169521,12 @@
                                                                                                class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>)
           IL_0403:  stloc.s    V_42
           IL_0405:  ldloc.s    V_42
-          IL_0407:  brtrue.s   IL_0471
+          IL_0407:  brtrue    IL_0471
 
           IL_0409:  nop
           IL_040a:  ldc.i4.0
           IL_040b:  stloc.s    V_25
-          IL_040d:  br.s       IL_044f
+          IL_040d:  br        IL_044f
 
           IL_040f:  ldloc.s    V_23
           IL_0411:  ldloc.s    V_25
@@ -169535,7 +169540,7 @@
           IL_041f:  ceq
           IL_0421:  stloc.s    V_42
           IL_0423:  ldloc.s    V_42
-          IL_0425:  brtrue.s   IL_0449
+          IL_0425:  brtrue    IL_0449
 
           IL_0427:  nop
           IL_0428:  ldstr      "APPEARANCE current="
@@ -169552,7 +169557,7 @@
                                                                       string)
           IL_0441:  call       void Tvxd.Meps.HtktPanel080::Log(string)
           IL_0446:  nop
-          IL_0447:  br.s       IL_0466
+          IL_0447:  br        IL_0466
 
           IL_0449:  ldloc.s    V_25
           IL_044b:  ldc.i4.1
@@ -169570,7 +169575,7 @@
           IL_045e:  clt
           IL_0460:  stloc.s    V_42
           IL_0462:  ldloc.s    V_42
-          IL_0464:  brtrue.s   IL_040f
+          IL_0464:  brtrue    IL_040f
 
           IL_0466:  ldstr      bytearray (4D 00 E0 00 75 00 2F 00 6C 00 61 00 79 00 65 00   // M...u./.l.a.y.e.
                                           72 00 2F 00 6E 00 E9 00 74 00 20 00 68 00 6F 00   // r./.n...t. .h.o.
@@ -169587,7 +169592,7 @@
           IL_0470:  throw
 
           IL_0471:  nop
-          IL_0472:  leave.s    IL_0488
+          IL_0472:  leave     IL_0488
 
         }  // end .try
         finally
@@ -169597,7 +169602,7 @@
           IL_0477:  ceq
           IL_0479:  stloc.s    V_42
           IL_047b:  ldloc.s    V_42
-          IL_047d:  brtrue.s   IL_0487
+          IL_047d:  brtrue    IL_0487
 
           IL_047f:  ldloc.s    V_19
           IL_0481:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -169655,7 +169660,7 @@
           IL_04f1:  stloc.s    V_45
           .try
           {
-            IL_04f3:  br.s       IL_053d
+            IL_04f3:  br        IL_053d
 
             IL_04f5:  ldloc.s    V_45
             IL_04f7:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecordEnumerator::get_Current()
@@ -169670,17 +169675,17 @@
             IL_050e:  stloc.s    V_28
             IL_0510:  ldloc.s    V_28
             IL_0512:  isinst     [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition
-            IL_0517:  brtrue.s   IL_0522
+            IL_0517:  brtrue    IL_0522
 
             IL_0519:  ldloc.s    V_28
             IL_051b:  call       bool Tvxd.Meps.HtktSymbol077::IsTagPanel(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity)
-            IL_0520:  br.s       IL_0523
+            IL_0520:  br        IL_0523
 
             IL_0522:  ldc.i4.1
             IL_0523:  nop
             IL_0524:  stloc.s    V_42
             IL_0526:  ldloc.s    V_42
-            IL_0528:  brtrue.s   IL_053c
+            IL_0528:  brtrue    IL_053c
 
             IL_052a:  nop
             IL_052b:  ldloc.s    V_28
@@ -169695,9 +169700,9 @@
             IL_053f:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecordEnumerator::MoveNext()
             IL_0544:  stloc.s    V_42
             IL_0546:  ldloc.s    V_42
-            IL_0548:  brtrue.s   IL_04f5
+            IL_0548:  brtrue    IL_04f5
 
-            IL_054a:  leave.s    IL_0560
+            IL_054a:  leave     IL_0560
 
           }  // end .try
           finally
@@ -169707,7 +169712,7 @@
             IL_054f:  ceq
             IL_0551:  stloc.s    V_42
             IL_0553:  ldloc.s    V_42
-            IL_0555:  brtrue.s   IL_055f
+            IL_0555:  brtrue    IL_055f
 
             IL_0557:  ldloc.s    V_45
             IL_0559:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -169737,7 +169742,7 @@
           IL_0592:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_Color(class [Acdbmgd]Autodesk.AutoCAD.Colors.Color)
           IL_0597:  nop
           IL_0598:  ldloc.s    V_29
-          IL_059a:  ldc.i4.s   -2
+          IL_059a:  ldc.i4.s   13
           IL_059c:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
           IL_05a1:  nop
           IL_05a2:  ldloc.s    V_29
@@ -169754,7 +169759,7 @@
           IL_05c4:  ceq
           IL_05c6:  stloc.s    V_42
           IL_05c8:  ldloc.s    V_42
-          IL_05ca:  brtrue.s   IL_05f6
+          IL_05ca:  brtrue    IL_05f6
 
           IL_05cc:  nop
           IL_05cd:  ldloc.s    V_29
@@ -169765,7 +169770,7 @@
           IL_05d7:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LayerId(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
           IL_05dc:  nop
           IL_05dd:  ldloc.s    V_29
-          IL_05df:  ldc.i4.s   18
+          IL_05df:  ldc.i4.s   13
           IL_05e1:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
           IL_05e6:  nop
           IL_05e7:  ldloc.s    V_29
@@ -169792,7 +169797,7 @@
           IL_0620:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.DBDictionary::Contains(string)
           IL_0625:  stloc.s    V_42
           IL_0627:  ldloc.s    V_42
-          IL_0629:  brtrue.s   IL_0636
+          IL_0629:  brtrue    IL_0636
 
           IL_062b:  ldstr      bytearray (54 00 68 00 69 00 BF 1E 75 00 20 00 76 00 AD 1E   // T.h.i...u. .v...
                                           74 00 20 00 6C 00 69 00 C7 1E 75 00 20 00 42 00   // t. .l.i...u. .B.
@@ -169839,7 +169844,7 @@
           IL_0683:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::Commit()
           IL_0688:  nop
           IL_0689:  nop
-          IL_068a:  leave.s    IL_06a0
+          IL_068a:  leave     IL_06a0
 
         }  // end .try
         finally
@@ -169849,7 +169854,7 @@
           IL_068f:  ceq
           IL_0691:  stloc.s    V_42
           IL_0693:  ldloc.s    V_42
-          IL_0695:  brtrue.s   IL_069f
+          IL_0695:  brtrue    IL_069f
 
           IL_0697:  ldloc.s    V_18
           IL_0699:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -169919,7 +169924,7 @@
             IL_0735:  stloc.s    V_45
             .try
             {
-              IL_0737:  br.s       IL_0789
+              IL_0737:  br        IL_0789
 
               IL_0739:  ldloc.s    V_45
               IL_073b:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecordEnumerator::get_Current()
@@ -169931,7 +169936,7 @@
               IL_074c:  callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.DBObject [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::GetObject(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,
                                                                                                                                                                         valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.OpenMode)
               IL_0751:  isinst     [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition
-              IL_0756:  brtrue.s   IL_0776
+              IL_0756:  brtrue    IL_0776
 
               IL_0758:  ldloc.s    V_37
               IL_075a:  ldfld      class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction Tvxd.Meps.HtktPanel080/'<>c__DisplayClass44'::tr
@@ -169943,13 +169948,13 @@
               IL_076c:  call       bool Tvxd.Meps.HtktSymbol077::IsTagPanel(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity)
               IL_0771:  ldc.i4.0
               IL_0772:  ceq
-              IL_0774:  br.s       IL_0777
+              IL_0774:  br        IL_0777
 
               IL_0776:  ldc.i4.0
               IL_0777:  nop
               IL_0778:  stloc.s    V_42
               IL_077a:  ldloc.s    V_42
-              IL_077c:  brtrue.s   IL_0789
+              IL_077c:  brtrue    IL_0789
 
               IL_077e:  ldstr      bytearray (42 00 A3 1E 6E 00 67 00 20 00 6E 00 67 00 75 00   // B...n.g. .n.g.u.
                                               D3 1E 6E 00 20 00 6C 00 D3 1E 6E 00 67 00 20 00   // ..n. .l...n.g. .
@@ -169963,9 +169968,9 @@
               IL_078b:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecordEnumerator::MoveNext()
               IL_0790:  stloc.s    V_42
               IL_0792:  ldloc.s    V_42
-              IL_0794:  brtrue.s   IL_0739
+              IL_0794:  brtrue    IL_0739
 
-              IL_0796:  leave.s    IL_07ac
+              IL_0796:  leave     IL_07ac
 
             }  // end .try
             finally
@@ -169975,7 +169980,7 @@
               IL_079b:  ceq
               IL_079d:  stloc.s    V_42
               IL_079f:  ldloc.s    V_42
-              IL_07a1:  brtrue.s   IL_07ab
+              IL_07a1:  brtrue    IL_07ab
 
               IL_07a3:  ldloc.s    V_45
               IL_07a5:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -169989,7 +169994,7 @@
             IL_07b6:  ldloc.s    V_42
             IL_07b8:  brtrue     IL_0712
 
-            IL_07bd:  leave.s    IL_07d3
+            IL_07bd:  leave     IL_07d3
 
           }  // end .try
           finally
@@ -169999,7 +170004,7 @@
             IL_07c2:  ceq
             IL_07c4:  stloc.s    V_42
             IL_07c6:  ldloc.s    V_42
-            IL_07c8:  brtrue.s   IL_07d2
+            IL_07c8:  brtrue    IL_07d2
 
             IL_07ca:  ldloc.s    V_47
             IL_07cc:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -170010,14 +170015,14 @@
           IL_07d4:  ldloc.s    V_31
           IL_07d6:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::Cast<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>(class [mscorlib]System.Collections.IEnumerable)
           IL_07db:  ldloc.s    V_35
-          IL_07dd:  brtrue.s   IL_07f0
+          IL_07dd:  brtrue    IL_07f0
 
           IL_07df:  ldloc.s    V_37
           IL_07e1:  ldftn      instance bool Tvxd.Meps.HtktPanel080/'<>c__DisplayClass44'::'<Apply>b__30'(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
           IL_07e7:  newobj     instance void class [mscorlib]System.Func`2<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,bool>::.ctor(object,
                                                                                                                                                       native int)
           IL_07ec:  stloc.s    V_35
-          IL_07ee:  br.s       IL_07f0
+          IL_07ee:  br        IL_07f0
 
           IL_07f0:  ldloc.s    V_35
           IL_07f2:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::Where<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -170026,27 +170031,27 @@
           IL_07fc:  stloc.s    V_33
           IL_07fe:  ldloc.s    V_33
           IL_0800:  ldloc.s    V_36
-          IL_0802:  brtrue.s   IL_0815
+          IL_0802:  brtrue    IL_0815
 
           IL_0804:  ldloc.s    V_37
           IL_0806:  ldftn      instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition Tvxd.Meps.HtktPanel080/'<>c__DisplayClass44'::'<Apply>b__31'(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
           IL_080c:  newobj     instance void class [mscorlib]System.Func`2<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition>::.ctor(object,
                                                                                                                                                                                                                       native int)
           IL_0811:  stloc.s    V_36
-          IL_0813:  br.s       IL_0815
+          IL_0813:  br        IL_0815
 
           IL_0815:  ldloc.s    V_36
           IL_0817:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!1> [System.Core]System.Linq.Enumerable::Select<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
                                                                                                                                                                                                                                                                              class [mscorlib]System.Func`2<!!0,!!1>)
           IL_081c:  ldsfld     class [mscorlib]System.Func`2<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition,bool> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate3a'
-          IL_0821:  brtrue.s   IL_0836
+          IL_0821:  brtrue    IL_0836
 
           IL_0823:  ldnull
           IL_0824:  ldftn      bool Tvxd.Meps.HtktPanel080::'<Apply>b__32'(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition)
           IL_082a:  newobj     instance void class [mscorlib]System.Func`2<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition,bool>::.ctor(object,
                                                                                                                                                              native int)
           IL_082f:  stsfld     class [mscorlib]System.Func`2<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition,bool> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate3a'
-          IL_0834:  br.s       IL_0836
+          IL_0834:  br        IL_0836
 
           IL_0836:  ldsfld     class [mscorlib]System.Func`2<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition,bool> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate3a'
           IL_083b:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::Where<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -170057,27 +170062,27 @@
           IL_0849:  ldfld      string[] Tvxd.Meps.HtktPanel080/'<>c__DisplayClass3d'::expected
           IL_084e:  ldloc.s    V_34
           IL_0850:  ldsfld     class [mscorlib]System.Func`2<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate3b'
-          IL_0855:  brtrue.s   IL_086a
+          IL_0855:  brtrue    IL_086a
 
           IL_0857:  ldnull
           IL_0858:  ldftn      string Tvxd.Meps.HtktPanel080::'<Apply>b__33'(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition)
           IL_085e:  newobj     instance void class [mscorlib]System.Func`2<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition,string>::.ctor(object,
                                                                                                                                                                native int)
           IL_0863:  stsfld     class [mscorlib]System.Func`2<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate3b'
-          IL_0868:  br.s       IL_086a
+          IL_0868:  br        IL_086a
 
           IL_086a:  ldsfld     class [mscorlib]System.Func`2<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate3b'
           IL_086f:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!1> [System.Core]System.Linq.Enumerable::Select<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition,string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
                                                                                                                                                                                                                       class [mscorlib]System.Func`2<!!0,!!1>)
           IL_0874:  ldsfld     class [mscorlib]System.Func`2<string,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate3c'
-          IL_0879:  brtrue.s   IL_088e
+          IL_0879:  brtrue    IL_088e
 
           IL_087b:  ldnull
           IL_087c:  ldftn      string Tvxd.Meps.HtktPanel080::'<Apply>b__34'(string)
           IL_0882:  newobj     instance void class [mscorlib]System.Func`2<string,string>::.ctor(object,
                                                                                                  native int)
           IL_0887:  stsfld     class [mscorlib]System.Func`2<string,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate3c'
-          IL_088c:  br.s       IL_088e
+          IL_088c:  br        IL_088e
 
           IL_088e:  ldsfld     class [mscorlib]System.Func`2<string,string> Tvxd.Meps.HtktPanel080::'CS$<>9__CachedAnonymousMethodDelegate3c'
           IL_0893:  call       class [System.Core]System.Linq.IOrderedEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::OrderBy<string,string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -170086,7 +170091,7 @@
                                                                                                class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>)
           IL_089d:  stloc.s    V_42
           IL_089f:  ldloc.s    V_42
-          IL_08a1:  brtrue.s   IL_08ae
+          IL_08a1:  brtrue    IL_08ae
 
           IL_08a3:  ldstr      bytearray (10 01 CB 1E 6E 00 68 00 20 00 6E 00 67 00 68 00   // ....n.h. .n.g.h.
                                           29 01 61 00 20 00 63 00 68 00 EF 1E 20 00 6B 00   // ).a. .c.h... .k.
@@ -170101,7 +170106,7 @@
           IL_08b1:  stloc.s    V_48
           IL_08b3:  ldc.i4.0
           IL_08b4:  stloc.s    V_49
-          IL_08b6:  br.s       IL_0902
+          IL_08b6:  br        IL_0902
 
           IL_08b8:  ldloc.s    V_48
           IL_08ba:  ldloc.s    V_49
@@ -170141,7 +170146,7 @@
           IL_0908:  clt
           IL_090a:  stloc.s    V_42
           IL_090c:  ldloc.s    V_42
-          IL_090e:  brtrue.s   IL_08b8
+          IL_090e:  brtrue    IL_08b8
 
           IL_0910:  ldloc.s    V_37
           IL_0912:  ldfld      class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction Tvxd.Meps.HtktPanel080/'<>c__DisplayClass44'::tr
@@ -170193,7 +170198,7 @@
           IL_0971:  ceq
           IL_0973:  stloc.s    V_42
           IL_0975:  ldloc.s    V_42
-          IL_0977:  brtrue.s   IL_0988
+          IL_0977:  brtrue    IL_0988
 
           IL_0979:  ldloc.s    V_37
           IL_097b:  ldfld      class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction Tvxd.Meps.HtktPanel080/'<>c__DisplayClass44'::tr
@@ -170206,7 +170211,7 @@
           IL_098f:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::Commit()
           IL_0994:  nop
           IL_0995:  nop
-          IL_0996:  leave.s    IL_09b6
+          IL_0996:  leave     IL_09b6
 
         }  // end .try
         finally
@@ -170217,7 +170222,7 @@
           IL_09a0:  ceq
           IL_09a2:  stloc.s    V_42
           IL_09a4:  ldloc.s    V_42
-          IL_09a6:  brtrue.s   IL_09b5
+          IL_09a6:  brtrue    IL_09b5
 
           IL_09a8:  ldloc.s    V_37
           IL_09aa:  ldfld      class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction Tvxd.Meps.HtktPanel080/'<>c__DisplayClass44'::tr
@@ -170227,7 +170232,7 @@
         }  // end handler
         IL_09b6:  nop
         IL_09b7:  nop
-        IL_09b8:  leave.s    IL_09cb
+        IL_09b8:  leave     IL_09cb
 
       }  // end .try
       catch [mscorlib]System.Object 
@@ -170246,7 +170251,7 @@
         IL_09c9:  rethrow
       }  // end handler
       IL_09cb:  nop
-      IL_09cc:  leave.s    IL_0a29
+      IL_09cc:  leave     IL_0a29
 
     }  // end .try
     finally
@@ -170254,17 +170259,17 @@
       IL_09ce:  nop
       IL_09cf:  ldloca.s   V_16
       IL_09d1:  call       instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId::get_IsNull()
-      IL_09d6:  brtrue.s   IL_09e1
+      IL_09d6:  brtrue    IL_09e1
 
       IL_09d8:  ldloca.s   V_16
       IL_09da:  call       instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId::get_IsErased()
-      IL_09df:  br.s       IL_09e2
+      IL_09df:  br        IL_09e2
 
       IL_09e1:  ldc.i4.1
       IL_09e2:  nop
       IL_09e3:  stloc.s    V_42
       IL_09e5:  ldloc.s    V_42
-      IL_09e7:  brtrue.s   IL_0a27
+      IL_09e7:  brtrue    IL_0a27
 
       IL_09e9:  ldarg.0
       IL_09ea:  callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.TransactionManager [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database::get_TransactionManager()
@@ -170284,7 +170289,7 @@
         IL_0a09:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::Commit()
         IL_0a0e:  nop
         IL_0a0f:  nop
-        IL_0a10:  leave.s    IL_0a26
+        IL_0a10:  leave     IL_0a26
 
       }  // end .try
       finally
@@ -170294,7 +170299,7 @@
         IL_0a15:  ceq
         IL_0a17:  stloc.s    V_42
         IL_0a19:  ldloc.s    V_42
-        IL_0a1b:  brtrue.s   IL_0a25
+        IL_0a1b:  brtrue    IL_0a25
 
         IL_0a1d:  ldloc.s    V_18
         IL_0a1f:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -170338,7 +170343,7 @@
         IL_0a5d:  ceq
         IL_0a5f:  stloc.s    V_42
         IL_0a61:  ldloc.s    V_42
-        IL_0a63:  brtrue.s   IL_0a70
+        IL_0a63:  brtrue    IL_0a70
 
         IL_0a65:  ldstr      bytearray (54 00 68 00 69 00 BF 1E 74 00 20 00 62 00 CB 1E   // T.h.i...t. .b...
                                         20 00 74 00 68 00 61 00 79 00 20 00 11 01 D5 1E   //  .t.h.a.y. .....
@@ -170401,19 +170406,19 @@
           IL_0ad5:  ldnull
           IL_0ad6:  call       bool [Acdbmgd]Autodesk.AutoCAD.Runtime.DisposableWrapper::op_Equality(class [Acdbmgd]Autodesk.AutoCAD.Runtime.DisposableWrapper,
                                                                                                      class [Acdbmgd]Autodesk.AutoCAD.Runtime.DisposableWrapper)
-          IL_0adb:  brtrue.s   IL_0ae9
+          IL_0adb:  brtrue    IL_0ae9
 
           IL_0add:  ldloc.s    V_38
           IL_0adf:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition::get_Constant()
           IL_0ae4:  ldc.i4.0
           IL_0ae5:  ceq
-          IL_0ae7:  br.s       IL_0aea
+          IL_0ae7:  br        IL_0aea
 
           IL_0ae9:  ldc.i4.0
           IL_0aea:  nop
           IL_0aeb:  stloc.s    V_42
           IL_0aed:  ldloc.s    V_42
-          IL_0aef:  brtrue.s   IL_0af6
+          IL_0aef:  brtrue    IL_0af6
 
           IL_0af1:  br         IL_0bf8
 
@@ -170526,7 +170531,7 @@
           IL_0c01:  ldloc.s    V_42
           IL_0c03:  brtrue     IL_0ab8
 
-          IL_0c08:  leave.s    IL_0c19
+          IL_0c08:  leave     IL_0c19
 
         }  // end .try
         finally
@@ -170559,7 +170564,7 @@
         IL_0c4a:  stloc.s    V_53
         .try
         {
-          IL_0c4c:  br.s       IL_0c76
+          IL_0c4c:  br        IL_0c76
 
           IL_0c4e:  ldloca.s   V_53
           IL_0c50:  call       instance !0 valuetype [mscorlib]System.Collections.Generic.List`1/Enumerator<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeReference>::get_Current()
@@ -170581,9 +170586,9 @@
           IL_0c78:  call       instance bool valuetype [mscorlib]System.Collections.Generic.List`1/Enumerator<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeReference>::MoveNext()
           IL_0c7d:  stloc.s    V_42
           IL_0c7f:  ldloc.s    V_42
-          IL_0c81:  brtrue.s   IL_0c4e
+          IL_0c81:  brtrue    IL_0c4e
 
-          IL_0c83:  leave.s    IL_0c94
+          IL_0c83:  leave     IL_0c94
 
         }  // end .try
         finally
@@ -170607,17 +170612,17 @@
         IL_0caf:  call       void Tvxd.Meps.HtktPanel080::Log(string)
         IL_0cb4:  nop
         IL_0cb5:  ldloc.s    V_4
-        IL_0cb7:  brfalse.s  IL_0cd0
+        IL_0cb7:  brfalse   IL_0cd0
 
         IL_0cb9:  ldloc.s    V_8
         IL_0cbb:  ldfld      bool Tvxd.Meps.PanelSource094::composite
-        IL_0cc0:  brfalse.s  IL_0cd0
+        IL_0cc0:  brfalse   IL_0cd0
 
         IL_0cc2:  ldloc.s    V_6
         IL_0cc4:  ldstr      "STATIC"
         IL_0cc9:  call       bool [mscorlib]System.String::op_Equality(string,
                                                                        string)
-        IL_0cce:  brtrue.s   IL_0ce3
+        IL_0cce:  brtrue    IL_0ce3
 
         IL_0cd0:  ldloc.s    V_9
         IL_0cd2:  call       string Tvxd.Meps.HtktPanel080::DynamicState(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockReference)
@@ -170626,13 +170631,13 @@
                                                                          string)
         IL_0cde:  ldc.i4.0
         IL_0cdf:  ceq
-        IL_0ce1:  br.s       IL_0ce4
+        IL_0ce1:  br        IL_0ce4
 
         IL_0ce3:  ldc.i4.1
         IL_0ce4:  nop
         IL_0ce5:  stloc.s    V_42
         IL_0ce7:  ldloc.s    V_42
-        IL_0ce9:  brtrue.s   IL_0cf6
+        IL_0ce9:  brtrue    IL_0cf6
 
         IL_0ceb:  ldstr      bytearray (54 00 68 00 61 00 6D 00 20 00 73 00 D1 1E 20 00   // T.h.a.m. .s... .
                                         11 01 D9 1E 6E 00 67 00 20 00 74 00 68 00 61 00   // ....n.g. .t.h.a.
@@ -170655,7 +170660,7 @@
         IL_0d0d:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::Commit()
         IL_0d12:  nop
         IL_0d13:  nop
-        IL_0d14:  leave.s    IL_0d2a
+        IL_0d14:  leave     IL_0d2a
 
       }  // end .try
       finally
@@ -170665,7 +170670,7 @@
         IL_0d19:  ceq
         IL_0d1b:  stloc.s    V_42
         IL_0d1d:  ldloc.s    V_42
-        IL_0d1f:  brtrue.s   IL_0d29
+        IL_0d1f:  brtrue    IL_0d29
 
         IL_0d21:  ldloc.s    V_18
         IL_0d23:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -170674,7 +170679,7 @@
       }  // end handler
       IL_0d2a:  nop
       IL_0d2b:  nop
-      IL_0d2c:  leave.s    IL_0d3f
+      IL_0d2c:  leave     IL_0d3f
 
     }  // end .try
     catch [mscorlib]System.Object 
@@ -177287,8 +177292,8 @@
     IL_00dd:  ldfld      string Tvxd.Meps.IdentityRecord015::alias
     IL_00e2:  ldloc.1
     IL_00e3:  ldfld      string Tvxd.Meps.CableSpec016::layer
-    IL_00e8:  call       bool Tvxd.Meps.Identity015::Same(string,
-                                                          string)
+    IL_00e8:  call       bool Tvxd.Meps.HtktWireFix027::SameCableLayer(string,
+                                                                       string)
     IL_00ed:  brfalse.s  IL_0125
 
     IL_00ef:  ldarg.0
@@ -266346,33 +266351,33 @@
     IL_000d:  stfld      class Tvxd.Meps.LibEntry Tvxd.Meps.LibraryCad06/'<>c__DisplayClassd'::e
     IL_0012:  nop
     IL_0013:  ldarg.s    sourcePanel
-    IL_0015:  brfalse.s  IL_0038
+    IL_0015:  brfalse   IL_0038
 
     IL_0017:  ldloc.s    V_71
     IL_0019:  ldfld      class Tvxd.Meps.LibEntry Tvxd.Meps.LibraryCad06/'<>c__DisplayClassd'::e
     IL_001e:  call       bool Tvxd.Meps.Htkt077::IsEntry(class Tvxd.Meps.LibEntry)
-    IL_0023:  brfalse.s  IL_0034
+    IL_0023:  brfalse   IL_0034
 
     IL_0025:  ldarg.s    symbolOnly
-    IL_0027:  brtrue.s   IL_0034
+    IL_0027:  brtrue    IL_0034
 
     IL_0029:  ldarg.s    style
-    IL_002b:  brtrue.s   IL_0034
+    IL_002b:  brtrue    IL_0034
 
     IL_002d:  ldarg.s    legendCopy
     IL_002f:  ldc.i4.0
     IL_0030:  ceq
-    IL_0032:  br.s       IL_0035
+    IL_0032:  br        IL_0035
 
     IL_0034:  ldc.i4.0
     IL_0035:  nop
-    IL_0036:  br.s       IL_0039
+    IL_0036:  br        IL_0039
 
     IL_0038:  ldc.i4.1
     IL_0039:  nop
     IL_003a:  stloc.s    V_73
     IL_003c:  ldloc.s    V_73
-    IL_003e:  brtrue.s   IL_004b
+    IL_003e:  brtrue    IL_004b
 
     IL_0040:  ldstr      "Invalid panel source import."
     IL_0045:  newobj     instance void [mscorlib]System.Exception::.ctor(string)
@@ -266385,7 +266390,7 @@
     IL_0051:  ceq
     IL_0053:  stloc.s    V_73
     IL_0055:  ldloc.s    V_73
-    IL_0057:  brtrue.s   IL_0060
+    IL_0057:  brtrue    IL_0060
 
     IL_0059:  newobj     instance void class [mscorlib]System.Collections.Generic.List`1<string>::.ctor()
     IL_005e:  starg.s    notes
@@ -266393,18 +266398,18 @@
     IL_0062:  call       float64 Tvxd.Meps.Library::CheckScale(float64)
     IL_0067:  pop
     IL_0068:  ldarg.s    symbolOnly
-    IL_006a:  brfalse.s  IL_007a
+    IL_006a:  brfalse   IL_007a
 
     IL_006c:  ldloc.s    V_71
     IL_006e:  ldfld      class Tvxd.Meps.LibEntry Tvxd.Meps.LibraryCad06/'<>c__DisplayClassd'::e
     IL_0073:  call       bool Tvxd.Meps.Htkt077::IsEntry(class Tvxd.Meps.LibEntry)
-    IL_0078:  br.s       IL_007b
+    IL_0078:  br        IL_007b
 
     IL_007a:  ldc.i4.0
     IL_007b:  nop
     IL_007c:  stloc.0
     IL_007d:  ldloc.0
-    IL_007e:  brfalse.s  IL_009d
+    IL_007e:  brfalse   IL_009d
 
     IL_0080:  ldloc.s    V_71
     IL_0082:  ldfld      class Tvxd.Meps.LibEntry Tvxd.Meps.LibraryCad06/'<>c__DisplayClassd'::e
@@ -266413,7 +266418,7 @@
     IL_0091:  ldstr      "E-DEN-LED-PHA"
     IL_0096:  call       bool [mscorlib]System.String::op_Equality(string,
                                                                    string)
-    IL_009b:  br.s       IL_009e
+    IL_009b:  br        IL_009e
 
     IL_009d:  ldc.i4.0
     IL_009e:  nop
@@ -266425,25 +266430,25 @@
     IL_00ad:  ceq
     IL_00af:  stloc.2
     IL_00b0:  ldarg.s    legendCopy
-    IL_00b2:  brtrue.s   IL_00be
+    IL_00b2:  brtrue    IL_00be
 
     IL_00b4:  ldloc.0
-    IL_00b5:  brtrue.s   IL_00be
+    IL_00b5:  brtrue    IL_00be
 
     IL_00b7:  ldloc.2
-    IL_00b8:  brtrue.s   IL_00be
+    IL_00b8:  brtrue    IL_00be
 
     IL_00ba:  ldarg.s    sourcePanel
-    IL_00bc:  br.s       IL_00bf
+    IL_00bc:  br        IL_00bf
 
     IL_00be:  ldc.i4.1
     IL_00bf:  nop
     IL_00c0:  stloc.3
     IL_00c1:  ldarg.s    legendCopy
-    IL_00c3:  brtrue.s   IL_00cc
+    IL_00c3:  brtrue    IL_00cc
 
     IL_00c5:  ldstr      ""
-    IL_00ca:  br.s       IL_00d1
+    IL_00ca:  br        IL_00d1
 
     IL_00cc:  ldstr      "_LEGEND078_R5"
     IL_00d1:  nop
@@ -266454,10 +266459,10 @@
     IL_00dc:  ldloc.s    V_74
     IL_00de:  ldc.i4.0
     IL_00df:  ldarg.s    symbolOnly
-    IL_00e1:  brtrue.s   IL_00ea
+    IL_00e1:  brtrue    IL_00ea
 
     IL_00e3:  ldstr      "TS_NS_V1"
-    IL_00e8:  br.s       IL_00ef
+    IL_00e8:  br        IL_00ef
 
     IL_00ea:  ldstr      "TS_NS_V1_SYMBOL077_TAGLESS_COLOR_R3"
     IL_00ef:  nop
@@ -266469,13 +266474,13 @@
     IL_00f7:  ldloc.s    V_74
     IL_00f9:  ldc.i4.2
     IL_00fa:  ldloc.1
-    IL_00fb:  brfalse.s  IL_0101
+    IL_00fb:  brfalse   IL_0101
 
     IL_00fd:  ldarg.s    legendCopy
-    IL_00ff:  brfalse.s  IL_0108
+    IL_00ff:  brfalse   IL_0108
 
     IL_0101:  ldstr      ""
-    IL_0106:  br.s       IL_010d
+    IL_0106:  br        IL_010d
 
     IL_0108:  ldstr      "_MASK078_R10"
     IL_010d:  nop
@@ -266483,16 +266488,16 @@
     IL_010f:  ldloc.s    V_74
     IL_0111:  ldc.i4.3
     IL_0112:  ldloc.0
-    IL_0113:  brfalse.s  IL_011c
+    IL_0113:  brfalse   IL_011c
 
     IL_0115:  ldloc.1
-    IL_0116:  brtrue.s   IL_011c
+    IL_0116:  brtrue    IL_011c
 
     IL_0118:  ldarg.s    legendCopy
-    IL_011a:  brfalse.s  IL_0123
+    IL_011a:  brfalse   IL_0123
 
     IL_011c:  ldstr      ""
-    IL_0121:  br.s       IL_0128
+    IL_0121:  br        IL_0128
 
     IL_0123:  ldstr      "_MASK092_R1"
     IL_0128:  nop
@@ -266500,10 +266505,10 @@
     IL_012a:  ldloc.s    V_74
     IL_012c:  ldc.i4.4
     IL_012d:  ldloc.2
-    IL_012e:  brtrue.s   IL_0137
+    IL_012e:  brtrue    IL_0137
 
     IL_0130:  ldstr      ""
-    IL_0135:  br.s       IL_013c
+    IL_0135:  br        IL_013c
 
     IL_0137:  ldstr      "_CONTOUR_MASK079_R2"
     IL_013c:  nop
@@ -266511,10 +266516,10 @@
     IL_013e:  ldloc.s    V_74
     IL_0140:  ldc.i4.5
     IL_0141:  ldarg.s    sourcePanel
-    IL_0143:  brtrue.s   IL_014c
+    IL_0143:  brtrue    IL_014c
 
     IL_0145:  ldstr      "_STYLE095_018"
-    IL_014a:  br.s       IL_0151
+    IL_014a:  br        IL_0151
 
     IL_014c:  ldstr      "_PANEL080_SOURCE"
     IL_0151:  nop
@@ -266524,28 +266529,28 @@
     IL_015a:  stloc.s    V_5
     IL_015c:  ldarg.s    rotation
     IL_015e:  call       bool Tvxd.Meps.Core::Finite(float64)
-    IL_0163:  brfalse.s  IL_018f
+    IL_0163:  brfalse   IL_018f
 
     IL_0165:  ldarga.s   position
     IL_0167:  call       instance float64 [Acdbmgd]Autodesk.AutoCAD.Geometry.Point3d::get_X()
     IL_016c:  call       bool Tvxd.Meps.Core::Finite(float64)
-    IL_0171:  brfalse.s  IL_018f
+    IL_0171:  brfalse   IL_018f
 
     IL_0173:  ldarga.s   position
     IL_0175:  call       instance float64 [Acdbmgd]Autodesk.AutoCAD.Geometry.Point3d::get_Y()
     IL_017a:  call       bool Tvxd.Meps.Core::Finite(float64)
-    IL_017f:  brfalse.s  IL_018f
+    IL_017f:  brfalse   IL_018f
 
     IL_0181:  ldarga.s   position
     IL_0183:  call       instance float64 [Acdbmgd]Autodesk.AutoCAD.Geometry.Point3d::get_Z()
     IL_0188:  call       bool Tvxd.Meps.Core::Finite(float64)
-    IL_018d:  br.s       IL_0190
+    IL_018d:  br        IL_0190
 
     IL_018f:  ldc.i4.0
     IL_0190:  nop
     IL_0191:  stloc.s    V_73
     IL_0193:  ldloc.s    V_73
-    IL_0195:  brtrue.s   IL_01a2
+    IL_0195:  brtrue    IL_01a2
 
     IL_0197:  ldstr      bytearray (10 01 69 00 C3 1E 6D 00 20 00 63 00 68 00 E8 00   // ..i...m. .c.h...
                                     6E 00 2F 00 67 00 F3 00 63 00 20 00 6B 00 68 00   // n./.g...c. .k.h.
@@ -266561,7 +266566,7 @@
     IL_01af:  ceq
     IL_01b1:  stloc.s    V_73
     IL_01b3:  ldloc.s    V_73
-    IL_01b5:  brtrue.s   IL_01c2
+    IL_01b5:  brtrue    IL_01c2
 
     IL_01b7:  ldstr      bytearray (4D 00 E5 1E 63 00 20 00 11 01 61 00 6E 00 67 00   // M...c. ...a.n.g.
                                     20 00 A9 1E 6E 00 3B 00 20 00 6B 00 68 00 F4 00   //  ...n.;. .k.h...
@@ -266581,7 +266586,7 @@
     IL_01d9:  ceq
     IL_01db:  stloc.s    V_73
     IL_01dd:  ldloc.s    V_73
-    IL_01df:  brtrue.s   IL_0242
+    IL_01df:  brtrue    IL_0242
 
     IL_01e1:  ldstr      bytearray (4D 00 E5 1E 63 00 20 00 )                         // M...c. .
     IL_01e6:  ldloc.s    V_71
@@ -266595,14 +266600,14 @@
     IL_01fe:  ldfld      class Tvxd.Meps.LibEntry Tvxd.Meps.LibraryCad06/'<>c__DisplayClassd'::e
     IL_0203:  ldfld      class [mscorlib]System.Collections.Generic.List`1<string> Tvxd.Meps.LibEntry::warnings
     IL_0208:  ldsfld     class [mscorlib]System.Func`2<string,bool> Tvxd.Meps.LibraryCad06::'CS$<>9__CachedAnonymousMethodDelegatea'
-    IL_020d:  brtrue.s   IL_0222
+    IL_020d:  brtrue    IL_0222
 
     IL_020f:  ldnull
     IL_0210:  ldftn      bool Tvxd.Meps.LibraryCad06::'<Insert>b__5'(string)
     IL_0216:  newobj     instance void class [mscorlib]System.Func`2<string,bool>::.ctor(object,
                                                                                          native int)
     IL_021b:  stsfld     class [mscorlib]System.Func`2<string,bool> Tvxd.Meps.LibraryCad06::'CS$<>9__CachedAnonymousMethodDelegatea'
-    IL_0220:  br.s       IL_0222
+    IL_0220:  br        IL_0222
 
     IL_0222:  ldsfld     class [mscorlib]System.Func`2<string,bool> Tvxd.Meps.LibraryCad06::'CS$<>9__CachedAnonymousMethodDelegatea'
     IL_0227:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::Where<string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -266630,7 +266635,7 @@
     IL_0258:  call       bool [mscorlib]System.IO.File::Exists(string)
     IL_025d:  stloc.s    V_73
     IL_025f:  ldloc.s    V_73
-    IL_0261:  brtrue.s   IL_0284
+    IL_0261:  brtrue    IL_0284
 
     IL_0263:  ldstr      bytearray (54 00 68 00 69 00 BF 1E 75 00 20 00 66 00 69 00   // T.h.i...u. .f.i.
                                     6C 00 65 00 20 00 74 00 68 00 B0 01 20 00 76 00   // l.e. .t.h... .v.
@@ -266656,7 +266661,7 @@
     IL_029d:  ceq
     IL_029f:  stloc.s    V_73
     IL_02a1:  ldloc.s    V_73
-    IL_02a3:  brtrue.s   IL_02b0
+    IL_02a3:  brtrue    IL_02b0
 
     IL_02a5:  ldstr      bytearray (46 00 69 00 6C 00 65 00 20 00 74 00 68 00 B0 01   // F.i.l.e. .t.h...
                                     20 00 76 00 69 00 C7 1E 6E 00 20 00 6B 00 68 00   //  .v.i...n. .k.h.
@@ -266677,18 +266682,18 @@
       IL_02bd:  nop
       IL_02be:  ldloc.s    V_7
       IL_02c0:  ldarg.s    style
-      IL_02c2:  brfalse.s  IL_02cd
+      IL_02c2:  brfalse   IL_02cd
 
       IL_02c4:  ldarg.s    style
       IL_02c6:  ldfld      valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId Tvxd.Meps.LibraryCad06/LayerStyle012::layer
-      IL_02cb:  br.s       IL_02e0
+      IL_02cb:  br        IL_02e0
 
       IL_02cd:  ldarg.s    sourcePanel
-      IL_02cf:  brtrue.s   IL_02d9
+      IL_02cf:  brtrue    IL_02d9
 
       IL_02d1:  ldarg.0
       IL_02d2:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database::get_Clayer()
-      IL_02d7:  br.s       IL_02df
+      IL_02d7:  br        IL_02df
 
       IL_02d9:  ldarg.0
       IL_02da:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database::get_LayerZero()
@@ -266700,38 +266705,38 @@
       IL_02e7:  castclass  [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord
       IL_02ec:  stloc.s    V_8
       IL_02ee:  ldarg.s    sourcePanel
-      IL_02f0:  brtrue.s   IL_0314
+      IL_02f0:  brtrue    IL_0314
 
       IL_02f2:  ldloc.s    V_8
       IL_02f4:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_IsLocked()
-      IL_02f9:  brtrue.s   IL_0310
+      IL_02f9:  brtrue    IL_0310
 
       IL_02fb:  ldloc.s    V_8
       IL_02fd:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_IsFrozen()
-      IL_0302:  brtrue.s   IL_0310
+      IL_0302:  brtrue    IL_0310
 
       IL_0304:  ldloc.s    V_8
       IL_0306:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_IsOff()
       IL_030b:  ldc.i4.0
       IL_030c:  ceq
-      IL_030e:  br.s       IL_0311
+      IL_030e:  br        IL_0311
 
       IL_0310:  ldc.i4.0
       IL_0311:  nop
-      IL_0312:  br.s       IL_0315
+      IL_0312:  br        IL_0315
 
       IL_0314:  ldc.i4.1
       IL_0315:  nop
       IL_0316:  stloc.s    V_73
       IL_0318:  ldloc.s    V_73
-      IL_031a:  brtrue.s   IL_0344
+      IL_031a:  brtrue    IL_0344
 
       IL_031c:  ldarg.s    style
-      IL_031e:  brfalse.s  IL_0327
+      IL_031e:  brfalse   IL_0327
 
       IL_0320:  ldstr      bytearray (4C 00 61 00 79 00 65 00 72 00 20 00 63 00 68 00   // L.a.y.e.r. .c.h.
                                       75 00 A9 1E 6E 00 20 00 )                         // u...n. .
-      IL_0325:  br.s       IL_032c
+      IL_0325:  br        IL_032c
 
       IL_0327:  ldstr      bytearray (4C 00 61 00 79 00 65 00 72 00 20 00 68 00 69 00   // L.a.y.e.r. .h.i.
                                       C7 1E 6E 00 20 00 68 00 E0 00 6E 00 68 00 20 00 ) // ..n. .h...n.h. .
@@ -266752,7 +266757,7 @@
       IL_0346:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::Commit()
       IL_034b:  nop
       IL_034c:  nop
-      IL_034d:  leave.s    IL_0363
+      IL_034d:  leave     IL_0363
 
     }  // end .try
     finally
@@ -266762,7 +266767,7 @@
       IL_0352:  ceq
       IL_0354:  stloc.s    V_73
       IL_0356:  ldloc.s    V_73
-      IL_0358:  brtrue.s   IL_0362
+      IL_0358:  brtrue    IL_0362
 
       IL_035a:  ldloc.s    V_7
       IL_035c:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -266805,7 +266810,7 @@
         IL_03bb:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTable::Has(string)
         IL_03c0:  stloc.s    V_73
         IL_03c2:  ldloc.s    V_73
-        IL_03c4:  brtrue.s   IL_03e7
+        IL_03c4:  brtrue    IL_03e7
 
         IL_03c6:  ldstr      bytearray (46 00 69 00 6C 00 65 00 20 00 74 00 68 00 B0 01   // F.i.l.e. .t.h...
                                         20 00 76 00 69 00 C7 1E 6E 00 20 00 6B 00 68 00   //  .v.i...n. .k.h.
@@ -266836,7 +266841,7 @@
         IL_040b:  stloc.s    V_75
         .try
         {
-          IL_040d:  br.s       IL_0447
+          IL_040d:  br        IL_0447
 
           IL_040f:  ldloca.s   V_75
           IL_0411:  call       instance !0 valuetype [mscorlib]System.Collections.Generic.List`1/Enumerator<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::get_Current()
@@ -266853,7 +266858,7 @@
           IL_042c:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord::get_IsAnonymous()
           IL_0431:  stloc.s    V_73
           IL_0433:  ldloc.s    V_73
-          IL_0435:  brtrue.s   IL_0446
+          IL_0435:  brtrue    IL_0446
 
           IL_0437:  ldloc.s    V_12
           IL_0439:  ldloc.s    V_17
@@ -266865,9 +266870,9 @@
           IL_0449:  call       instance bool valuetype [mscorlib]System.Collections.Generic.List`1/Enumerator<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::MoveNext()
           IL_044e:  stloc.s    V_73
           IL_0450:  ldloc.s    V_73
-          IL_0452:  brtrue.s   IL_040f
+          IL_0452:  brtrue    IL_040f
 
-          IL_0454:  leave.s    IL_0465
+          IL_0454:  leave     IL_0465
 
         }  // end .try
         finally
@@ -266890,7 +266895,7 @@
         IL_0479:  stloc.s    V_75
         .try
         {
-          IL_047b:  br.s       IL_04eb
+          IL_047b:  br        IL_04eb
 
           IL_047d:  ldloca.s   V_75
           IL_047f:  call       instance !0 valuetype [mscorlib]System.Collections.Generic.List`1/Enumerator<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::get_Current()
@@ -266910,9 +266915,9 @@
           IL_04a5:  ceq
           IL_04a7:  stloc.s    V_73
           IL_04a9:  ldloc.s    V_73
-          IL_04ab:  brtrue.s   IL_04af
+          IL_04ab:  brtrue    IL_04af
 
-          IL_04ad:  br.s       IL_04eb
+          IL_04ad:  br        IL_04eb
 
           IL_04af:  ldloc.s    V_7
           IL_04b1:  ldloc.s    V_18
@@ -266927,7 +266932,7 @@
           IL_04c9:  callvirt   instance bool class [mscorlib]System.Collections.Generic.Dictionary`2<string,class Tvxd.Meps.LegendStyle>::ContainsKey(!0)
           IL_04ce:  stloc.s    V_73
           IL_04d0:  ldloc.s    V_73
-          IL_04d2:  brtrue.s   IL_04ea
+          IL_04d2:  brtrue    IL_04ea
 
           IL_04d4:  ldloc.s    V_13
           IL_04d6:  ldloc.s    V_19
@@ -266942,9 +266947,9 @@
           IL_04ed:  call       instance bool valuetype [mscorlib]System.Collections.Generic.List`1/Enumerator<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::MoveNext()
           IL_04f2:  stloc.s    V_73
           IL_04f4:  ldloc.s    V_73
-          IL_04f6:  brtrue.s   IL_047d
+          IL_04f6:  brtrue    IL_047d
 
-          IL_04f8:  leave.s    IL_0509
+          IL_04f8:  leave     IL_0509
 
         }  // end .try
         finally
@@ -266960,7 +266965,7 @@
         IL_050c:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::Commit()
         IL_0511:  nop
         IL_0512:  nop
-        IL_0513:  leave.s    IL_0529
+        IL_0513:  leave     IL_0529
 
       }  // end .try
       finally
@@ -266970,7 +266975,7 @@
         IL_0518:  ceq
         IL_051a:  stloc.s    V_73
         IL_051c:  ldloc.s    V_73
-        IL_051e:  brtrue.s   IL_0528
+        IL_051e:  brtrue    IL_0528
 
         IL_0520:  ldloc.s    V_7
         IL_0522:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -266983,21 +266988,21 @@
       IL_052d:  ldnull
       IL_052e:  stloc.s    V_21
       IL_0530:  ldarg.s    symbolOnly
-      IL_0532:  brtrue.s   IL_054d
+      IL_0532:  brtrue    IL_054d
 
       IL_0534:  ldarg.s    style
-      IL_0536:  brfalse.s  IL_0549
+      IL_0536:  brfalse   IL_0549
 
       IL_0538:  ldarg.s    style
       IL_053a:  ldfld      string Tvxd.Meps.LibraryCad06/LayerStyle012::rootName
       IL_053f:  call       bool [mscorlib]System.String::IsNullOrEmpty(string)
       IL_0544:  ldc.i4.0
       IL_0545:  ceq
-      IL_0547:  br.s       IL_054a
+      IL_0547:  br        IL_054a
 
       IL_0549:  ldc.i4.0
       IL_054a:  nop
-      IL_054b:  br.s       IL_054e
+      IL_054b:  br        IL_054e
 
       IL_054d:  ldc.i4.1
       IL_054e:  nop
@@ -267038,24 +267043,24 @@
         IL_05ad:  nop
         IL_05ae:  ldloc.s    V_29
         IL_05b0:  ldarg.s    symbolOnly
-        IL_05b2:  brtrue.s   IL_05bb
+        IL_05b2:  brtrue    IL_05bb
 
         IL_05b4:  ldstr      ""
-        IL_05b9:  br.s       IL_05c0
+        IL_05b9:  br        IL_05c0
 
         IL_05bb:  ldstr      "_SYMBOL077"
         IL_05c0:  nop
         IL_05c1:  ldloc.s    V_4
         IL_05c3:  ldloc.s    V_24
         IL_05c5:  ldc.i4.1
-        IL_05c6:  beq.s      IL_05db
+        IL_05c6:  beq       IL_05db
 
         IL_05c8:  ldstr      "_"
         IL_05cd:  ldloc.s    V_24
         IL_05cf:  box        [mscorlib]System.Int32
         IL_05d4:  call       string [mscorlib]System.String::Concat(object,
                                                                     object)
-        IL_05d9:  br.s       IL_05e0
+        IL_05d9:  br        IL_05e0
 
         IL_05db:  ldstr      ""
         IL_05e0:  nop
@@ -267064,7 +267069,7 @@
                                                                     string)
         IL_05e6:  stfld      string Tvxd.Meps.LibraryCad06/'<>c__DisplayClass11'::sfx
         IL_05eb:  ldloc.s    V_22
-        IL_05ed:  brtrue.s   IL_0610
+        IL_05ed:  brtrue    IL_0610
 
         IL_05ef:  ldloc.s    V_71
         IL_05f1:  ldfld      class Tvxd.Meps.LibEntry Tvxd.Meps.LibraryCad06/'<>c__DisplayClassd'::e
@@ -267076,14 +267081,14 @@
         IL_0609:  call       string Tvxd.Meps.LibraryCad06::TargetName(class Tvxd.Meps.LibEntry,
                                                                        string,
                                                                        string)
-        IL_060e:  br.s       IL_064c
+        IL_060e:  br        IL_064c
 
         IL_0610:  ldarg.s    symbolOnly
-        IL_0612:  brtrue.s   IL_061d
+        IL_0612:  brtrue    IL_061d
 
         IL_0614:  ldarg.s    style
         IL_0616:  ldfld      string Tvxd.Meps.LibraryCad06/LayerStyle012::rootName
-        IL_061b:  br.s       IL_063d
+        IL_061b:  br        IL_063d
 
         IL_061d:  ldstr      "TVXD_"
         IL_0622:  ldloc.s    V_71
@@ -267127,13 +267132,13 @@
                                                                        class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord)
         IL_068c:  stloc.s    V_26
         IL_068e:  ldloc.s    V_26
-        IL_0690:  brfalse.s  IL_06f4
+        IL_0690:  brfalse   IL_06f4
 
         IL_0692:  ldloc.s    V_26
         IL_0694:  ldlen
         IL_0695:  conv.i4
         IL_0696:  ldc.i4.6
-        IL_0697:  blt.s      IL_06f4
+        IL_0697:  blt       IL_06f4
 
         IL_0699:  ldloc.s    V_26
         IL_069b:  ldc.i4.0
@@ -267143,7 +267148,7 @@
         IL_06a4:  ldfld      string Tvxd.Meps.LibEntry::id
         IL_06a9:  call       bool [mscorlib]System.String::op_Equality(string,
                                                                        string)
-        IL_06ae:  brfalse.s  IL_06f4
+        IL_06ae:  brfalse   IL_06f4
 
         IL_06b0:  ldloc.s    V_26
         IL_06b2:  ldc.i4.1
@@ -267153,7 +267158,7 @@
         IL_06bb:  ldfld      string Tvxd.Meps.LibEntry::fileSha256
         IL_06c0:  call       bool [mscorlib]System.String::op_Equality(string,
                                                                        string)
-        IL_06c5:  brfalse.s  IL_06f4
+        IL_06c5:  brfalse   IL_06f4
 
         IL_06c7:  ldloc.s    V_26
         IL_06c9:  ldc.i4.4
@@ -267162,13 +267167,13 @@
         IL_06cd:  ldfld      class Tvxd.Meps.LibEntry Tvxd.Meps.LibraryCad06/'<>c__DisplayClassd'::e
         IL_06d2:  ldfld      string Tvxd.Meps.LibEntry::style
         IL_06d7:  dup
-        IL_06d8:  brtrue.s   IL_06e0
+        IL_06d8:  brtrue    IL_06e0
 
         IL_06da:  pop
         IL_06db:  ldstr      ""
         IL_06e0:  call       bool [mscorlib]System.String::op_Equality(string,
                                                                        string)
-        IL_06e5:  brfalse.s  IL_06f4
+        IL_06e5:  brfalse   IL_06f4
 
         IL_06e7:  ldloc.s    V_26
         IL_06e9:  ldc.i4.5
@@ -267176,13 +267181,13 @@
         IL_06eb:  ldloc.s    V_5
         IL_06ed:  call       bool [mscorlib]System.String::op_Equality(string,
                                                                        string)
-        IL_06f2:  br.s       IL_06f5
+        IL_06f2:  br        IL_06f5
 
         IL_06f4:  ldc.i4.0
         IL_06f5:  nop
         IL_06f6:  stloc.s    V_27
         IL_06f8:  ldloc.s    V_27
-        IL_06fa:  brfalse.s  IL_0723
+        IL_06fa:  brfalse   IL_0723
 
         IL_06fc:  ldloc.s    V_7
         IL_06fe:  ldloc.s    V_7
@@ -267198,21 +267203,21 @@
                                                                             class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord)
         IL_071e:  ldc.i4.0
         IL_071f:  ceq
-        IL_0721:  br.s       IL_0724
+        IL_0721:  br        IL_0724
 
         IL_0723:  ldc.i4.1
         IL_0724:  nop
         IL_0725:  stloc.s    V_73
         IL_0727:  ldloc.s    V_73
-        IL_0729:  brtrue.s   IL_072e
+        IL_0729:  brtrue    IL_072e
 
         IL_072b:  ldc.i4.0
         IL_072c:  stloc.s    V_27
         IL_072e:  ldloc.s    V_27
-        IL_0730:  brfalse.s  IL_074c
+        IL_0730:  brfalse   IL_074c
 
         IL_0732:  ldloc.3
-        IL_0733:  brfalse.s  IL_074c
+        IL_0733:  brfalse   IL_074c
 
         IL_0735:  ldloc.s    V_7
         IL_0737:  ldloc.s    V_36
@@ -267221,27 +267226,27 @@
         IL_0740:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTable::get_Item(string)
         IL_0745:  call       bool Tvxd.Meps.SymbolMask079::OrderValid(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction,
                                                                       valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
-        IL_074a:  br.s       IL_074d
+        IL_074a:  br        IL_074d
 
         IL_074c:  ldc.i4.1
         IL_074d:  nop
         IL_074e:  stloc.s    V_73
         IL_0750:  ldloc.s    V_73
-        IL_0752:  brtrue.s   IL_0757
+        IL_0752:  brtrue    IL_0757
 
         IL_0754:  ldc.i4.0
         IL_0755:  stloc.s    V_27
         IL_0757:  ldloc.s    V_27
-        IL_0759:  brfalse.s  IL_075f
+        IL_0759:  brfalse   IL_075f
 
         IL_075b:  ldarg.s    sourcePanel
-        IL_075d:  br.s       IL_0760
+        IL_075d:  br        IL_0760
 
         IL_075f:  ldc.i4.1
         IL_0760:  nop
         IL_0761:  stloc.s    V_73
         IL_0763:  ldloc.s    V_73
-        IL_0765:  brtrue.s   IL_0795
+        IL_0765:  brtrue    IL_0795
 
         .try
         {
@@ -267257,12 +267262,12 @@
           IL_077e:  ceq
           IL_0780:  stloc.s    V_73
           IL_0782:  ldloc.s    V_73
-          IL_0784:  brtrue.s   IL_0789
+          IL_0784:  brtrue    IL_0789
 
           IL_0786:  ldc.i4.0
           IL_0787:  stloc.s    V_27
           IL_0789:  nop
-          IL_078a:  leave.s    IL_0794
+          IL_078a:  leave     IL_0794
 
         }  // end .try
         catch [mscorlib]System.InvalidOperationException 
@@ -267272,7 +267277,7 @@
           IL_078e:  ldc.i4.0
           IL_078f:  stloc.s    V_27
           IL_0791:  nop
-          IL_0792:  leave.s    IL_0794
+          IL_0792:  leave     IL_0794
 
         }  // end handler
         IL_0794:  nop
@@ -267283,11 +267288,11 @@
         IL_079b:  ceq
         IL_079d:  stloc.s    V_73
         IL_079f:  ldloc.s    V_73
-        IL_07a1:  brtrue.s   IL_07d2
+        IL_07a1:  brtrue    IL_07d2
 
         IL_07a3:  nop
         IL_07a4:  ldloc.s    V_27
-        IL_07a6:  brfalse.s  IL_07b4
+        IL_07a6:  brfalse   IL_07b4
 
         IL_07a8:  ldloc.s    V_26
         IL_07aa:  ldlen
@@ -267296,13 +267301,13 @@
         IL_07ad:  ceq
         IL_07af:  ldc.i4.0
         IL_07b0:  ceq
-        IL_07b2:  br.s       IL_07b5
+        IL_07b2:  br        IL_07b5
 
         IL_07b4:  ldc.i4.1
         IL_07b5:  nop
         IL_07b6:  stloc.s    V_73
         IL_07b8:  ldloc.s    V_73
-        IL_07ba:  brtrue.s   IL_07cc
+        IL_07ba:  brtrue    IL_07cc
 
         IL_07bc:  ldloc.s    V_36
         IL_07be:  ldfld      class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTable Tvxd.Meps.LibraryCad06/'<>c__DisplayClassf'::bt
@@ -267313,13 +267318,13 @@
         IL_07cd:  br         IL_0878
 
         IL_07d2:  ldloc.s    V_27
-        IL_07d4:  brfalse.s  IL_07f2
+        IL_07d4:  brfalse   IL_07f2
 
         IL_07d6:  ldloc.s    V_26
         IL_07d8:  ldlen
         IL_07d9:  conv.i4
         IL_07da:  ldc.i4.7
-        IL_07db:  bne.un.s   IL_07f2
+        IL_07db:  bne.un    IL_07f2
 
         IL_07dd:  ldloc.s    V_26
         IL_07df:  ldc.i4.6
@@ -267330,13 +267335,13 @@
                                                                        string)
         IL_07ed:  ldc.i4.0
         IL_07ee:  ceq
-        IL_07f0:  br.s       IL_07f3
+        IL_07f0:  br        IL_07f3
 
         IL_07f2:  ldc.i4.1
         IL_07f3:  nop
         IL_07f4:  stloc.s    V_73
         IL_07f6:  ldloc.s    V_73
-        IL_07f8:  brtrue.s   IL_0878
+        IL_07f8:  brtrue    IL_0878
 
         IL_07fa:  nop
         IL_07fb:  ldarg.s    style
@@ -267356,14 +267361,14 @@
         IL_081f:  ceq
         IL_0821:  stloc.s    V_73
         IL_0823:  ldloc.s    V_73
-        IL_0825:  brtrue.s   IL_0839
+        IL_0825:  brtrue    IL_0839
 
         IL_0827:  ldloc.s    V_36
         IL_0829:  ldfld      class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTable Tvxd.Meps.LibraryCad06/'<>c__DisplayClassf'::bt
         IL_082e:  ldloc.s    V_25
         IL_0830:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTable::get_Item(string)
         IL_0835:  stloc.s    V_9
-        IL_0837:  br.s       IL_0877
+        IL_0837:  br        IL_0877
 
         IL_0839:  ldarg.s    notes
         IL_083b:  ldc.i4.5
@@ -267400,19 +267405,19 @@
         IL_0876:  nop
         IL_0877:  nop
         IL_0878:  ldloc.s    V_22
-        IL_087a:  brfalse.s  IL_0888
+        IL_087a:  brfalse   IL_0888
 
         IL_087c:  ldloca.s   V_9
         IL_087e:  call       instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId::get_IsNull()
         IL_0883:  ldc.i4.0
         IL_0884:  ceq
-        IL_0886:  br.s       IL_0889
+        IL_0886:  br        IL_0889
 
         IL_0888:  ldc.i4.1
         IL_0889:  nop
         IL_088a:  stloc.s    V_73
         IL_088c:  ldloc.s    V_73
-        IL_088e:  brtrue.s   IL_08d8
+        IL_088e:  brtrue    IL_08d8
 
         IL_0890:  ldarg.s    notes
         IL_0892:  ldc.i4.5
@@ -267456,19 +267461,19 @@
         IL_08cd:  call       string [mscorlib]System.String::Concat(string[])
         IL_08d2:  callvirt   instance void class [mscorlib]System.Collections.Generic.List`1<string>::Add(!0)
         IL_08d7:  nop
-        IL_08d8:  br.s       IL_0913
+        IL_08d8:  br        IL_0913
 
         IL_08da:  ldloc.s    V_22
         IL_08dc:  ldc.i4.0
         IL_08dd:  ceq
         IL_08df:  stloc.s    V_73
         IL_08e1:  ldloc.s    V_73
-        IL_08e3:  brtrue.s   IL_08ec
+        IL_08e3:  brtrue    IL_08ec
 
         IL_08e5:  nop
         IL_08e6:  ldloc.s    V_25
         IL_08e8:  stloc.s    V_21
-        IL_08ea:  br.s       IL_0941
+        IL_08ea:  br        IL_0941
 
         IL_08ec:  ldloc.s    V_12
         IL_08ee:  ldloc.s    V_29
@@ -267481,7 +267486,7 @@
         IL_0901:  ceq
         IL_0903:  stloc.s    V_73
         IL_0905:  ldloc.s    V_73
-        IL_0907:  brtrue.s   IL_0912
+        IL_0907:  brtrue    IL_0912
 
         IL_0909:  ldloc.s    V_29
         IL_090b:  ldfld      string Tvxd.Meps.LibraryCad06/'<>c__DisplayClass11'::sfx
@@ -267493,19 +267498,19 @@
         IL_0917:  stloc.s    V_24
         IL_0919:  ldloc.s    V_24
         IL_091b:  ldc.i4     0x3e8
-        IL_0920:  bge.s      IL_0936
+        IL_0920:  bge       IL_0936
 
         IL_0922:  ldloca.s   V_9
         IL_0924:  call       instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId::get_IsNull()
-        IL_0929:  brfalse.s  IL_0936
+        IL_0929:  brfalse   IL_0936
 
         IL_092b:  ldloc.s    V_20
-        IL_092d:  brtrue.s   IL_0936
+        IL_092d:  brtrue    IL_0936
 
         IL_092f:  ldloc.s    V_21
         IL_0931:  ldnull
         IL_0932:  ceq
-        IL_0934:  br.s       IL_0937
+        IL_0934:  br        IL_0937
 
         IL_0936:  ldc.i4.0
         IL_0937:  nop
@@ -267514,16 +267519,16 @@
         IL_093c:  brtrue     IL_0594
 
         IL_0941:  ldloc.s    V_22
-        IL_0943:  brfalse.s  IL_0955
+        IL_0943:  brfalse   IL_0955
 
         IL_0945:  ldloca.s   V_9
         IL_0947:  call       instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId::get_IsNull()
-        IL_094c:  brfalse.s  IL_0955
+        IL_094c:  brfalse   IL_0955
 
         IL_094e:  ldloc.s    V_21
         IL_0950:  ldnull
         IL_0951:  ceq
-        IL_0953:  br.s       IL_0956
+        IL_0953:  br        IL_0956
 
         IL_0955:  ldc.i4.1
         IL_0956:  nop
@@ -267534,14 +267539,14 @@
         IL_0960:  nop
         IL_0961:  ldloc.s    V_12
         IL_0963:  ldloc.s    V_70
-        IL_0965:  brtrue.s   IL_0978
+        IL_0965:  brtrue    IL_0978
 
         IL_0967:  ldloc.s    V_71
         IL_0969:  ldftn      instance bool Tvxd.Meps.LibraryCad06/'<>c__DisplayClassd'::'<Insert>b__7'(string)
         IL_096f:  newobj     instance void class [mscorlib]System.Func`2<string,bool>::.ctor(object,
                                                                                              native int)
         IL_0974:  stloc.s    V_70
-        IL_0976:  br.s       IL_0978
+        IL_0976:  br        IL_0978
 
         IL_0978:  ldloc.s    V_70
         IL_097a:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::Where<string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -267550,7 +267555,7 @@
         IL_0984:  stloc.s    V_30
         IL_0986:  ldc.i4.1
         IL_0987:  stloc.s    V_24
-        IL_0989:  br.s       IL_09fe
+        IL_0989:  br        IL_09fe
 
         IL_098b:  newobj     instance void Tvxd.Meps.LibraryCad06/'<>c__DisplayClass13'::.ctor()
         IL_0990:  stloc.s    V_31
@@ -267565,14 +267570,14 @@
         IL_09a7:  ldloc.s    V_4
         IL_09a9:  ldloc.s    V_24
         IL_09ab:  ldc.i4.1
-        IL_09ac:  beq.s      IL_09c1
+        IL_09ac:  beq       IL_09c1
 
         IL_09ae:  ldstr      "_"
         IL_09b3:  ldloc.s    V_24
         IL_09b5:  box        [mscorlib]System.Int32
         IL_09ba:  call       string [mscorlib]System.String::Concat(object,
                                                                     object)
-        IL_09bf:  br.s       IL_09c6
+        IL_09bf:  br        IL_09c6
 
         IL_09c1:  ldstr      ""
         IL_09c6:  nop
@@ -267590,7 +267595,7 @@
         IL_09e6:  ceq
         IL_09e8:  stloc.s    V_73
         IL_09ea:  ldloc.s    V_73
-        IL_09ec:  brtrue.s   IL_09f7
+        IL_09ec:  brtrue    IL_09f7
 
         IL_09ee:  ldloc.s    V_31
         IL_09f0:  ldfld      string Tvxd.Meps.LibraryCad06/'<>c__DisplayClass13'::sfx
@@ -267602,12 +267607,12 @@
         IL_09fc:  stloc.s    V_24
         IL_09fe:  ldloc.s    V_24
         IL_0a00:  ldc.i4     0x3e8
-        IL_0a05:  bge.s      IL_0a0e
+        IL_0a05:  bge       IL_0a0e
 
         IL_0a07:  ldloc.s    V_20
         IL_0a09:  ldnull
         IL_0a0a:  ceq
-        IL_0a0c:  br.s       IL_0a0f
+        IL_0a0c:  br        IL_0a0f
 
         IL_0a0e:  ldc.i4.0
         IL_0a0f:  nop
@@ -267622,11 +267627,11 @@
         IL_0a1f:  ceq
         IL_0a21:  stloc.s    V_73
         IL_0a23:  ldloc.s    V_73
-        IL_0a25:  brtrue.s   IL_0a2c
+        IL_0a25:  brtrue    IL_0a2c
 
         IL_0a27:  ldnull
         IL_0a28:  stloc.s    V_21
-        IL_0a2a:  br.s       IL_0a45
+        IL_0a2a:  br        IL_0a45
 
         IL_0a2c:  ldarg.s    notes
         IL_0a2e:  ldstr      bytearray (54 00 EA 00 6E 00 20 00 6B 00 68 00 D1 1E 69 00   // T...n. .k.h...i.
@@ -267695,11 +267700,11 @@
           IL_0abd:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTable::Has(string)
           IL_0ac2:  stloc.s    V_73
           IL_0ac4:  ldloc.s    V_73
-          IL_0ac6:  brtrue.s   IL_0ace
+          IL_0ac6:  brtrue    IL_0ace
 
           IL_0ac8:  ldloc.s    V_35
           IL_0aca:  stloc.s    V_34
-          IL_0acc:  br.s       IL_0b1d
+          IL_0acc:  br        IL_0b1d
 
           IL_0ace:  ldloc.s    V_7
           IL_0ad0:  ldloc.s    V_32
@@ -267718,7 +267723,7 @@
           IL_0af6:  ceq
           IL_0af8:  stloc.s    V_73
           IL_0afa:  ldloc.s    V_73
-          IL_0afc:  brtrue.s   IL_0b1d
+          IL_0afc:  brtrue    IL_0b1d
 
           IL_0afe:  nop
           IL_0aff:  ldloc.s    V_35
@@ -267747,12 +267752,12 @@
           IL_0b22:  stloc.s    V_24
           IL_0b24:  ldloc.s    V_24
           IL_0b26:  ldc.i4     0x3e8
-          IL_0b2b:  bge.s      IL_0b34
+          IL_0b2b:  bge       IL_0b34
 
           IL_0b2d:  ldloc.s    V_34
           IL_0b2f:  ldnull
           IL_0b30:  ceq
-          IL_0b32:  br.s       IL_0b35
+          IL_0b32:  br        IL_0b35
 
           IL_0b34:  ldc.i4.0
           IL_0b35:  nop
@@ -267767,7 +267772,7 @@
           IL_0b45:  ceq
           IL_0b47:  stloc.s    V_73
           IL_0b49:  ldloc.s    V_73
-          IL_0b4b:  brtrue.s   IL_0b69
+          IL_0b4b:  brtrue    IL_0b69
 
           IL_0b4d:  ldstr      bytearray (4B 00 68 00 F4 00 6E 00 67 00 20 00 74 00 EC 00   // K.h...n.g. .t...
                                           6D 00 20 00 11 01 B0 01 E3 1E 63 00 20 00 74 00   // m. .......c. .t.
@@ -267797,7 +267802,7 @@
           IL_0b84:  ldloc.s    V_73
           IL_0b86:  brtrue     IL_0a7e
 
-          IL_0b8b:  leave.s    IL_0b9c
+          IL_0b8b:  leave     IL_0b9c
 
         }  // end .try
         finally
@@ -267814,7 +267819,7 @@
         IL_0ba0:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::Commit()
         IL_0ba5:  nop
         IL_0ba6:  nop
-        IL_0ba7:  leave.s    IL_0bbd
+        IL_0ba7:  leave     IL_0bbd
 
       }  // end .try
       finally
@@ -267824,7 +267829,7 @@
         IL_0bac:  ceq
         IL_0bae:  stloc.s    V_73
         IL_0bb0:  ldloc.s    V_73
-        IL_0bb2:  brtrue.s   IL_0bbc
+        IL_0bb2:  brtrue    IL_0bbc
 
         IL_0bb4:  ldloc.s    V_7
         IL_0bb6:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -267848,7 +267853,7 @@
       IL_0bd8:  ceq
       IL_0bda:  stloc.s    V_73
       IL_0bdc:  ldloc.s    V_73
-      IL_0bde:  brtrue.s   IL_0beb
+      IL_0bde:  brtrue    IL_0beb
 
       IL_0be0:  ldstr      bytearray (4B 00 68 00 F4 00 6E 00 67 00 20 00 74 00 EC 00   // K.h...n.g. .t...
                                       6D 00 20 00 11 01 B0 01 E3 1E 63 00 20 00 74 00   // m. .......c. .t.
@@ -267906,14 +267911,14 @@
           IL_0c61:  ceq
           IL_0c63:  stloc.s    V_73
           IL_0c65:  ldloc.s    V_73
-          IL_0c67:  brtrue.s   IL_0c7b
+          IL_0c67:  brtrue    IL_0c7b
 
           IL_0c69:  ldloc.s    V_32
           IL_0c6b:  ldloca.s   V_38
           IL_0c6d:  call       instance !1 valuetype [mscorlib]System.Collections.Generic.KeyValuePair`2<string,string>::get_Value()
           IL_0c72:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTable::get_Item(string)
           IL_0c77:  stloc.s    V_40
-          IL_0c79:  br.s       IL_0cb2
+          IL_0c79:  br        IL_0cb2
 
           IL_0c7b:  nop
           IL_0c7c:  ldloc.s    V_39
@@ -267954,7 +267959,7 @@
                                                                 class Tvxd.Meps.LegendStyle)
           IL_0cd9:  stloc.s    V_73
           IL_0cdb:  ldloc.s    V_73
-          IL_0cdd:  brtrue.s   IL_0d25
+          IL_0cdd:  brtrue    IL_0d25
 
           IL_0cdf:  ldc.i4.5
           IL_0ce0:  newarr     [mscorlib]System.String
@@ -268038,7 +268043,7 @@
           IL_0d88:  ldloc.s    V_73
           IL_0d8a:  brtrue     IL_0c2b
 
-          IL_0d8f:  leave.s    IL_0da0
+          IL_0d8f:  leave     IL_0da0
 
         }  // end .try
         finally
@@ -268056,7 +268061,7 @@
         IL_0da9:  stloc.s    V_75
         .try
         {
-          IL_0dab:  br.s       IL_0e25
+          IL_0dab:  br        IL_0e25
 
           IL_0dad:  ldloca.s   V_75
           IL_0daf:  call       instance !0 valuetype [mscorlib]System.Collections.Generic.List`1/Enumerator<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::get_Current()
@@ -268082,9 +268087,9 @@
           IL_0ddb:  ceq
           IL_0ddd:  stloc.s    V_73
           IL_0ddf:  ldloc.s    V_73
-          IL_0de1:  brtrue.s   IL_0de5
+          IL_0de1:  brtrue    IL_0de5
 
-          IL_0de3:  br.s       IL_0e25
+          IL_0de3:  br        IL_0e25
 
           IL_0de5:  ldloc.s    V_37
           IL_0de7:  ldloc.s    V_7
@@ -268097,7 +268102,7 @@
           IL_0dfb:  ldloca.s   V_40
           IL_0dfd:  callvirt   instance bool class [mscorlib]System.Collections.Generic.Dictionary`2<string,valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::TryGetValue(!0,
                                                                                                                                                                                         !1&)
-          IL_0e02:  brfalse.s  IL_0e12
+          IL_0e02:  brfalse   IL_0e12
 
           IL_0e04:  ldloc.s    V_40
           IL_0e06:  ldloc.s    V_18
@@ -268105,13 +268110,13 @@
                                                                                                        valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
           IL_0e0d:  ldc.i4.0
           IL_0e0e:  ceq
-          IL_0e10:  br.s       IL_0e13
+          IL_0e10:  br        IL_0e13
 
           IL_0e12:  ldc.i4.1
           IL_0e13:  nop
           IL_0e14:  stloc.s    V_73
           IL_0e16:  ldloc.s    V_73
-          IL_0e18:  brtrue.s   IL_0e24
+          IL_0e18:  brtrue    IL_0e24
 
           IL_0e1a:  ldloc.s    V_42
           IL_0e1c:  ldloc.s    V_40
@@ -268125,7 +268130,7 @@
           IL_0e2e:  ldloc.s    V_73
           IL_0e30:  brtrue     IL_0dad
 
-          IL_0e35:  leave.s    IL_0e46
+          IL_0e35:  leave     IL_0e46
 
         }  // end .try
         finally
@@ -268141,7 +268146,7 @@
         IL_0e49:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::Commit()
         IL_0e4e:  nop
         IL_0e4f:  nop
-        IL_0e50:  leave.s    IL_0e66
+        IL_0e50:  leave     IL_0e66
 
       }  // end .try
       finally
@@ -268151,7 +268156,7 @@
         IL_0e55:  ceq
         IL_0e57:  stloc.s    V_73
         IL_0e59:  ldloc.s    V_73
-        IL_0e5b:  brtrue.s   IL_0e65
+        IL_0e5b:  brtrue    IL_0e65
 
         IL_0e5d:  ldloc.s    V_7
         IL_0e5f:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -268176,10 +268181,10 @@
       {
         IL_0e86:  nop
         IL_0e87:  ldarg.s    symbolOnly
-        IL_0e89:  brtrue.s   IL_0eaf
+        IL_0e89:  brtrue    IL_0eaf
 
         IL_0e8b:  ldarg.s    sourcePanel
-        IL_0e8d:  brtrue.s   IL_0eaf
+        IL_0e8d:  brtrue    IL_0eaf
 
         IL_0e8f:  ldloc.s    V_43
         IL_0e91:  ldloc.s    V_43
@@ -268194,7 +268199,7 @@
                                                                                                                     valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,
                                                                                                                     class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database,
                                                                                                                     valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
-        IL_0ead:  br.s       IL_0ecd
+        IL_0ead:  br        IL_0ecd
 
         IL_0eaf:  ldloc.s    V_43
         IL_0eb1:  ldloc.s    V_43
@@ -268219,7 +268224,7 @@
         IL_0edb:  ceq
         IL_0edd:  stloc.s    V_73
         IL_0edf:  ldloc.s    V_73
-        IL_0ee1:  brtrue.s   IL_0f00
+        IL_0ee1:  brtrue    IL_0f00
 
         IL_0ee3:  ldstr      bytearray (10 01 D5 1E 69 00 20 00 74 00 EA 00 6E 00 20 00   // ....i. .t...n. .
                                         6B 00 69 00 C3 1E 75 00 20 00 63 00 68 00 EF 1E   // k.i...u. .c.h...
@@ -268238,7 +268243,7 @@
         IL_0eff:  throw
 
         IL_0f00:  nop
-        IL_0f01:  leave.s    IL_0f17
+        IL_0f01:  leave     IL_0f17
 
       }  // end .try
       finally
@@ -268248,7 +268253,7 @@
         IL_0f06:  ceq
         IL_0f08:  stloc.s    V_73
         IL_0f0a:  ldloc.s    V_73
-        IL_0f0c:  brtrue.s   IL_0f16
+        IL_0f0c:  brtrue    IL_0f16
 
         IL_0f0e:  ldloc.s    V_43
         IL_0f10:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -268257,16 +268262,16 @@
       }  // end handler
       IL_0f17:  nop
       IL_0f18:  ldarg.s    style
-      IL_0f1a:  brfalse.s  IL_0f20
+      IL_0f1a:  brfalse   IL_0f20
 
       IL_0f1c:  ldarg.s    symbolOnly
-      IL_0f1e:  br.s       IL_0f21
+      IL_0f1e:  br        IL_0f21
 
       IL_0f20:  ldc.i4.1
       IL_0f21:  nop
       IL_0f22:  stloc.s    V_73
       IL_0f24:  ldloc.s    V_73
-      IL_0f26:  brtrue.s   IL_0f3d
+      IL_0f26:  brtrue    IL_0f3d
 
       IL_0f28:  ldarg.s    style
       IL_0f2a:  ldfld      class [mscorlib]System.Action`4<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database,valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,string,class [mscorlib]System.Collections.Generic.List`1<string>> Tvxd.Meps.LibraryCad06/LayerStyle012::normalize
@@ -268284,7 +268289,7 @@
       IL_0f40:  ceq
       IL_0f42:  stloc.s    V_73
       IL_0f44:  ldloc.s    V_73
-      IL_0f46:  brtrue.s   IL_0f52
+      IL_0f46:  brtrue    IL_0f52
 
       IL_0f48:  ldloc.s    V_10
       IL_0f4a:  ldloc.s    V_11
@@ -268292,18 +268297,18 @@
                                                                 valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
       IL_0f51:  nop
       IL_0f52:  ldarg.s    style
-      IL_0f54:  brfalse.s  IL_0f5d
+      IL_0f54:  brfalse   IL_0f5d
 
       IL_0f56:  ldarg.s    symbolOnly
       IL_0f58:  ldc.i4.0
       IL_0f59:  ceq
-      IL_0f5b:  br.s       IL_0f5e
+      IL_0f5b:  br        IL_0f5e
 
       IL_0f5d:  ldc.i4.1
       IL_0f5e:  nop
       IL_0f5f:  stloc.s    V_73
       IL_0f61:  ldloc.s    V_73
-      IL_0f63:  brtrue.s   IL_0f7a
+      IL_0f63:  brtrue    IL_0f7a
 
       IL_0f65:  ldarg.s    style
       IL_0f67:  ldfld      class [mscorlib]System.Action`4<class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database,valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,string,class [mscorlib]System.Collections.Generic.List`1<string>> Tvxd.Meps.LibraryCad06/LayerStyle012::normalize
@@ -268321,7 +268326,7 @@
       IL_0f7c:  ceq
       IL_0f7e:  stloc.s    V_73
       IL_0f80:  ldloc.s    V_73
-      IL_0f82:  brtrue.s   IL_0f90
+      IL_0f82:  brtrue    IL_0f90
 
       IL_0f84:  ldloc.s    V_10
       IL_0f86:  ldloc.s    V_11
@@ -268335,7 +268340,7 @@
       IL_0f92:  ceq
       IL_0f94:  stloc.s    V_73
       IL_0f96:  ldloc.s    V_73
-      IL_0f98:  brtrue.s   IL_0fa4
+      IL_0f98:  brtrue    IL_0fa4
 
       IL_0f9a:  ldloc.s    V_10
       IL_0f9c:  ldloc.s    V_11
@@ -268345,7 +268350,7 @@
       IL_0fa4:  ldarg.s    sourcePanel
       IL_0fa6:  stloc.s    V_73
       IL_0fa8:  ldloc.s    V_73
-      IL_0faa:  brtrue.s   IL_0fb6
+      IL_0faa:  pop
 
       IL_0fac:  ldloc.s    V_10
       IL_0fae:  ldloc.s    V_11
@@ -268370,7 +268375,7 @@
         IL_0fdb:  stloc.s    V_75
         .try
         {
-          IL_0fdd:  br.s       IL_103b
+          IL_0fdd:  br        IL_103b
 
           IL_0fdf:  ldloca.s   V_75
           IL_0fe1:  call       instance !0 valuetype [mscorlib]System.Collections.Generic.List`1/Enumerator<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::get_Current()
@@ -268387,18 +268392,18 @@
           IL_0ffc:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord::get_IsAnonymous()
           IL_1001:  stloc.s    V_73
           IL_1003:  ldloc.s    V_73
-          IL_1005:  brtrue.s   IL_103a
+          IL_1005:  brtrue    IL_103a
 
           IL_1007:  ldloc.s    V_45
           IL_1009:  ldloc.s    V_16
           IL_100b:  ldloc.s    V_22
-          IL_100d:  brfalse.s  IL_101a
+          IL_100d:  brfalse   IL_101a
 
           IL_100f:  ldloc.s    V_16
           IL_1011:  ldloc.s    V_11
           IL_1013:  call       bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId::op_Equality(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,
                                                                                                      valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
-          IL_1018:  brtrue.s   IL_1031
+          IL_1018:  brtrue    IL_1031
 
           IL_101a:  ldloc.s    V_71
           IL_101c:  ldfld      class Tvxd.Meps.LibEntry Tvxd.Meps.LibraryCad06/'<>c__DisplayClassd'::e
@@ -268408,7 +268413,7 @@
           IL_102a:  call       string Tvxd.Meps.LibraryCad06::TargetName(class Tvxd.Meps.LibEntry,
                                                                          string,
                                                                          string)
-          IL_102f:  br.s       IL_1033
+          IL_102f:  br        IL_1033
 
           IL_1031:  ldloc.s    V_21
           IL_1033:  nop
@@ -268420,9 +268425,9 @@
           IL_103d:  call       instance bool valuetype [mscorlib]System.Collections.Generic.List`1/Enumerator<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::MoveNext()
           IL_1042:  stloc.s    V_73
           IL_1044:  ldloc.s    V_73
-          IL_1046:  brtrue.s   IL_0fdf
+          IL_1046:  brtrue    IL_0fdf
 
-          IL_1048:  leave.s    IL_1059
+          IL_1048:  leave     IL_1059
 
         }  // end .try
         finally
@@ -268445,7 +268450,7 @@
         IL_1077:  ceq
         IL_1079:  stloc.s    V_73
         IL_107b:  ldloc.s    V_73
-        IL_107d:  brtrue.s   IL_108a
+        IL_107d:  brtrue    IL_108a
 
         IL_107f:  ldstr      bytearray (54 00 EA 00 6E 00 20 00 6B 00 68 00 D1 1E 69 00   // T...n. .k.h...i.
                                         20 00 11 01 ED 00 63 00 68 00 20 00 6E 00 D9 1E   //  .....c.h. .n...
@@ -268482,7 +268487,7 @@
         IL_10cf:  stloc.s    V_79
         .try
         {
-          IL_10d1:  br.s       IL_1120
+          IL_10d1:  br        IL_1120
 
           IL_10d3:  ldloca.s   V_79
           IL_10d5:  call       instance valuetype [mscorlib]System.Collections.Generic.KeyValuePair`2<!0,!1> valuetype [mscorlib]System.Collections.Generic.Dictionary`2/Enumerator<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,string>::get_Current()
@@ -268505,7 +268510,7 @@
           IL_10f8:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTable::Has(string)
           IL_10fd:  stloc.s    V_73
           IL_10ff:  ldloc.s    V_73
-          IL_1101:  brtrue.s   IL_10dd
+          IL_1101:  brtrue    IL_10dd
 
           IL_1103:  ldloc.s    V_7
           IL_1105:  ldloca.s   V_49
@@ -268522,9 +268527,9 @@
           IL_1122:  call       instance bool valuetype [mscorlib]System.Collections.Generic.Dictionary`2/Enumerator<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,string>::MoveNext()
           IL_1127:  stloc.s    V_73
           IL_1129:  ldloc.s    V_73
-          IL_112b:  brtrue.s   IL_10d3
+          IL_112b:  brtrue    IL_10d3
 
-          IL_112d:  leave.s    IL_113e
+          IL_112d:  leave     IL_113e
 
         }  // end .try
         finally
@@ -268542,7 +268547,7 @@
         IL_1147:  stloc.s    V_79
         .try
         {
-          IL_1149:  br.s       IL_1175
+          IL_1149:  br        IL_1175
 
           IL_114b:  ldloca.s   V_79
           IL_114d:  call       instance valuetype [mscorlib]System.Collections.Generic.KeyValuePair`2<!0,!1> valuetype [mscorlib]System.Collections.Generic.Dictionary`2/Enumerator<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,string>::get_Current()
@@ -268562,9 +268567,9 @@
           IL_1177:  call       instance bool valuetype [mscorlib]System.Collections.Generic.Dictionary`2/Enumerator<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId,string>::MoveNext()
           IL_117c:  stloc.s    V_73
           IL_117e:  ldloc.s    V_73
-          IL_1180:  brtrue.s   IL_114b
+          IL_1180:  brtrue    IL_114b
 
-          IL_1182:  leave.s    IL_1193
+          IL_1182:  leave     IL_1193
 
         }  // end .try
         finally
@@ -268592,7 +268597,7 @@
         IL_11b6:  ceq
         IL_11b8:  stloc.s    V_73
         IL_11ba:  ldloc.s    V_73
-        IL_11bc:  brtrue.s   IL_11c6
+        IL_11bc:  brtrue    IL_11c6
 
         IL_11be:  ldloc.s    V_51
         IL_11c0:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.DBObject::CreateExtensionDictionary()
@@ -268651,7 +268656,7 @@
         IL_1257:  ldfld      class Tvxd.Meps.LibEntry Tvxd.Meps.LibraryCad06/'<>c__DisplayClassd'::e
         IL_125c:  ldfld      string Tvxd.Meps.LibEntry::style
         IL_1261:  dup
-        IL_1262:  brtrue.s   IL_126a
+        IL_1262:  brtrue    IL_126a
 
         IL_1264:  pop
         IL_1265:  ldstr      ""
@@ -268673,7 +268678,7 @@
         IL_128c:  ceq
         IL_128e:  stloc.s    V_73
         IL_1290:  ldloc.s    V_73
-        IL_1292:  brtrue.s   IL_12a9
+        IL_1292:  brtrue    IL_12a9
 
         IL_1294:  ldloc.s    V_54
         IL_1296:  ldc.i4.1
@@ -268693,7 +268698,7 @@
           IL_12b9:  ldloc.s    V_55
           IL_12bb:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Xrecord::set_Data(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ResultBuffer)
           IL_12c0:  nop
-          IL_12c1:  leave.s    IL_12d7
+          IL_12c1:  leave     IL_12d7
 
         }  // end .try
         finally
@@ -268703,7 +268708,7 @@
           IL_12c6:  ceq
           IL_12c8:  stloc.s    V_73
           IL_12ca:  ldloc.s    V_73
-          IL_12cc:  brtrue.s   IL_12d6
+          IL_12cc:  brtrue    IL_12d6
 
           IL_12ce:  ldloc.s    V_55
           IL_12d0:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -268727,7 +268732,7 @@
         IL_12f4:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::Commit()
         IL_12f9:  nop
         IL_12fa:  nop
-        IL_12fb:  leave.s    IL_1311
+        IL_12fb:  leave     IL_1311
 
       }  // end .try
       finally
@@ -268737,7 +268742,7 @@
         IL_1300:  ceq
         IL_1302:  stloc.s    V_73
         IL_1304:  ldloc.s    V_73
-        IL_1306:  brtrue.s   IL_1310
+        IL_1306:  brtrue    IL_1310
 
         IL_1308:  ldloc.s    V_7
         IL_130a:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -268774,7 +268779,7 @@
       IL_134b:  ceq
       IL_134d:  stloc.s    V_73
       IL_134f:  ldloc.s    V_73
-      IL_1351:  brtrue.s   IL_135c
+      IL_1351:  brtrue    IL_135c
 
       IL_1353:  ldarg.0
       IL_1354:  ldloc.s    V_57
@@ -268789,7 +268794,7 @@
       IL_1369:  call       instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.IdPair::get_Value()
       IL_136e:  stloc.s    V_9
       IL_1370:  nop
-      IL_1371:  br.s       IL_1396
+      IL_1371:  br        IL_1396
 
       IL_1373:  ldarg.s    notes
       IL_1375:  ldstr      bytearray (44 00 F9 00 6E 00 67 00 20 00 6C 00 A1 1E 69 00   // D...n.g. .l...i.
@@ -268808,7 +268813,7 @@
       IL_1390:  callvirt   instance void class [mscorlib]System.Collections.Generic.List`1<string>::Add(!0)
       IL_1395:  nop
       IL_1396:  nop
-      IL_1397:  leave.s    IL_13ad
+      IL_1397:  leave     IL_13ad
 
     }  // end .try
     finally
@@ -268818,7 +268823,7 @@
       IL_139c:  ceq
       IL_139e:  stloc.s    V_73
       IL_13a0:  ldloc.s    V_73
-      IL_13a2:  brtrue.s   IL_13ac
+      IL_13a2:  brtrue    IL_13ac
 
       IL_13a4:  ldloc.s    V_10
       IL_13a6:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -268849,7 +268854,7 @@
       IL_13db:  ldarg.s    sourcePanel
       IL_13dd:  stloc.s    V_73
       IL_13df:  ldloc.s    V_73
-      IL_13e1:  brtrue.s   IL_140d
+      IL_13e1:  pop
 
       IL_13e3:  nop
       IL_13e4:  ldloc.s    V_7
@@ -268862,13 +268867,13 @@
       IL_13f2:  ceq
       IL_13f4:  stloc.s    V_73
       IL_13f6:  ldloc.s    V_73
-      IL_13f8:  brtrue.s   IL_140c
+      IL_13f8:  brtrue    IL_140c
 
       IL_13fa:  ldstr      bytearray (42 00 A3 1E 6E 00 20 00 63 00 68 00 E9 00 70 00   // B...n. .c.h...p.
                                       20 00 6B 00 FD 00 20 00 68 00 69 00 C7 1E 75 00   //  .k... .h.i...u.
                                       20 00 63 00 68 00 B0 01 61 00 20 00 11 01 A1 1E   //  .c.h...a. .....
                                       74 00 20 00 6E 00 E9 00 74 00 20 00 30 00 2E 00   // t. .n...t. .0...
-                                      31 00 38 00 20 00 6D 00 6D 00 3A 00 20 00 )       // 1.8. .m.m.:. .
+                                      31 00 33 00 20 00 6D 00 6D 00 3A 00 20 00 )       // 1.3. .m.m.:. .
       IL_13ff:  ldloc.s    V_61
       IL_1401:  call       string [mscorlib]System.String::Concat(string,
                                                                   string)
@@ -268877,19 +268882,19 @@
 
       IL_140c:  nop
       IL_140d:  ldarg.s    style
-      IL_140f:  brfalse.s  IL_141d
+      IL_140f:  brfalse   IL_141d
 
       IL_1411:  ldarg.s    style
       IL_1413:  ldfld      bool Tvxd.Meps.LibraryCad06/LayerStyle012::preserveColors
       IL_1418:  ldc.i4.0
       IL_1419:  ceq
-      IL_141b:  br.s       IL_141e
+      IL_141b:  br        IL_141e
 
       IL_141d:  ldc.i4.1
       IL_141e:  nop
       IL_141f:  stloc.s    V_73
       IL_1421:  ldloc.s    V_73
-      IL_1423:  brtrue.s   IL_144c
+      IL_1423:  brtrue    IL_144c
 
       IL_1425:  nop
       IL_1426:  ldarg.s    style
@@ -268904,7 +268909,7 @@
       IL_143b:  ceq
       IL_143d:  stloc.s    V_73
       IL_143f:  ldloc.s    V_73
-      IL_1441:  brtrue.s   IL_144b
+      IL_1441:  brtrue    IL_144b
 
       IL_1443:  ldloc.s    V_61
       IL_1445:  newobj     instance void [mscorlib]System.Exception::.ctor(string)
@@ -268927,18 +268932,18 @@
       IL_146e:  nop
       IL_146f:  ldloc.s    V_69
       IL_1471:  ldarg.s    style
-      IL_1473:  brfalse.s  IL_147e
+      IL_1473:  brfalse   IL_147e
 
       IL_1475:  ldarg.s    style
       IL_1477:  ldfld      valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId Tvxd.Meps.LibraryCad06/LayerStyle012::layer
-      IL_147c:  br.s       IL_1491
+      IL_147c:  br        IL_1491
 
       IL_147e:  ldarg.s    sourcePanel
-      IL_1480:  brtrue.s   IL_148a
+      IL_1480:  brtrue    IL_148a
 
       IL_1482:  ldarg.0
       IL_1483:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database::get_Clayer()
-      IL_1488:  br.s       IL_1490
+      IL_1488:  br        IL_1490
 
       IL_148a:  ldarg.0
       IL_148b:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database::get_LayerZero()
@@ -268955,15 +268960,15 @@
       IL_14a2:  ceq
       IL_14a4:  stloc.s    V_73
       IL_14a6:  ldloc.s    V_73
-      IL_14a8:  brtrue.s   IL_14d7
+      IL_14a8:  brtrue    IL_14d7
 
       IL_14aa:  nop
       IL_14ab:  ldloc.s    V_62
       IL_14ad:  ldarg.s    symbolOnly
-      IL_14af:  brtrue.s   IL_14b8
+      IL_14af:  brtrue    IL_14b8
 
       IL_14b1:  call       class [Acdbmgd]Autodesk.AutoCAD.Colors.Color Tvxd.Meps.LibraryCad06::get_Green()
-      IL_14b6:  br.s       IL_14c3
+      IL_14b6:  br        IL_14c3
 
       IL_14b8:  ldc.i4     0xc3
       IL_14bd:  ldc.i4.7
@@ -268977,7 +268982,7 @@
       IL_14ce:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LinetypeId(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
       IL_14d3:  nop
       IL_14d4:  nop
-      IL_14d5:  br.s       IL_1507
+      IL_14d5:  br        IL_1507
 
       IL_14d7:  nop
       IL_14d8:  ldloc.s    V_62
@@ -268998,19 +269003,19 @@
       IL_1505:  nop
       IL_1506:  nop
       IL_1507:  ldarg.s    style
-      IL_1509:  brfalse.s  IL_1517
+      IL_1509:  brfalse   IL_1517
 
       IL_150b:  ldarg.s    style
       IL_150d:  ldfld      bool Tvxd.Meps.LibraryCad06/LayerStyle012::preserveColors
       IL_1512:  ldc.i4.0
       IL_1513:  ceq
-      IL_1515:  br.s       IL_1518
+      IL_1515:  br        IL_1518
 
       IL_1517:  ldc.i4.1
       IL_1518:  nop
       IL_1519:  stloc.s    V_73
       IL_151b:  ldloc.s    V_73
-      IL_151d:  brtrue.s   IL_154f
+      IL_151d:  brtrue    IL_154f
 
       IL_151f:  nop
       IL_1520:  ldloc.s    V_62
@@ -269032,10 +269037,10 @@
       IL_154f:  ldarg.s    sourcePanel
       IL_1551:  stloc.s    V_73
       IL_1553:  ldloc.s    V_73
-      IL_1555:  brtrue.s   IL_1561
+      IL_1555:  pop
 
       IL_1557:  ldloc.s    V_62
-      IL_1559:  ldc.i4.s   18
+      IL_1559:  ldc.i4.s   13
       IL_155b:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
       IL_1560:  nop
       IL_1561:  ldloc.s    V_60
@@ -269086,19 +269091,19 @@
         IL_15c7:  ldnull
         IL_15c8:  call       bool [Acdbmgd]Autodesk.AutoCAD.Runtime.DisposableWrapper::op_Equality(class [Acdbmgd]Autodesk.AutoCAD.Runtime.DisposableWrapper,
                                                                                                    class [Acdbmgd]Autodesk.AutoCAD.Runtime.DisposableWrapper)
-        IL_15cd:  brtrue.s   IL_15db
+        IL_15cd:  brtrue    IL_15db
 
         IL_15cf:  ldloc.s    V_65
         IL_15d1:  callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeDefinition::get_Constant()
         IL_15d6:  ldc.i4.0
         IL_15d7:  ceq
-        IL_15d9:  br.s       IL_15dc
+        IL_15d9:  br        IL_15dc
 
         IL_15db:  ldc.i4.0
         IL_15dc:  nop
         IL_15dd:  stloc.s    V_73
         IL_15df:  ldloc.s    V_73
-        IL_15e1:  brtrue.s   IL_15e8
+        IL_15e1:  brtrue    IL_15e8
 
         IL_15e3:  br         IL_170f
 
@@ -269122,7 +269127,7 @@
         IL_1617:  ceq
         IL_1619:  stloc.s    V_73
         IL_161b:  ldloc.s    V_73
-        IL_161d:  brtrue.s   IL_1627
+        IL_161d:  brtrue    IL_1627
 
         IL_161f:  ldloc.s    V_66
         IL_1621:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.AttributeReference::UpdateMTextAttribute()
@@ -269134,7 +269139,7 @@
         IL_162d:  ceq
         IL_162f:  stloc.s    V_73
         IL_1631:  ldloc.s    V_73
-        IL_1633:  brtrue.s   IL_165f
+        IL_1633:  brtrue    IL_165f
 
         IL_1635:  nop
         IL_1636:  ldloc.s    V_66
@@ -269151,7 +269156,7 @@
         IL_1656:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
         IL_165b:  nop
         IL_165c:  nop
-        IL_165d:  br.s       IL_169e
+        IL_165d:  br        IL_169e
 
         IL_165f:  nop
         IL_1660:  ldloc.s    V_66
@@ -269177,19 +269182,19 @@
         IL_169c:  nop
         IL_169d:  nop
         IL_169e:  ldarg.s    style
-        IL_16a0:  brfalse.s  IL_16ae
+        IL_16a0:  brfalse   IL_16ae
 
         IL_16a2:  ldarg.s    style
         IL_16a4:  ldfld      bool Tvxd.Meps.LibraryCad06/LayerStyle012::preserveColors
         IL_16a9:  ldc.i4.0
         IL_16aa:  ceq
-        IL_16ac:  br.s       IL_16af
+        IL_16ac:  br        IL_16af
 
         IL_16ae:  ldc.i4.1
         IL_16af:  nop
         IL_16b0:  stloc.s    V_73
         IL_16b2:  ldloc.s    V_73
-        IL_16b4:  brtrue.s   IL_16e2
+        IL_16b4:  brtrue    IL_16e2
 
         IL_16b6:  nop
         IL_16b7:  ldloc.s    V_66
@@ -269209,10 +269214,10 @@
         IL_16e2:  ldarg.s    sourcePanel
         IL_16e4:  stloc.s    V_73
         IL_16e6:  ldloc.s    V_73
-        IL_16e8:  brtrue.s   IL_16f4
+        IL_16e8:  pop
 
         IL_16ea:  ldloc.s    V_66
-        IL_16ec:  ldc.i4.s   18
+        IL_16ec:  ldc.i4.s   13
         IL_16ee:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
         IL_16f3:  nop
         IL_16f4:  ldloc.s    V_62
@@ -269233,7 +269238,7 @@
         IL_1718:  ldloc.s    V_73
         IL_171a:  brtrue     IL_15aa
 
-        IL_171f:  leave.s    IL_1735
+        IL_171f:  leave     IL_1735
 
       }  // end .try
       finally
@@ -269243,7 +269248,7 @@
         IL_1724:  ceq
         IL_1726:  stloc.s    V_73
         IL_1728:  ldloc.s    V_73
-        IL_172a:  brtrue.s   IL_1734
+        IL_172a:  brtrue    IL_1734
 
         IL_172c:  ldloc.s    V_83
         IL_172e:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -269268,7 +269273,7 @@
       IL_1762:  stloc.s    V_84
       .try
       {
-        IL_1764:  br.s       IL_17b0
+        IL_1764:  br        IL_17b0
 
         IL_1766:  ldloc.s    V_84
         IL_1768:  callvirt   instance !0 class [mscorlib]System.Collections.Generic.IEnumerator`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::get_Current()
@@ -269286,7 +269291,7 @@
         IL_1788:  call       instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId::get_IsNull()
         IL_178d:  stloc.s    V_73
         IL_178f:  ldloc.s    V_73
-        IL_1791:  brtrue.s   IL_17af
+        IL_1791:  brtrue    IL_17af
 
         IL_1793:  ldloc.s    V_67
         IL_1795:  ldloc.s    V_7
@@ -269303,9 +269308,9 @@
         IL_17b2:  callvirt   instance bool [mscorlib]System.Collections.IEnumerator::MoveNext()
         IL_17b7:  stloc.s    V_73
         IL_17b9:  ldloc.s    V_73
-        IL_17bb:  brtrue.s   IL_1766
+        IL_17bb:  brtrue    IL_1766
 
-        IL_17bd:  leave.s    IL_17d3
+        IL_17bd:  leave     IL_17d3
 
       }  // end .try
       finally
@@ -269315,7 +269320,7 @@
         IL_17c2:  ceq
         IL_17c4:  stloc.s    V_73
         IL_17c6:  ldloc.s    V_73
-        IL_17c8:  brtrue.s   IL_17d2
+        IL_17c8:  brtrue    IL_17d2
 
         IL_17ca:  ldloc.s    V_84
         IL_17cc:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -269325,14 +269330,14 @@
       IL_17d3:  nop
       IL_17d4:  ldloc.s    V_67
       IL_17d6:  ldsfld     class [mscorlib]System.Func`2<string,bool> Tvxd.Meps.LibraryCad06::'CS$<>9__CachedAnonymousMethodDelegatec'
-      IL_17db:  brtrue.s   IL_17f0
+      IL_17db:  brtrue    IL_17f0
 
       IL_17dd:  ldnull
       IL_17de:  ldftn      bool Tvxd.Meps.LibraryCad06::'<Insert>b__9'(string)
       IL_17e4:  newobj     instance void class [mscorlib]System.Func`2<string,bool>::.ctor(object,
                                                                                            native int)
       IL_17e9:  stsfld     class [mscorlib]System.Func`2<string,bool> Tvxd.Meps.LibraryCad06::'CS$<>9__CachedAnonymousMethodDelegatec'
-      IL_17ee:  br.s       IL_17f0
+      IL_17ee:  br        IL_17f0
 
       IL_17f0:  ldsfld     class [mscorlib]System.Func`2<string,bool> Tvxd.Meps.LibraryCad06::'CS$<>9__CachedAnonymousMethodDelegatec'
       IL_17f5:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::Where<string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -269347,7 +269352,7 @@
       IL_180c:  ceq
       IL_180e:  stloc.s    V_73
       IL_1810:  ldloc.s    V_73
-      IL_1812:  brtrue.s   IL_1832
+      IL_1812:  brtrue    IL_1832
 
       IL_1814:  ldarg.s    notes
       IL_1816:  ldstr      bytearray (43 00 A2 1E 4E 00 48 00 20 00 42 00 C1 00 4F 00   // C...N.H. .B...O.
@@ -269372,13 +269377,13 @@
                                       20 00 )                                           //  .
       IL_1839:  ldloc.s    V_67
       IL_183b:  callvirt   instance int32 class [System]System.Collections.Generic.SortedSet`1<string>::get_Count()
-      IL_1840:  brfalse.s  IL_1850
+      IL_1840:  brfalse   IL_1850
 
       IL_1842:  ldstr      ", "
       IL_1847:  ldloc.s    V_67
       IL_1849:  call       string [mscorlib]System.String::Join(string,
                                                                 class [mscorlib]System.Collections.Generic.IEnumerable`1<string>)
-      IL_184e:  br.s       IL_1855
+      IL_184e:  br        IL_1855
 
       IL_1850:  ldstr      bytearray (28 00 6B 00 68 00 F4 00 6E 00 67 00 20 00 63 00   // (.k.h...n.g. .c.
                                       F3 00 20 00 63 00 68 00 EF 1E 29 00 )             // .. .c.h...).
@@ -269391,7 +269396,7 @@
       IL_1863:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::Commit()
       IL_1868:  nop
       IL_1869:  nop
-      IL_186a:  leave.s    IL_1880
+      IL_186a:  leave     IL_1880
 
     }  // end .try
     finally
@@ -269401,7 +269406,7 @@
       IL_186f:  ceq
       IL_1871:  stloc.s    V_73
       IL_1873:  ldloc.s    V_73
-      IL_1875:  brtrue.s   IL_187f
+      IL_1875:  brtrue    IL_187f
 
       IL_1877:  ldloc.s    V_7
       IL_1879:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -269411,7 +269416,7 @@
     IL_1880:  nop
     IL_1881:  ldloc.s    V_58
     IL_1883:  stloc.s    V_72
-    IL_1885:  br.s       IL_1887
+    IL_1885:  br        IL_1887
 
     IL_1887:  ldloc.s    V_72
     IL_1889:  ret
@@ -425941,6 +425946,304 @@
   {
     .get string Tvxd.Meps.Plugin::get_PlacementCorrection()
   } // end of property Plugin::PlacementCorrection
+
+  .method assembly hidebysig static void  AddClosure013(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction tr, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId root, class [System.Core]System.Collections.Generic.HashSet`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId> seen, class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId> list) cil managed
+  {
+    .maxstack  4
+    .locals init (class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId> V_0, int32 V_1, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId V_2)
+    ldarg.0
+    ldarg.1
+    call       class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId> Tvxd.Meps.LibraryCad::Closure(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
+    stloc.0
+    ldc.i4.0
+    stloc.1
+    br.s       CHK
+    LOOP: ldloc.0
+    ldloc.1
+    callvirt   instance !0 class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::get_Item(int32)
+    stloc.2
+    ldarg.2
+    ldloc.2
+    callvirt   instance bool class [System.Core]System.Collections.Generic.HashSet`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::Add(!0)
+    brfalse.s  NEXT
+    ldarg.3
+    ldloc.2
+    callvirt   instance void class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::Add(!0)
+    NEXT: ldloc.1
+    ldc.i4.1
+    add
+    stloc.1
+    CHK: ldloc.1
+    ldloc.0
+    callvirt   instance int32 class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::get_Count()
+    blt.s      LOOP
+    ret
+  } // end of method Plugin::AddClosure013
+
+  .method public hidebysig static void  NetUpgrade013() cil managed
+  {
+    .custom instance void [accoremgd]Autodesk.AutoCAD.Runtime.CommandMethodAttribute::.ctor(string) = ( 01 00 0B 4D 45 50 53 5F 4E 45 54 30 31 33 00 00 )
+    .maxstack  6
+    .locals init (class [accoremgd]Autodesk.AutoCAD.ApplicationServices.Document V_0,
+             class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database V_1,
+             class [accoremgd]Autodesk.AutoCAD.EditorInput.Editor V_2,
+             class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction V_3,
+             class [System.Core]System.Collections.Generic.HashSet`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId> V_4,
+             class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId> V_5,
+             class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTableEnumerator V_6,
+             valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId V_7,
+             class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord V_8,
+             int32 V_9,
+             class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectIdCollection V_10,
+             int32 V_11,
+             int32 V_12,
+             int32 V_13,
+             int32 V_14,
+             class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecordEnumerator V_15,
+             class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord V_16,
+             string V_17,
+             class [mscorlib]System.Exception V_18)
+    call       class [accoremgd]Autodesk.AutoCAD.ApplicationServices.DocumentCollection [accoremgd]Autodesk.AutoCAD.ApplicationServices.Core.Application::get_DocumentManager()
+    callvirt   instance class [accoremgd]Autodesk.AutoCAD.ApplicationServices.Document [accoremgd]Autodesk.AutoCAD.ApplicationServices.DocumentCollection::get_MdiActiveDocument()
+    stloc.0
+    ldloc.0
+    brtrue.s   HAVE
+    ret
+    HAVE: ldloc.0
+    callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database [accoremgd]Autodesk.AutoCAD.ApplicationServices.Document::get_Database()
+    stloc.1
+    ldloc.0
+    callvirt   instance class [accoremgd]Autodesk.AutoCAD.EditorInput.Editor [accoremgd]Autodesk.AutoCAD.ApplicationServices.Document::get_Editor()
+    stloc.2
+    .try
+    {
+      ldloc.1
+      callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.TransactionManager [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database::get_TransactionManager()
+      callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.TransactionManager::StartTransaction()
+      stloc.3
+      .try
+      {
+        newobj     instance void class [System.Core]System.Collections.Generic.HashSet`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::.ctor()
+        stloc.s    V_4
+        newobj     instance void class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::.ctor()
+        stloc.s    V_5
+        ldloc.3
+        ldloc.1
+        callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database::get_BlockTableId()
+        ldc.i4.0
+        callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.DBObject [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::GetObject(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.OpenMode)
+        castclass  [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTable
+        callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTableEnumerator [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTable::GetEnumerator()
+        stloc.s    V_6
+        br         BT_NEXT
+        BT_LOOP: ldloc.s    V_6
+        callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTableEnumerator::get_Current()
+        stloc.s    V_7
+        ldloc.3
+        ldloc.s    V_7
+        ldc.i4.0
+        callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.DBObject [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::GetObject(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.OpenMode)
+        castclass  [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord
+        stloc.s    V_8
+        ldloc.s    V_8
+        callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord::get_IsLayout()
+        brtrue     BT_NEXT
+        ldloc.s    V_8
+        callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord::get_IsFromExternalReference()
+        brtrue     BT_NEXT
+        ldloc.s    V_8
+        callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTableRecord::get_IsDependent()
+        brtrue     BT_NEXT
+        ldloc.3
+        ldloc.s    V_8
+        call       string[] Tvxd.Meps.LibraryCad::ReadMarker(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction, class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord)
+        brtrue.s   BT_TAKE
+        ldloc.3
+        ldloc.s    V_8
+        call       bool Tvxd.Meps.HtktPanel080::IsPanelDefinition(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction, class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord)
+        brfalse    BT_NEXT
+        BT_TAKE: ldloc.3
+        ldloc.s    V_7
+        ldloc.s    V_4
+        ldloc.s    V_5
+        call       void Tvxd.Meps.Plugin::AddClosure013(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId, class [System.Core]System.Collections.Generic.HashSet`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>, class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>)
+        ldloc.s    V_8
+        callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord::get_IsDynamicBlock()
+        brfalse    BT_NEXT
+        ldloc.s    V_8
+        callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectIdCollection [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord::GetAnonymousBlockIds()
+        stloc.s    V_10
+        ldc.i4.0
+        stloc.s    V_11
+        br.s       AN_CHK
+        AN_LOOP: ldloc.3
+        ldloc.s    V_10
+        ldloc.s    V_11
+        callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectIdCollection::get_Item(int32)
+        ldloc.s    V_4
+        ldloc.s    V_5
+        call       void Tvxd.Meps.Plugin::AddClosure013(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId, class [System.Core]System.Collections.Generic.HashSet`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>, class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>)
+        ldloc.s    V_11
+        ldc.i4.1
+        add
+        stloc.s    V_11
+        AN_CHK: ldloc.s    V_11
+        ldloc.s    V_10
+        callvirt   instance int32 [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectIdCollection::get_Count()
+        blt.s      AN_LOOP
+        BT_NEXT: ldloc.s    V_6
+        callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTableEnumerator::MoveNext()
+        brtrue     BT_LOOP
+        ldc.i4.0
+        stloc.s    V_9
+        br         P_CHK
+        P_LOOP: ldloc.3
+        ldloc.s    V_5
+        ldloc.s    V_9
+        callvirt   instance !0 class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::get_Item(int32)
+        ldc.i4.0
+        callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.DBObject [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::GetObject(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.OpenMode)
+        castclass  [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord
+        stloc.s    V_8
+        ldloc.s    V_8
+        callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord::get_IsLayout()
+        brtrue     P_INC
+        ldloc.s    V_8
+        callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecordEnumerator [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord::GetEnumerator()
+        stloc.s    V_15
+        br.s       E_NEXT
+        E_LOOP: ldloc.3
+        ldloc.s    V_15
+        callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecordEnumerator::get_Current()
+        call       void Tvxd.Meps.BlockStyle095::Paint(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
+        E_NEXT: ldloc.s    V_15
+        callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecordEnumerator::MoveNext()
+        brtrue.s   E_LOOP
+        ldloc.s    V_12
+        ldc.i4.1
+        add
+        stloc.s    V_12
+        ldloc.s    V_8
+        ldc.i4.1
+        ldc.i4.0
+        callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectIdCollection [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.BlockTableRecord::GetBlockReferenceIds(bool, bool)
+        stloc.s    V_10
+        ldc.i4.0
+        stloc.s    V_11
+        br.s       R_CHK
+        R_LOOP: ldloc.3
+        ldloc.s    V_10
+        ldloc.s    V_11
+        callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectIdCollection::get_Item(int32)
+        call       void Tvxd.Meps.BlockStyle095::Paint(class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
+        ldloc.s    V_13
+        ldc.i4.1
+        add
+        stloc.s    V_13
+        ldloc.s    V_11
+        ldc.i4.1
+        add
+        stloc.s    V_11
+        R_CHK: ldloc.s    V_11
+        ldloc.s    V_10
+        callvirt   instance int32 [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectIdCollection::get_Count()
+        blt.s      R_LOOP
+        P_INC: ldloc.s    V_9
+        ldc.i4.1
+        add
+        stloc.s    V_9
+        P_CHK: ldloc.s    V_9
+        ldloc.s    V_5
+        callvirt   instance int32 class [mscorlib]System.Collections.Generic.List`1<valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId>::get_Count()
+        blt        P_LOOP
+        ldloc.3
+        ldloc.1
+        callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Database::get_LayerTableId()
+        ldc.i4.0
+        callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.DBObject [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::GetObject(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.OpenMode)
+        castclass  [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTable
+        callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTableEnumerator [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTable::GetEnumerator()
+        stloc.s    V_6
+        br         L_NEXT
+        L_LOOP: ldloc.3
+        ldloc.s    V_6
+        callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTableEnumerator::get_Current()
+        ldc.i4.0
+        callvirt   instance class [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.DBObject [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::GetObject(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId, valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.OpenMode)
+        castclass  [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord
+        stloc.s    V_16
+        ldloc.s    V_16
+        callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTableRecord::get_IsDependent()
+        brtrue     L_NEXT
+        ldloc.s    V_16
+        callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_LineWeight()
+        ldc.i4.s   18
+        bne.un     L_NEXT
+        ldloc.s    V_16
+        callvirt   instance string [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTableRecord::get_Name()
+        stloc.s    V_17
+        ldloc.s    V_17
+        call       bool Tvxd.Meps.Standards012::Device018(string)
+        brtrue.s   L_TAKE
+        ldloc.s    V_17
+        call       bool Tvxd.Meps.HtktLayer096::Known(string)
+        brtrue.s   L_TAKE
+        ldloc.s    V_17
+        ldstr      "E-COT"
+        ldc.i4.5
+        call       bool [mscorlib]System.String::Equals(string, string, valuetype [mscorlib]System.StringComparison)
+        brfalse    L_NEXT
+        L_TAKE: ldloc.s    V_16
+        callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.DBObject::UpgradeOpen()
+        ldloc.s    V_16
+        ldc.i4.s   13
+        callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
+        ldloc.s    V_14
+        ldc.i4.1
+        add
+        stloc.s    V_14
+        L_NEXT: ldloc.s    V_6
+        callvirt   instance bool [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.SymbolTableEnumerator::MoveNext()
+        brtrue     L_LOOP
+        ldloc.3
+        callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Transaction::Commit()
+        leave.s    TR_END
+      }
+      finally
+      {
+        ldloc.3
+        callvirt   instance void [mscorlib]System.IDisposable::Dispose()
+        endfinally
+      }
+      TR_END: ldloc.2
+      callvirt   instance void [accoremgd]Autodesk.AutoCAD.EditorInput.Editor::Regen()
+      ldloc.2
+      ldstr      bytearray (0A 00 4D 00 45 00 50 00 53 00 5F 00 4E 00 45 00 54 00 30 00 31 00 33 00 3A 00 20 00 7B 00 30 00 7D 00 20 00 11 01 CB 1E 6E 00 68 00 20 00 6E 00 67 00 68 00 29 01 61 00 20 00 6B 00 68 00 D1 1E 69 00 2C 00 20 00 7B 00 31 00 7D 00 20 00 6B 00 68 00 D1 1E 69 00 2F 00 74 00 68 00 75 00 D9 1E 63 00 20 00 74 00 ED 00 6E 00 68 00 20 00 11 01 E3 00 20 00 11 01 B7 1E 74 00 2C 00 20 00 7B 00 32 00 7D 00 20 00 6C 00 61 00 79 00 65 00 72 00 20 00 11 01 B0 01 61 00 20 00 76 00 C1 1E 20 00 30 00 2E 00 31 00 33 00 20 00 6D 00 6D 00 2E 00 0A 00)
+      ldloc.s    V_12
+      box        [mscorlib]System.Int32
+      ldloc.s    V_13
+      box        [mscorlib]System.Int32
+      ldloc.s    V_14
+      box        [mscorlib]System.Int32
+      call       string [mscorlib]System.String::Format(string, object, object, object)
+      callvirt   instance void [accoremgd]Autodesk.AutoCAD.EditorInput.Editor::WriteMessage(string)
+      leave.s    DONE
+    }
+    catch [mscorlib]System.Exception
+    {
+      stloc.s    V_18
+      ldloc.2
+      ldstr      bytearray (0A 00 4D 00 45 00 50 00 53 00 5F 00 4E 00 45 00 54 00 30 00 31 00 33 00 20 00 6C 00 D7 1E 69 00 2C 00 20 00 63 00 68 00 B0 01 61 00 20 00 74 00 68 00 61 00 79 00 20 00 11 01 D5 1E 69 00 20 00 62 00 A3 1E 6E 00 20 00 76 00 BD 1E 3A 00 20 00)
+      ldloc.s    V_18
+      callvirt   instance string [mscorlib]System.Exception::get_Message()
+      ldstr      "\n"
+      call       string [mscorlib]System.String::Concat(string, string, string)
+      callvirt   instance void [accoremgd]Autodesk.AutoCAD.EditorInput.Editor::WriteMessage(string)
+      leave.s    DONE
+    }
+    DONE: ret
+  } // end of method Plugin::NetUpgrade013
+
 } // end of class Tvxd.Meps.Plugin
 
 .class public auto ansi sealed beforefieldinit Tvxd.Meps.LegendPreflightDialog
@@ -668653,7 +668956,7 @@
     IL_0007:  ceq
     IL_0009:  stloc.s    V_17
     IL_000b:  ldloc.s    V_17
-    IL_000d:  brtrue.s   IL_001b
+    IL_000d:  brtrue    IL_001b
 
     IL_000f:  ldsfld     class [mscorlib]System.Collections.Generic.List`1<class Tvxd.Meps.StdLayer012> Tvxd.Meps.Standards012::layers
     IL_0014:  stloc.s    V_16
@@ -668682,14 +668985,14 @@
     IL_004a:  nop
     IL_004b:  ldsfld     string[] Tvxd.Meps.Standards012::KeepSourceColor
     IL_0050:  ldloc.s    V_5
-    IL_0052:  brtrue.s   IL_0065
+    IL_0052:  brtrue    IL_0065
 
     IL_0054:  ldloc.s    V_7
     IL_0056:  ldftn      instance bool Tvxd.Meps.Standards012/'<>c__DisplayClass1a'::'<Layers>b__9'(string)
     IL_005c:  newobj     instance void class [mscorlib]System.Func`2<string,bool>::.ctor(object,
                                                                                          native int)
     IL_0061:  stloc.s    V_5
-    IL_0063:  br.s       IL_0065
+    IL_0063:  br        IL_0065
 
     IL_0065:  ldloc.s    V_5
     IL_0067:  call       bool [System.Core]System.Linq.Enumerable::Any<string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -668697,31 +669000,31 @@
     IL_006c:  stloc.1
     IL_006d:  ldsfld     string[][] Tvxd.Meps.Standards012::PresetMap
     IL_0072:  ldloc.s    V_6
-    IL_0074:  brtrue.s   IL_0087
+    IL_0074:  brtrue    IL_0087
 
     IL_0076:  ldloc.s    V_7
     IL_0078:  ldftn      instance bool Tvxd.Meps.Standards012/'<>c__DisplayClass1a'::'<Layers>b__a'(string[])
     IL_007e:  newobj     instance void class [mscorlib]System.Func`2<string[],bool>::.ctor(object,
                                                                                            native int)
     IL_0083:  stloc.s    V_6
-    IL_0085:  br.s       IL_0087
+    IL_0085:  br        IL_0087
 
     IL_0087:  ldloc.s    V_6
     IL_0089:  call       bool [System.Core]System.Linq.Enumerable::Any<string[]>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
                                                                                  class [mscorlib]System.Func`2<!!0,bool>)
     IL_008e:  stloc.2
     IL_008f:  ldloc.1
-    IL_0090:  brtrue.s   IL_009c
+    IL_0090:  brtrue    IL_009c
 
     IL_0092:  ldloc.2
-    IL_0093:  brtrue.s   IL_0098
+    IL_0093:  brtrue    IL_0098
 
     IL_0095:  ldc.i4.3
-    IL_0096:  br.s       IL_0099
+    IL_0096:  br        IL_0099
 
     IL_0098:  ldc.i4.2
     IL_0099:  nop
-    IL_009a:  br.s       IL_00a8
+    IL_009a:  br        IL_00a8
 
     IL_009c:  ldloc.s    V_7
     IL_009e:  ldfld      class Tvxd.Meps.StdSourceRow012 Tvxd.Meps.Standards012/'<>c__DisplayClass1a'::s
@@ -668759,14 +669062,14 @@
     IL_010a:  ldfld      class Tvxd.Meps.StdSourceRow012 Tvxd.Meps.Standards012/'<>c__DisplayClass1a'::s
     IL_010f:  ldfld      string Tvxd.Meps.StdSourceRow012::name
     IL_0114:  call       bool Tvxd.Meps.Standards012::Device018(string)
-    IL_0119:  brtrue.s   IL_0129
+    IL_0119:  brtrue    IL_0129
 
     IL_011b:  ldloc.s    V_7
     IL_011d:  ldfld      class Tvxd.Meps.StdSourceRow012 Tvxd.Meps.Standards012/'<>c__DisplayClass1a'::s
     IL_0122:  ldfld      int32 Tvxd.Meps.StdSourceRow012::weight
-    IL_0127:  br.s       IL_012b
+    IL_0127:  br        IL_012b
 
-    IL_0129:  ldc.i4.s   18
+    IL_0129:  ldc.i4.s   13
     IL_012b:  nop
     IL_012c:  stfld      int32 Tvxd.Meps.StdLayer012::weight
     IL_0131:  ldloc.s    V_4
@@ -668815,7 +669118,7 @@
     IL_0192:  ldloc.s    V_20
     IL_0194:  ldc.i4.5
     IL_0195:  ldloc.1
-    IL_0196:  brtrue.s   IL_01f7
+    IL_0196:  brtrue    IL_01f7
 
     IL_0198:  ldc.i4.6
     IL_0199:  newarr     [mscorlib]System.Object
@@ -668833,10 +669136,10 @@
     IL_01b3:  ldloc.s    V_21
     IL_01b5:  ldc.i4.2
     IL_01b6:  ldloc.2
-    IL_01b7:  brtrue.s   IL_01c0
+    IL_01b7:  brtrue    IL_01c0
 
     IL_01b9:  ldstr      ""
-    IL_01be:  br.s       IL_01c5
+    IL_01be:  br        IL_01c5
 
     IL_01c0:  ldstr      bytearray (20 00 28 00 6E 00 E9 00 74 00 20 00 64 00 E2 00   //  .(.n...t. .d...
                                     79 00 20 00 76 00 E0 00 6E 00 67 00 29 00 )       // y. .v...n.g.).
@@ -668863,7 +669166,7 @@
     IL_01ed:  stelem.ref
     IL_01ee:  ldloc.s    V_21
     IL_01f0:  call       string [mscorlib]System.String::Concat(object[])
-    IL_01f5:  br.s       IL_01fc
+    IL_01f5:  br        IL_01fc
 
     IL_01f7:  ldstr      bytearray (3B 00 20 00 6D 00 E0 00 75 00 20 00 6E 00 67 00   // ;. .m...u. .n.g.
                                     75 00 D3 1E 6E 00 20 00 67 00 69 00 EF 1E 20 00   // u...n. .g.i... .
@@ -668893,14 +669196,14 @@
     IL_022a:  nop
     IL_022b:  ldloc.0
     IL_022c:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate12'
-    IL_0231:  brtrue.s   IL_0246
+    IL_0231:  brtrue    IL_0246
 
     IL_0233:  ldnull
     IL_0234:  ldftn      bool Tvxd.Meps.Standards012::'<Layers>b__b'(class Tvxd.Meps.StdLayer012)
     IL_023a:  newobj     instance void class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool>::.ctor(object,
                                                                                                               native int)
     IL_023f:  stsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate12'
-    IL_0244:  br.s       IL_0246
+    IL_0244:  br        IL_0246
 
     IL_0246:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate12'
     IL_024b:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0> [System.Core]System.Linq.Enumerable::Where<class Tvxd.Meps.StdLayer012>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -668909,7 +669212,7 @@
     IL_0255:  stloc.s    V_22
     .try
     {
-      IL_0257:  br.s       IL_0279
+      IL_0257:  br        IL_0279
 
       IL_0259:  ldloc.s    V_22
       IL_025b:  callvirt   instance !0 class [mscorlib]System.Collections.Generic.IEnumerator`1<class Tvxd.Meps.StdLayer012>::get_Current()
@@ -668932,9 +669235,9 @@
       IL_027b:  callvirt   instance bool [mscorlib]System.Collections.IEnumerator::MoveNext()
       IL_0280:  stloc.s    V_17
       IL_0282:  ldloc.s    V_17
-      IL_0284:  brtrue.s   IL_0259
+      IL_0284:  brtrue    IL_0259
 
-      IL_0286:  leave.s    IL_029c
+      IL_0286:  leave     IL_029c
 
     }  // end .try
     finally
@@ -668944,7 +669247,7 @@
       IL_028b:  ceq
       IL_028d:  stloc.s    V_17
       IL_028f:  ldloc.s    V_17
-      IL_0291:  brtrue.s   IL_029b
+      IL_0291:  brtrue    IL_029b
 
       IL_0293:  ldloc.s    V_22
       IL_0295:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -668954,14 +669257,14 @@
     IL_029c:  nop
     IL_029d:  ldloc.0
     IL_029e:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate13'
-    IL_02a3:  brtrue.s   IL_02b8
+    IL_02a3:  brtrue    IL_02b8
 
     IL_02a5:  ldnull
     IL_02a6:  ldftn      bool Tvxd.Meps.Standards012::'<Layers>b__c'(class Tvxd.Meps.StdLayer012)
     IL_02ac:  newobj     instance void class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool>::.ctor(object,
                                                                                                               native int)
     IL_02b1:  stsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate13'
-    IL_02b6:  br.s       IL_02b8
+    IL_02b6:  br        IL_02b8
 
     IL_02b8:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate13'
     IL_02bd:  call       !!0 [System.Core]System.Linq.Enumerable::Single<class Tvxd.Meps.StdLayer012>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -669026,14 +669329,14 @@
     IL_0349:  nop
     IL_034a:  ldloc.0
     IL_034b:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate14'
-    IL_0350:  brtrue.s   IL_0365
+    IL_0350:  brtrue    IL_0365
 
     IL_0352:  ldnull
     IL_0353:  ldftn      bool Tvxd.Meps.Standards012::'<Layers>b__d'(class Tvxd.Meps.StdLayer012)
     IL_0359:  newobj     instance void class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool>::.ctor(object,
                                                                                                               native int)
     IL_035e:  stsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate14'
-    IL_0363:  br.s       IL_0365
+    IL_0363:  br        IL_0365
 
     IL_0365:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,bool> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate14'
     IL_036a:  call       !!0 [System.Core]System.Linq.Enumerable::Single<class Tvxd.Meps.StdLayer012>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -669057,38 +669360,38 @@
       IL_0396:  ldfld      string Tvxd.Meps.StdLayer012::linetype
       IL_039b:  call       bool Tvxd.Meps.Standards012::Same(string,
                                                              string)
-      IL_03a0:  brfalse.s  IL_03e4
+      IL_03a0:  brfalse   IL_03e4
 
       IL_03a2:  ldloc.s    V_11
       IL_03a4:  ldfld      int32 Tvxd.Meps.StdLayer012::aci
       IL_03a9:  ldloc.s    V_10
       IL_03ab:  ldfld      int32 Tvxd.Meps.StdLayer012::aci
-      IL_03b0:  bne.un.s   IL_03e4
+      IL_03b0:  bne.un    IL_03e4
 
       IL_03b2:  ldloc.s    V_11
       IL_03b4:  ldfld      int32 Tvxd.Meps.StdLayer012::weight
       IL_03b9:  ldloc.s    V_10
       IL_03bb:  ldfld      int32 Tvxd.Meps.StdLayer012::weight
-      IL_03c0:  bne.un.s   IL_03e4
+      IL_03c0:  bne.un    IL_03e4
 
       IL_03c2:  ldloc.s    V_11
       IL_03c4:  ldfld      bool Tvxd.Meps.StdLayer012::plot
       IL_03c9:  ldloc.s    V_10
       IL_03cb:  ldfld      bool Tvxd.Meps.StdLayer012::plot
-      IL_03d0:  bne.un.s   IL_03e4
+      IL_03d0:  bne.un    IL_03e4
 
       IL_03d2:  ldloc.s    V_11
       IL_03d4:  ldfld      int32 Tvxd.Meps.StdLayer012::sourceAci
       IL_03d9:  ldloc.s    V_10
       IL_03db:  ldfld      int32 Tvxd.Meps.StdLayer012::sourceAci
       IL_03e0:  ceq
-      IL_03e2:  br.s       IL_03e5
+      IL_03e2:  br        IL_03e5
 
       IL_03e4:  ldc.i4.0
       IL_03e5:  nop
       IL_03e6:  stloc.s    V_17
       IL_03e8:  ldloc.s    V_17
-      IL_03ea:  brtrue.s   IL_0432
+      IL_03ea:  brtrue    IL_0432
 
       IL_03ec:  ldc.i4.5
       IL_03ed:  newarr     [mscorlib]System.String
@@ -669135,7 +669438,7 @@
       IL_0445:  ldloc.s    V_17
       IL_0447:  brtrue     IL_0383
 
-      IL_044c:  leave.s    IL_045d
+      IL_044c:  leave     IL_045d
 
     }  // end .try
     finally
@@ -669153,7 +669456,7 @@
     IL_0466:  ceq
     IL_0468:  stloc.s    V_17
     IL_046a:  ldloc.s    V_17
-    IL_046c:  brtrue.s   IL_04b4
+    IL_046c:  brtrue    IL_04b4
 
     IL_046e:  ldc.i4.5
     IL_046f:  newarr     [mscorlib]System.Object
@@ -669189,14 +669492,14 @@
 
     IL_04b4:  ldloc.0
     IL_04b5:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,string> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate15'
-    IL_04ba:  brtrue.s   IL_04cf
+    IL_04ba:  brtrue    IL_04cf
 
     IL_04bc:  ldnull
     IL_04bd:  ldftn      string Tvxd.Meps.Standards012::'<Layers>b__e'(class Tvxd.Meps.StdLayer012)
     IL_04c3:  newobj     instance void class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,string>::.ctor(object,
                                                                                                                 native int)
     IL_04c8:  stsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,string> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate15'
-    IL_04cd:  br.s       IL_04cf
+    IL_04cd:  br        IL_04cf
 
     IL_04cf:  ldsfld     class [mscorlib]System.Func`2<class Tvxd.Meps.StdLayer012,string> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate15'
     IL_04d4:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!1> [System.Core]System.Linq.Enumerable::Select<class Tvxd.Meps.StdLayer012,string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -669208,7 +669511,7 @@
     IL_04e9:  ceq
     IL_04eb:  stloc.s    V_17
     IL_04ed:  ldloc.s    V_17
-    IL_04ef:  brtrue.s   IL_04fc
+    IL_04ef:  brtrue    IL_04fc
 
     IL_04f1:  ldstr      bytearray (48 00 D3 1E 20 00 73 00 A1 01 20 00 6C 00 61 00   // H... .s... .l.a.
                                     79 00 65 00 72 00 20 00 74 00 72 00 F9 00 6E 00   // y.e.r. .t.r...n.
@@ -669229,7 +669532,7 @@
     IL_0517:  stloc.s    V_23
     .try
     {
-      IL_0519:  br.s       IL_0581
+      IL_0519:  br        IL_0581
 
       IL_051b:  ldloca.s   V_23
       IL_051d:  call       instance !0 valuetype [mscorlib]System.Collections.Generic.List`1/Enumerator<class Tvxd.Meps.StdLayer012>::get_Current()
@@ -669239,30 +669542,30 @@
       IL_0528:  ldfld      int32 Tvxd.Meps.StdLayer012::weight
       IL_052d:  call       bool [System.Core]System.Linq.Enumerable::Contains<int32>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
                                                                                      !!0)
-      IL_0532:  brfalse.s  IL_055d
+      IL_0532:  brfalse   IL_055d
 
       IL_0534:  ldloc.s    V_13
       IL_0536:  ldfld      int32 Tvxd.Meps.StdLayer012::aci
       IL_053b:  ldc.i4.1
-      IL_053c:  blt.s      IL_055d
+      IL_053c:  blt       IL_055d
 
       IL_053e:  ldloc.s    V_13
       IL_0540:  ldfld      int32 Tvxd.Meps.StdLayer012::aci
       IL_0545:  ldc.i4     0xff
-      IL_054a:  bgt.s      IL_055d
+      IL_054a:  bgt       IL_055d
 
       IL_054c:  ldloc.s    V_13
       IL_054e:  ldfld      string Tvxd.Meps.StdLayer012::linetype
       IL_0553:  call       bool [mscorlib]System.String::IsNullOrEmpty(string)
       IL_0558:  ldc.i4.0
       IL_0559:  ceq
-      IL_055b:  br.s       IL_055e
+      IL_055b:  br        IL_055e
 
       IL_055d:  ldc.i4.0
       IL_055e:  nop
       IL_055f:  stloc.s    V_17
       IL_0561:  ldloc.s    V_17
-      IL_0563:  brtrue.s   IL_0581
+      IL_0563:  brtrue    IL_0581
 
       IL_0565:  ldstr      bytearray (48 00 D3 1E 20 00 73 00 A1 01 20 00 6C 00 61 00   // H... .s... .l.a.
                                       79 00 65 00 72 00 20 00 )                         // y.e.r. .
@@ -669280,9 +669583,9 @@
       IL_0583:  call       instance bool valuetype [mscorlib]System.Collections.Generic.List`1/Enumerator<class Tvxd.Meps.StdLayer012>::MoveNext()
       IL_0588:  stloc.s    V_17
       IL_058a:  ldloc.s    V_17
-      IL_058c:  brtrue.s   IL_051b
+      IL_058c:  brtrue    IL_051b
 
-      IL_058e:  leave.s    IL_059f
+      IL_058e:  leave     IL_059f
 
     }  // end .try
     finally
@@ -669297,28 +669600,28 @@
     IL_05a0:  nop
     IL_05a1:  ldsfld     string[][] Tvxd.Meps.Standards012::CategoryMap
     IL_05a6:  ldsfld     class [mscorlib]System.Func`2<string[],string> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate16'
-    IL_05ab:  brtrue.s   IL_05c0
+    IL_05ab:  brtrue    IL_05c0
 
     IL_05ad:  ldnull
     IL_05ae:  ldftn      string Tvxd.Meps.Standards012::'<Layers>b__f'(string[])
     IL_05b4:  newobj     instance void class [mscorlib]System.Func`2<string[],string>::.ctor(object,
                                                                                              native int)
     IL_05b9:  stsfld     class [mscorlib]System.Func`2<string[],string> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate16'
-    IL_05be:  br.s       IL_05c0
+    IL_05be:  br        IL_05c0
 
     IL_05c0:  ldsfld     class [mscorlib]System.Func`2<string[],string> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate16'
     IL_05c5:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!1> [System.Core]System.Linq.Enumerable::Select<string[],string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
                                                                                                                                                     class [mscorlib]System.Func`2<!!0,!!1>)
     IL_05ca:  ldsfld     string[][] Tvxd.Meps.Standards012::PresetMap
     IL_05cf:  ldsfld     class [mscorlib]System.Func`2<string[],string> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate17'
-    IL_05d4:  brtrue.s   IL_05e9
+    IL_05d4:  brtrue    IL_05e9
 
     IL_05d6:  ldnull
     IL_05d7:  ldftn      string Tvxd.Meps.Standards012::'<Layers>b__10'(string[])
     IL_05dd:  newobj     instance void class [mscorlib]System.Func`2<string[],string>::.ctor(object,
                                                                                              native int)
     IL_05e2:  stsfld     class [mscorlib]System.Func`2<string[],string> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate17'
-    IL_05e7:  br.s       IL_05e9
+    IL_05e7:  br        IL_05e9
 
     IL_05e9:  ldsfld     class [mscorlib]System.Func`2<string[],string> Tvxd.Meps.Standards012::'CS$<>9__CachedAnonymousMethodDelegate17'
     IL_05ee:  call       class [mscorlib]System.Collections.Generic.IEnumerable`1<!!1> [System.Core]System.Linq.Enumerable::Select<string[],string>(class [mscorlib]System.Collections.Generic.IEnumerable`1<!!0>,
@@ -669329,7 +669632,7 @@
     IL_05fd:  stloc.s    V_25
     .try
     {
-      IL_05ff:  br.s       IL_064b
+      IL_05ff:  br        IL_064b
 
       IL_0601:  newobj     instance void Tvxd.Meps.Standards012/'<>c__DisplayClass1c'::.ctor()
       IL_0606:  stloc.s    V_14
@@ -669346,7 +669649,7 @@
                                                                                                       class [mscorlib]System.Func`2<!!0,bool>)
       IL_0629:  stloc.s    V_17
       IL_062b:  ldloc.s    V_17
-      IL_062d:  brtrue.s   IL_064b
+      IL_062d:  brtrue    IL_064b
 
       IL_062f:  ldstr      bytearray (C1 00 6E 00 68 00 20 00 78 00 A1 1E 20 00 74 00   // ..n.h. .x... .t.
                                       72 00 CF 1E 20 00 74 00 DB 1E 69 00 20 00 6C 00   // r... .t...i. .l.
@@ -669366,9 +669669,9 @@
       IL_064d:  callvirt   instance bool [mscorlib]System.Collections.IEnumerator::MoveNext()
       IL_0652:  stloc.s    V_17
       IL_0654:  ldloc.s    V_17
-      IL_0656:  brtrue.s   IL_0601
+      IL_0656:  brtrue    IL_0601
 
-      IL_0658:  leave.s    IL_066e
+      IL_0658:  leave     IL_066e
 
     }  // end .try
     finally
@@ -669378,7 +669681,7 @@
       IL_065d:  ceq
       IL_065f:  stloc.s    V_17
       IL_0661:  ldloc.s    V_17
-      IL_0663:  brtrue.s   IL_066d
+      IL_0663:  brtrue    IL_066d
 
       IL_0665:  ldloc.s    V_25
       IL_0667:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -669390,7 +669693,7 @@
     IL_0670:  stsfld     class [mscorlib]System.Collections.Generic.List`1<class Tvxd.Meps.StdLayer012> Tvxd.Meps.Standards012::layers
     IL_0675:  ldloc.0
     IL_0676:  stloc.s    V_16
-    IL_0678:  br.s       IL_067a
+    IL_0678:  br        IL_067a
 
     IL_067a:  ldloc.s    V_16
     IL_067c:  ret
@@ -672786,22 +673089,14 @@
     IL_0002:  ldfld      string Tvxd.Meps.StdLayer012::name
     IL_0007:  call       int32 Tvxd.Meps.Standards012::LegacyDeviceWeight(string)
     IL_000c:  stloc.0
-    IL_000d:  ldloc.0
-    IL_000e:  ldc.i4.0
-    IL_000f:  ble.s      IL_001b
-
-    IL_0011:  ldloc.0
-    IL_0012:  ldc.i4.s   18
-    IL_0014:  ceq
-    IL_0016:  ldc.i4.0
-    IL_0017:  ceq
-    IL_0019:  br.s       IL_001c
-
-    IL_001b:  ldc.i4.0
+    IL_000d:  ldarg.1
+              ldfld      int32 Tvxd.Meps.StdLayer012::weight
+              ldc.i4.s   13
+              ceq
     IL_001c:  nop
     IL_001d:  stloc.s    V_7
     IL_001f:  ldloc.s    V_7
-    IL_0021:  brtrue.s   IL_002b
+    IL_0021:  brtrue    IL_002b
 
     IL_0023:  ldnull
     IL_0024:  stloc.s    V_6
@@ -672834,7 +673129,7 @@
       IL_005f:  ceq
       IL_0061:  stloc.s    V_7
       IL_0063:  ldloc.s    V_7
-      IL_0065:  brtrue.s   IL_006f
+      IL_0065:  brtrue    IL_006f
 
       IL_0067:  ldnull
       IL_0068:  stloc.s    V_6
@@ -672849,11 +673144,21 @@
       IL_007c:  stloc.3
       IL_007d:  ldloc.3
       IL_007e:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::get_LineWeight()
-      IL_0083:  ldloc.0
-      IL_0084:  ceq
+              stloc.0
+              ldloc.0
+              ldc.i4.s   18
+              beq       R2_UDW_OLD
+              ldloc.0
+              ldarg.1
+              ldfld      string Tvxd.Meps.StdLayer012::name
+              call       int32 Tvxd.Meps.Standards012::LegacyDeviceWeight(string)
+              ceq
+              br        R2_UDW_END
+      R2_UDW_OLD: ldc.i4.1
+      R2_UDW_END: nop
       IL_0086:  stloc.s    V_7
       IL_0088:  ldloc.s    V_7
-      IL_008a:  brtrue.s   IL_0094
+      IL_008a:  brtrue    IL_0094
 
       IL_008c:  ldnull
       IL_008d:  stloc.s    V_6
@@ -672893,7 +673198,7 @@
       IL_00ea:  ceq
       IL_00ec:  stloc.s    V_7
       IL_00ee:  ldloc.s    V_7
-      IL_00f0:  brtrue.s   IL_00fa
+      IL_00f0:  brtrue    IL_00fa
 
       IL_00f2:  ldnull
       IL_00f3:  stloc.s    V_6
@@ -672911,7 +673216,7 @@
       IL_0109:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.DBObject::UpgradeOpen()
       IL_010e:  nop
       IL_010f:  ldloc.3
-      IL_0110:  ldc.i4.s   18
+      IL_0110:  ldc.i4.s   13
       IL_0112:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LayerTableRecord::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
       IL_0117:  nop
       IL_0118:  ldloc.1
@@ -672952,7 +673257,7 @@
       IL_0166:  ldloc.s    V_8
       IL_0168:  ldc.i4.4
       IL_0169:  ldstr      bytearray (20 00 74 00 68 00 E0 00 6E 00 68 00 20 00 30 00   //  .t.h...n.h. .0.
-                                      2E 00 31 00 38 00 20 00 6D 00 6D 00 20 00 74 00   // ..1.8. .m.m. .t.
+                                      2E 00 31 00 33 00 20 00 6D 00 6D 00 20 00 74 00   // ..1.8. .m.m. .t.
                                       68 00 65 00 6F 00 20 00 79 00 EA 00 75 00 20 00   // h.e.o. .y...u. .
                                       63 00 A7 1E 75 00 20 00 63 00 68 00 75 00 A9 1E   // c...u. .c.h.u...
                                       6E 00 20 00 68 00 F3 00 61 00 2E 00 )             // n. .h...a...
@@ -672960,7 +673265,7 @@
       IL_016f:  ldloc.s    V_8
       IL_0171:  call       string [mscorlib]System.String::Concat(string[])
       IL_0176:  stloc.s    V_6
-      IL_0178:  leave.s    IL_018c
+      IL_0178:  leave     IL_018c
 
     }  // end .try
     finally
@@ -672970,7 +673275,7 @@
       IL_017c:  ceq
       IL_017e:  stloc.s    V_7
       IL_0180:  ldloc.s    V_7
-      IL_0182:  brtrue.s   IL_018b
+      IL_0182:  brtrue    IL_018b
 
       IL_0184:  ldloc.1
       IL_0185:  callvirt   instance void [mscorlib]System.IDisposable::Dispose()
@@ -674461,7 +674766,7 @@
 
     IL_0117:  ldarg.1
     IL_0118:  callvirt   instance valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::get_LineWeight()
-    IL_011d:  ldc.i4.s   18
+    IL_011d:  ldc.i4.s   13
     IL_011f:  ceq
     IL_0121:  stloc.1
     IL_0122:  ldloc.1
@@ -674816,7 +675121,7 @@
     IL_005a:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LinetypeId(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
     IL_005f:  nop
     IL_0060:  ldloc.0
-    IL_0061:  ldc.i4.s   18
+    IL_0061:  ldc.i4.s   13
     IL_0063:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Entity::set_LineWeight(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
     IL_0068:  nop
     IL_0069:  ldloc.0
@@ -674861,11 +675166,11 @@
     IL_00c4:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Dimension::set_Dimltex2(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.ObjectId)
     IL_00c9:  nop
     IL_00ca:  ldloc.1
-    IL_00cb:  ldc.i4.s   18
+    IL_00cb:  ldc.i4.s   13
     IL_00cd:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Dimension::set_Dimlwd(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
     IL_00d2:  nop
     IL_00d3:  ldloc.1
-    IL_00d4:  ldc.i4.s   18
+    IL_00d4:  ldc.i4.s   13
     IL_00d6:  callvirt   instance void [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.Dimension::set_Dimlwe(valuetype [Acdbmgd]Autodesk.AutoCAD.DatabaseServices.LineWeight)
     IL_00db:  nop
     IL_00dc:  nop
@@ -675897,7 +676202,7 @@
         IL_01ba:  ldfld      class Tvxd.Meps.StdLayer012 Tvxd.Meps.StandardsCad012/'<>c__DisplayClass35'::spec
         IL_01bf:  ldfld      string Tvxd.Meps.StdLayer012::name
         IL_01c4:  ldstr      "|TVXD_T_CHUAN_DIEN_1.0+ACI3+WIRE-ACI2+E-DH_013+BLO"
-        + "CK018_096"
+        + "CK013_049"
         IL_01c9:  call       string [mscorlib]System.String::Concat(string,
                                                                     string,
                                                                     string)
@@ -726471,8 +726776,11 @@
       IL_00bc:  ldfld      int32 Tvxd.Meps.WirePreset012::weight
       IL_00c1:  stfld      int32 Tvxd.Meps.WireChoice061::weight
       IL_00c6:  ldloc.3
-      IL_00c7:  ldstr      bytearray (4C 00 49 00 C0 1E 4E 00 )                         // L.I...N.
+      IL_00c7:  ldstr      bytearray (4E 00 C9 00 54 00 20 00 10 01 E8 1E 54 00 )       // N...T. .....T.
       IL_00cc:  stfld      string Tvxd.Meps.WireChoice061::pattern
+      IL_00cd:  ldloc.3
+      IL_00ce:  ldc.r8     50.
+      IL_00cf:  stfld      float64 Tvxd.Meps.WireChoice061::scale
       IL_00d1:  ldloc.3
       IL_00d2:  callvirt   instance void class [mscorlib]System.Collections.Generic.List`1<class Tvxd.Meps.WireChoice061>::Add(!0)
       IL_00d7:  nop
@@ -726659,6 +726967,8 @@
       IL_02b4:  endfinally
     }  // end handler
     IL_02b5:  nop
+    IL_02b5a: ldloc.1
+    IL_02b5b: call       void Tvxd.Meps.HtktWireFix027::NormalizeWireCatalog(object)
     IL_02b6:  ldloc.1
     IL_02b7:  callvirt   instance void Tvxd.Meps.WireCatalog061::Validate()
     IL_02bc:  nop

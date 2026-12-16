@@ -54,7 +54,22 @@ namespace Tvxd.Meps
 
         static void AddButton(FlowLayoutPanel parent, string caption, Action action)
         {
-            var button = new Button { Text = caption, AutoSize = true };
+            var primary = string.Equals(caption, "QUÉT TẦNG", StringComparison.OrdinalIgnoreCase);
+            var button = new Button
+            {
+                Text = caption,
+                AutoSize = true,
+                Height = 30,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = primary ? System.Drawing.Color.FromArgb(13, 148, 136) : System.Drawing.Color.FromArgb(226, 236, 244),
+                ForeColor = primary ? System.Drawing.Color.White : System.Drawing.Color.FromArgb(15, 23, 42),
+                Font = new System.Drawing.Font("Segoe UI", 8.5f, System.Drawing.FontStyle.Bold),
+                Padding = new Padding(10, 0, 10, 0),
+                Margin = new Padding(0, 0, 8, 0),
+                Cursor = Cursors.Hand
+            };
+            button.FlatAppearance.BorderSize = 1;
+            button.FlatAppearance.BorderColor = primary ? System.Drawing.Color.FromArgb(15, 118, 110) : System.Drawing.Color.FromArgb(100, 116, 139);
             button.Click += delegate { action(); };
             parent.Controls.Add(button);
         }

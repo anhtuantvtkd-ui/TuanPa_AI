@@ -407,12 +407,12 @@ class MergeMeps {
                 if (line.Contains("end of method StandardsCad012::NormalizeSide")) insideNormalizeSide = false;
                 if (line.StartsWith(".class ") && line.EndsWith(" Tvxd.Meps.LibraryCad06"))
                     insideLibraryCad = true;
-                if (insideLibraryCad && line.Trim() == "IL_0e8d:  brtrue.s   IL_0eaf") {
+                if (insideLibraryCad && (line.Trim() == "IL_0e8d:  brtrue.s   IL_0eaf" || line.Trim() == "IL_0e8d:  brtrue    IL_0eaf")) {
                     // Standard insertion verifies geometry here and verifies ByLayer
                     // separately after NormalizeSide. The frozen-copy path is unchanged.
                     writer.WriteLine(line);
                     writer.WriteLine("    ldarg.s style");
-                    writer.WriteLine("    brtrue.s IL_0eaf");
+                    writer.WriteLine("    brtrue IL_0eaf");
                     htktStyleHooks++;
                     continue;
                 }
