@@ -4740,15 +4740,22 @@
   (alert msg)
   T)
 
-(defun c:CDS (/ ss i en ent dims blks seq nskip k h pt)
+(defun c:CDS (/ *error* ss i en ent dims blks seq nskip k h pt)
   (vl-load-com)
+  (defun *error* (m)
+    (if (listp seq) (foreach it seq (redraw (car it) 4)))
+    (vl-catch-all-apply 'vla-EndUndoMark (list (vla-get-ActiveDocument (vlax-get-acad-object))))
+    (if (and m (not (wcmatch (strcase m) "*CANCEL*,*QUIT*,*BREAK*")))
+      (princ (strcat "\nCDS loi: " m)))
+    (princ))
   (setq dims nil blks nil nskip 0
-        seq (cds-pick))
+        ss (ssget "_I" '((-4 . "<OR") (0 . "DIMENSION") (0 . "INSERT") (-4 . "OR>")))
+        seq (if ss 'QUET (cds-pick)))
   (cond
     ((eq seq 'QUET)
      (setq seq nil)
-     (prompt "\nQuet chon cac Dim can cong (chon kem Block de thong ke tung doan giua cac block): ")
-     (setq ss (ssget '((-4 . "<OR") (0 . "DIMENSION") (0 . "INSERT") (-4 . "OR>"))))
+     (if (null ss) (prompt "\nQuet chon cac Dim can cong (chon kem Block de thong ke tung doan giua cac block): "))
+     (if (null ss) (setq ss (ssget '((-4 . "<OR") (0 . "DIMENSION") (0 . "INSERT") (-4 . "OR>")))))
      (if ss
        (progn
          (setq i 0)
