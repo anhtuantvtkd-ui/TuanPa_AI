@@ -42,7 +42,8 @@
   "evidence": [
     "Kiem can bang ngoac toan tep: depth 0 (script python, khong co AutoLISP tren cloud)",
     "Chua thu trong AutoCAD: can nguoi dung chay CDS tren ban ve that",
-    "Sau them lam tron: kiem can bang ngoac depth 0"
+    "Sau them lam tron: kiem can bang ngoac depth 0",
+    "ducdq 18/12 thu ban 8608064: TREO MAY. Nghi do vong cho o Excel (COM + DELAY) hoac htmlfile. Bo het COM Excel/htmlfile; chi chep Clipboard bang clip.exe (WScript.Shell Run an, khong cho), nguoi dung Ctrl+V"
   ],
   "review": {
     "reviewer": "Claude subagent doc lap (general-purpose), doc ma",

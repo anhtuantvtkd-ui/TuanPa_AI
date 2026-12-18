@@ -4402,8 +4402,7 @@
 ;;;  - Don vi: ban ve he m (1 don vi = 1 m), khong hoi he so chia.
 ;;;  - Luon dat BANG (chu cao 0.5), chi hoi diem dat. Khong hop thong bao. Khong sua dim.
 ;;;  - EXCEL (cuoi lenh): hoi [Co/Khong]; Co -> chep "=a+b+c" (moi so 1 dim, theo thu tu chon,
-;;;    da lam tron, m; 1 dim thi "=a") vao Clipboard va cho 30 giay: nguoi dung bam sang o Excel nao
-;;;    thi o do nhan cong thuc. Khong ghi duoc thi bam Ctrl+V.
+;;;    da lam tron, m; 1 dim thi "=a") vao Clipboard; sang Excel bam o can ghi roi Ctrl+V.
 ;;; ============================================================
 (defun cds-numstr-p (s / i c ok dg)
   (setq s (vl-string-trim " " s) i 1 ok (/= s "") dg nil)
@@ -4708,96 +4707,20 @@
           rows (cons (list prev (strcat "DIM" (itoa n)) (car pend) (cadr pend)) rows)))
   (reverse rows))
 
-;; Excel dang mo, nhin thay va co workbook (khong mo moi) hoac nil.
-;; Bo qua phien Excel chay an (vd con sot lai tu lenh xuat Excel khac) vi o dang chon khong nam o do.
-(defun cds-excel-app (/ xl vis wb)
-  (setq xl (vl-catch-all-apply 'vlax-get-object (list "Excel.Application")))
-  (cond
-    ((or (null xl) (vl-catch-all-error-p xl)) nil)
-    ((progn
-       (setq vis (vl-catch-all-apply 'vlax-get-property (list xl 'Visible))
-             wb (vl-catch-all-apply 'vlax-get-property (list xl 'ActiveWorkbook)))
-       (or (equal vis :vlax-false) (null wb) (vl-catch-all-error-p wb)))
-     (princ "\nCDS: Excel tim thay dang CHAY AN hoac chua mo file (co the con EXCEL.EXE an trong Task Manager).")
-     (vl-catch-all-apply 'vlax-release-object (list xl))
-     nil)
-    (t xl)))
-
-;; Dua chuoi vao Clipboard Windows (du phong khi khong ghi thang vao Excel duoc).
-(defun cds-clipboard (s / html r)
-  (setq html (vl-catch-all-apply 'vlax-create-object (list "htmlfile")))
-  (if (and html (not (vl-catch-all-error-p html)))
+;; Dua chuoi vao Clipboard Windows bang clip.exe (chay an qua WScript.Shell, khong cho).
+;; Khong dung COM Excel/htmlfile: ban truoc cho o Excel bang vong lap COM lam treo AutoCAD.
+(defun cds-clipboard (s / sh r)
+  (setq sh (vl-catch-all-apply 'vlax-create-object (list "WScript.Shell")))
+  (if (and sh (not (vl-catch-all-error-p sh)))
     (progn
-      (setq r (vl-catch-all-apply
-                '(lambda ()
-                   (vlax-invoke (vlax-get (vlax-get html 'ParentWindow) 'ClipboardData)
-                                'SetData "Text" s))))
-      (vlax-release-object html)
+      (setq r (vl-catch-all-apply 'vlax-invoke
+                (list sh 'Run (strcat "cmd.exe /c echo " s "|clip") 0 :vlax-false)))
+      (vlax-release-object sh)
       (not (vl-catch-all-error-p r)))))
 
-;; Ghi cong thuc "=a+b+c" (tung dim theo thu tu, da lam tron, don vi m) vao o Excel dang chon.
-;; Thu lan luot: Formula (cu phap US), FormulaLocal (doi dau thap phan theo may), Value; moi cach thu
-;; lai 3 lan (Excel co the tu choi lenh COM khi dang ban). Khong duoc thi dua cong thuc vao Clipboard.
-(defun cds-excel-write (xl vals / cell f floc dsep r err adr n done)
-  (setq f "")
-  (foreach v vals
-    (setq f (strcat f (if (= f "") "=" "+") (rtos v 2 (cds-ndec)))))
-  (setq cell (vl-catch-all-apply 'vlax-get-property (list xl 'ActiveCell)))
-  (if (or (null cell) (vl-catch-all-error-p cell))
-    (setq err (if (vl-catch-all-error-p cell)
-                (vl-catch-all-error-message cell)
-                "Excel chua co o nao dang chon (chua mo workbook?)"))
-    (progn
-      (setq dsep (vl-catch-all-apply 'vlax-get-property (list xl 'DecimalSeparator)))
-      (setq floc (if (and (= (type dsep) 'STR) (= dsep ","))
-                   (vl-string-translate "." "," f)
-                   f))
-      (foreach m (list (list 'Formula f) (list 'FormulaLocal floc) (list 'Value f))
-        (setq n 0)
-        (while (and (not done) (< n 3))
-          (setq r (vl-catch-all-apply 'vlax-put-property (list cell (car m) (cadr m))))
-          (if (vl-catch-all-error-p r)
-            (progn
-              (setq err (strcat (vl-princ-to-string (car m)) ": " (vl-catch-all-error-message r))
-                    n (1+ n))
-              (if (< n 3) (cds-delay 300)))
-            (setq done T))))
-      (if done
-        (progn
-          (setq adr (vl-catch-all-apply 'vlax-get-property (list cell 'Address)))
-          (princ (strcat "\nCDS: da ghi " f " vao o Excel "
-                         (if (= (type adr) 'STR) (vl-list->string (vl-remove 36 (vl-string->list adr))) "dang chon")
-                         ".")))
-        (progn
-          (setq adr (vl-catch-all-apply
-                      '(lambda () (vlax-get-property (vlax-get-property cell 'Worksheet) 'ProtectContents))))
-          (if (equal adr :vlax-true) (setq err (strcat err " (sheet dang khoa Protect)")))))
-      (vl-catch-all-apply 'vlax-release-object (list cell))))
-  (if (not done)
-    (progn
-      (princ (strcat "\nCDS: khong ghi duoc vao Excel. Loi: " (if err err "?")))
-      (if (cds-clipboard f)
-        (princ (strcat "\nCDS: da chep " f " vao Clipboard, sang Excel bam Ctrl+V vao o can ghi."))
-        (princ (strcat "\nCDS: cong thuc: " f))))))
-
-;; Khoa nhan dien o Excel dang chon: "Book|Sheet|$A$1", nil neu loi (Excel dang ban).
-(defun cds-excel-cellkey (xl / r)
-  (setq r (vl-catch-all-apply
-            '(lambda (/ c ws k)
-               (setq c (vlax-get-property xl 'ActiveCell)
-                     ws (vlax-get-property c 'Worksheet))
-               (setq k (strcat (vlax-get-property (vlax-get-property ws 'Parent) 'Name) "|"
-                               (vlax-get-property ws 'Name) "|"
-                               (vlax-get-property c 'Address)))
-               (vlax-release-object c)
-               k)))
-  (if (vl-catch-all-error-p r) nil r))
-
-(defun cds-delay (ms) (vl-cmdf "_.DELAY" ms))
-
-;; Cuoi lenh: hoi co ghi Excel khong. Co -> chep cong thuc vao Clipboard, roi cho toi 30 giay
-;; de nguoi dung bam sang o Excel; o vua bam nhan cong thuc. Khong nhan ra thi bam Ctrl+V.
-(defun cds-excel-after (vals / f k xl key0 key n)
+;; Cuoi lenh: hoi co ghi Excel khong. Co -> chep cong thuc "=a+b+c" vao Clipboard;
+;; nguoi dung bam sang o Excel can ghi va bam Ctrl+V.
+(defun cds-excel-after (vals / f k)
   (setq f "")
   (foreach v vals
     (setq f (strcat f (if (= f "") "=" "+") (rtos v 2 (cds-ndec)))))
@@ -4806,29 +4729,9 @@
   (setq k (getkword (strcat "\nGhi " f " vao Excel? [Co/Khong] <" *CDS-Excel* ">: ")))
   (if k (setq *CDS-Excel* k))
   (if (= *CDS-Excel* "Co")
-    (progn
-      (cds-clipboard f)
-      (setq xl (cds-excel-app))
-      (if (null xl)
-        (princ (strcat "\nCDS: da chep " f " vao Clipboard, sang Excel bam Ctrl+V vao o can ghi."))
-        (progn
-          (setq *CDS-CE* (getvar "CMDECHO"))
-          (setvar "CMDECHO" 0)
-          ;; O goc: thu doc vai lan (Excel co the dang ban).
-          (setq n 0)
-          (while (and (null (setq key0 (cds-excel-cellkey xl))) (< n 10))
-            (cds-delay 100) (setq n (1+ n)))
-          (princ "\nCDS: BAM SANG MOT O EXCEL KHAC O DANG CHON (cho 30 giay)...")
-          (setq key key0 n 0)
-          (while (and (or (null key) (= key key0)) (< n 120))
-            (cds-delay 250)
-            (setq key (cds-excel-cellkey xl) n (1+ n)))
-          (if (and key (/= key key0))
-            (cds-excel-write xl vals)
-            (princ (strcat "\nCDS: khong thay bam o Excel moi. Da chep " f " vao Clipboard, bam Ctrl+V vao o can ghi.")))
-          (setvar "CMDECHO" *CDS-CE*)
-          (setq *CDS-CE* nil)
-          (vl-catch-all-apply 'vlax-release-object (list xl)))))))
+    (if (cds-clipboard f)
+      (princ (strcat "\nCDS: da chep " f " -> sang Excel BAM O CAN GHI roi bam Ctrl+V."))
+      (princ (strcat "\nCDS: khong chep duoc vao Clipboard, cong thuc: " f)))))
 
 ;; Phan loai + in ket qua; pt = diem dat bang hoac nil. Tra ve T neu xong.
 ;; seq = danh sach bam theo thu tu (uu tien); blks = block khi quet vung.
@@ -4869,7 +4772,6 @@
   (vl-load-com)
   (defun *error* (m)
     (if (listp seq) (foreach it seq (redraw (car it) 4)))
-    (if *CDS-CE* (progn (setvar "CMDECHO" *CDS-CE*) (setq *CDS-CE* nil)))
     (vl-catch-all-apply 'vla-EndUndoMark (list (vla-get-ActiveDocument (vlax-get-acad-object))))
     (if (and m (not (wcmatch (strcase m) "*CANCEL*,*QUIT*,*BREAK*")))
       (princ (strcat "\nCDS loi: " m)))
@@ -4910,7 +4812,7 @@
       (vla-StartUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))
       (cds-run dims blks seq *CDS-Chia* h pt nskip)
       (if (listp seq) (foreach it seq (redraw (car it) 4)))
-      ;; Cuoi lenh moi hoi Excel (trong cung undo mark de U khong phai lui qua cac lenh DELAY).
+      ;; Cuoi lenh moi hoi Excel.
       (cds-excel-after (mapcar '(lambda (e) (/ (cds-value (entget e)) *CDS-Chia*)) dims))
       (vla-EndUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))))
   (if (listp seq)
