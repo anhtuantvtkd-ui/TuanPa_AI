@@ -4712,25 +4712,62 @@
   (setq xl (vl-catch-all-apply 'vlax-get-object (list "Excel.Application")))
   (if (vl-catch-all-error-p xl) nil xl))
 
+;; Dua chuoi vao Clipboard Windows (du phong khi khong ghi thang vao Excel duoc).
+(defun cds-clipboard (s / html r)
+  (setq html (vl-catch-all-apply 'vlax-create-object (list "htmlfile")))
+  (if (and html (not (vl-catch-all-error-p html)))
+    (progn
+      (setq r (vl-catch-all-apply
+                '(lambda ()
+                   (vlax-invoke (vlax-get (vlax-get html 'ParentWindow) 'ClipboardData)
+                                'SetData "Text" s))))
+      (vlax-release-object html)
+      (not (vl-catch-all-error-p r)))))
+
 ;; Ghi cong thuc "=a+b+c" (tung dim theo thu tu, da lam tron, don vi m) vao o Excel dang chon.
-(defun cds-excel-write (xl vals / cell f r adr)
+;; Thu lan luot: Formula (cu phap US), FormulaLocal (doi dau thap phan theo may), Value; moi cach thu
+;; lai 3 lan (Excel co the tu choi lenh COM khi dang ban). Khong duoc thi dua cong thuc vao Clipboard.
+(defun cds-excel-write (xl vals / cell f floc dsep r err adr n done)
+  (setq f "")
+  (foreach v vals
+    (setq f (strcat f (if (= f "") "=" "+") (rtos v 2 (cds-ndec)))))
   (setq cell (vl-catch-all-apply 'vlax-get-property (list xl 'ActiveCell)))
-  (cond
-    ((or (null cell) (vl-catch-all-error-p cell))
-     (princ "\nCDS: Excel chua co o nao dang chon (chua mo workbook?)."))
-    (t
-     (setq f "")
-     (foreach v vals
-       (setq f (strcat f (if (= f "") "=" "+") (rtos v 2 (cds-ndec)))))
-     (setq r (vl-catch-all-apply 'vlax-put-property (list cell 'Formula f)))
-     (if (vl-catch-all-error-p r)
-       (princ "\nCDS: khong ghi duoc vao Excel (o dang o che do sua? bam Enter/Esc ben Excel roi chay lai).")
-       (progn
-         (setq adr (vl-catch-all-apply 'vlax-get-property (list cell 'Address)))
-         (princ (strcat "\nCDS: da ghi " f " vao o Excel "
-                        (if (= (type adr) 'STR) (vl-list->string (vl-remove 36 (vl-string->list adr))) "dang chon")
-                        "."))))
-     (vl-catch-all-apply 'vlax-release-object (list cell)))))
+  (if (or (null cell) (vl-catch-all-error-p cell))
+    (setq err (if (vl-catch-all-error-p cell)
+                (vl-catch-all-error-message cell)
+                "Excel chua co o nao dang chon (chua mo workbook?)"))
+    (progn
+      (setq dsep (vl-catch-all-apply 'vlax-get-property (list xl 'DecimalSeparator)))
+      (setq floc (if (and (= (type dsep) 'STR) (= dsep ","))
+                   (vl-string-translate "." "," f)
+                   f))
+      (foreach m (list (list 'Formula f) (list 'FormulaLocal floc) (list 'Value f))
+        (setq n 0)
+        (while (and (not done) (< n 3))
+          (setq r (vl-catch-all-apply 'vlax-put-property (list cell (car m) (cadr m))))
+          (if (vl-catch-all-error-p r)
+            (progn
+              (setq err (strcat (vl-princ-to-string (car m)) ": " (vl-catch-all-error-message r))
+                    n (1+ n))
+              (if (< n 3) (vl-cmdf "_.DELAY" 300)))
+            (setq done T))))
+      (if done
+        (progn
+          (setq adr (vl-catch-all-apply 'vlax-get-property (list cell 'Address)))
+          (princ (strcat "\nCDS: da ghi " f " vao o Excel "
+                         (if (= (type adr) 'STR) (vl-list->string (vl-remove 36 (vl-string->list adr))) "dang chon")
+                         ".")))
+        (progn
+          (setq adr (vl-catch-all-apply
+                      '(lambda () (vlax-get-property (vlax-get-property cell 'Worksheet) 'ProtectContents))))
+          (if (equal adr :vlax-true) (setq err (strcat err " (sheet dang khoa Protect)")))))
+      (vl-catch-all-apply 'vlax-release-object (list cell))))
+  (if (not done)
+    (progn
+      (princ (strcat "\nCDS: khong ghi duoc vao Excel. Loi: " (if err err "?")))
+      (if (cds-clipboard f)
+        (princ (strcat "\nCDS: da chep " f " vao Clipboard, sang Excel bam Ctrl+V vao o can ghi."))
+        (princ (strcat "\nCDS: cong thuc: " f))))))
 
 ;; Phan loai + in ket qua; pt = diem dat bang hoac nil. Tra ve T neu xong.
 ;; seq = danh sach bam theo thu tu (uu tien); blks = block khi quet vung.
