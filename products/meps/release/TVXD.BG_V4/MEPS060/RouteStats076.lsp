@@ -4400,7 +4400,7 @@
 ;;;    2 block gan 2 dau dim nhat -> bang liet ke TUNG DOAN: Tu block - Den block - chieu dai.
 ;;;    Ten block = thuoc tinh TEN_COT/TENCOT/NAME/TEN neu co, khong thi ten block (EffectiveName).
 ;;;  - Don vi: ban ve he m (1 don vi = 1 m), khong hoi he so chia.
-;;;  - Luon dat BANG (chu cao 0.5), chi hoi diem dat. Khong hop thong bao. Khong sua dim.
+;;;  - Khong ve bang, khong hop thong bao: ket qua in o dong lenh + chep Excel. Khong sua dim.
 ;;;  - EXCEL (cuoi lenh): hoi [Co/Khong]; Co -> chep "=a+b+c" (moi so 1 dim, theo thu tu chon,
 ;;;    da lam tron, m; 1 dim thi "=a") vao Clipboard; sang Excel bam o can ghi roi Ctrl+V.
 ;;; ============================================================
@@ -4817,10 +4817,8 @@
       ;; He m (ducdq 18/12): khong hoi he so chia, luon 1 (khong dua theo INSUNITS vi mau
       ;; ban ve hay de INSUNITS = mm du ve theo m).
       (setq *CDS-Chia* 1.0)
-      ;; Luon dat bang, chu cao 0.5.
+      ;; Khong ve bang (ducdq 18/12: bo khau dat bang); ket qua in o dong lenh va chep Excel.
       (setq h 0.5 pt nil)
-      (while (null pt)
-        (setq pt (getpoint "\nClick diem dat BANG thong ke: ")))
       (vla-StartUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))
       (cds-run dims blks seq *CDS-Chia* h pt nskip)
       (if (listp seq) (foreach it seq (redraw (car it) 4)))
