@@ -4393,7 +4393,10 @@
 ;;;    va LAM TRON DUNG NHU SO HIEN TREN DIM (DIMRND roi DIMDEC) truoc khi cong.
 ;;;  - TEN dim: tim "DSTA nn" trong text dim (gom tien to/hau to), neu khong co thi trong ten LAYER;
 ;;;    neu van khong co thi lay text ghi de, cuoi cung la ten layer.
-;;;  - CHON KEM BLOCK (TASK-0056): neu trong vung chon co Block thi moi dim duoc gan voi
+;;;  - MAC DINH (TASK-0056): BAM TUNG Block/Dim THEO THU TU TUYEN -> bang ghi dung thu tu bam:
+;;;    moi dim 1 dong, TU = block/diem truoc, DEN = block bam ngay sau; neu sau dim la dim khac
+;;;    (chua toi block) thi diem noi ghi DIM1, DIM2... tang dan.
+;;;  - Go Q (Quet) o lan bam dau = quet vung nhu cu. Neu trong vung quet co Block thi moi dim duoc gan voi
 ;;;    2 block gan 2 dau dim nhat -> bang liet ke TUNG DOAN: Tu block - Den block - chieu dai.
 ;;;    Ten block = thuoc tinh TEN_COT/TENCOT/NAME/TEN neu co, khong thi ten block (EffectiveName).
 ;;;  - Don vi: dim do bang don vi ve; "he so chia ra met" mac dinh 1 (ve theo m), 1000 neu ve theo mm.
@@ -4645,8 +4648,66 @@
 
 (defun cds-ndec () (if (numberp *CDS-NDec*) *CDS-NDec* 2))
 
+;; Chon TUNG doi tuong theo thu tu bam (Block hoac Dim thang/aligned).
+;; Tra ve list ((ename B|D) ...) theo thu tu bam, nil neu khong chon gi, 'QUET neu chon kieu quet vung.
+(defun cds-pick (/ seq res en ent typ done)
+  (while (not done)
+    (setvar "ERRNO" 0)
+    (initget "Quet")
+    (setq res (entsel (if seq
+                        "\nBam tiep Block/Dim theo thu tu (Enter = xong): "
+                        "\nBam Block/Dim theo thu tu tuyen [Quet = quet vung nhu cu] <xong>: ")))
+    (cond
+      ((equal res "Quet") (if seq (princ "\nDang chon theo thu tu, bam Enter de ket thuc.") (setq seq 'QUET done T)))
+      ((null res)
+       (if (= (getvar "ERRNO") 7)
+         (princ "\nKhong trung doi tuong nao, bam lai.")
+         (setq done T)))
+      (t
+       (setq en (car res) ent (entget en) typ (cdr (assoc 0 ent)))
+       (cond
+         ((assoc en seq) (princ "\nDoi tuong nay da chon roi."))
+         ((= typ "INSERT")
+          (setq seq (cons (list en 'B) seq))
+          (redraw en 3)
+          (princ (strcat "\n  Block: " (cds-blkname en))))
+         ((and (= typ "DIMENSION") (cds-linear-p ent))
+          (setq seq (cons (list en 'D) seq))
+          (redraw en 3)
+          (princ (strcat "\n  Dim thu " (itoa (length (vl-remove-if-not '(lambda (x) (eq (cadr x) 'D)) seq))))))
+         (t (princ "\nChi bam Block hoac Dim thang/aligned."))))))
+  (if (eq seq 'QUET) seq (reverse seq)))
+
+;; Doan theo thu tu bam: moi dim mot dong (tu den chieu-dai-m ten-dim).
+;; TU = block/diem truoc; DEN = block bam ngay sau dim, neu sau dim la dim khac (hoac het)
+;; thi diem noi dat ten DIM1, DIM2... tang dan.
+(defun cds-chain (seq chia / prev pend n rows lbl ent)
+  (setq n 0)
+  (foreach it seq
+    (if (eq (cadr it) 'B)
+      (progn
+        (setq lbl (cds-blkname (car it)))
+        (if pend
+          (setq rows (cons (list prev lbl (car pend) (cadr pend)) rows) pend nil))
+        (setq prev lbl))
+      (progn
+        (setq ent (entget (car it)))
+        (if pend
+          (setq n (1+ n)
+                lbl (strcat "DIM" (itoa n))
+                rows (cons (list prev lbl (car pend) (cadr pend)) rows)
+                prev lbl))
+        (if (null prev)
+          (setq n (1+ n) prev (strcat "DIM" (itoa n))))
+        (setq pend (list (/ (cds-value ent) chia) (cds-name-of ent))))))
+  (if pend
+    (setq n (1+ n)
+          rows (cons (list prev (strcat "DIM" (itoa n)) (car pend) (cadr pend)) rows)))
+  (reverse rows))
+
 ;; Phan loai + in ket qua; pt = diem dat bang hoac nil. Tra ve T neu xong.
-(defun cds-run (dims blks chia h pt nskip / res all groups segs msg tbl k)
+;; seq = danh sach bam theo thu tu (uu tien); blks = block khi quet vung.
+(defun cds-run (dims blks seq chia h pt nskip / res all groups segs msg tbl k)
   (cds-set-ndec dims chia)
   (setq res (cds-collect dims chia)
         all (car res) groups (cadr res)
@@ -4654,9 +4715,9 @@
   (if (> nskip 0)
     (setq msg (strcat msg "\n(Bo qua " (itoa nskip) " dim khong phai dim thang/aligned)")))
   (princ (strcat "\nCDS: " msg))
-  (if blks
+  (if (or seq blks)
     (progn
-      (setq segs (cds-segments dims blks chia) k 0)
+      (setq segs (if seq (cds-chain seq chia) (cds-segments dims blks chia)) k 0)
       (foreach s segs
         (princ (strcat "\n   " (nth 0 s) " - " (nth 1 s) " : " (rtos (nth 2 s) 2 (cds-ndec)) " m  [" (nth 3 s) "]"))
         (setq k (1+ k))
@@ -4670,7 +4731,7 @@
       (setq msg (strcat msg "\n" (car g) " : " (rtos (cadr g) 2 (cds-ndec)) " m"))))
   (if pt
     (progn
-      (setq tbl (if blks
+      (setq tbl (if (or seq blks)
                   (vl-catch-all-apply 'cds-segtable (list segs all pt h))
                   (vl-catch-all-apply 'cds-table (list groups all (length dims) pt h))))
       (if (vl-catch-all-error-p tbl)
@@ -4679,23 +4740,29 @@
   (alert msg)
   T)
 
-(defun c:CDS (/ ss i en ent dims blks nskip k h pt)
+(defun c:CDS (/ ss i en ent dims blks seq nskip k h pt)
   (vl-load-com)
-  (prompt "\nChon cac Dim can cong (chon kem Block de thong ke tung doan giua cac block): ")
-  (setq ss (ssget '((-4 . "<OR") (0 . "DIMENSION") (0 . "INSERT") (-4 . "OR>")))
-        dims nil blks nil nskip 0)
-  (if ss
-    (progn
-      (setq i 0)
-      (while (< i (sslength ss))
-        (setq en (ssname ss i) ent (entget en))
-        (cond
-          ((= (cdr (assoc 0 ent)) "INSERT")
-           (setq blks (cons (list (cds-blkname en) (trans (cdr (assoc 10 ent)) en 0)) blks)))
-          ((cds-linear-p ent) (setq dims (cons en dims)))
-          (t (setq nskip (1+ nskip))))
-        (setq i (1+ i)))
-      (setq dims (reverse dims))))
+  (setq dims nil blks nil nskip 0
+        seq (cds-pick))
+  (cond
+    ((eq seq 'QUET)
+     (setq seq nil)
+     (prompt "\nQuet chon cac Dim can cong (chon kem Block de thong ke tung doan giua cac block): ")
+     (setq ss (ssget '((-4 . "<OR") (0 . "DIMENSION") (0 . "INSERT") (-4 . "OR>"))))
+     (if ss
+       (progn
+         (setq i 0)
+         (while (< i (sslength ss))
+           (setq en (ssname ss i) ent (entget en))
+           (cond
+             ((= (cdr (assoc 0 ent)) "INSERT")
+              (setq blks (cons (list (cds-blkname en) (trans (cdr (assoc 10 ent)) en 0)) blks)))
+             ((cds-linear-p ent) (setq dims (cons en dims)))
+             (t (setq nskip (1+ nskip))))
+           (setq i (1+ i)))
+         (setq dims (reverse dims)))))
+    (seq
+     (setq dims (mapcar 'car (vl-remove-if-not '(lambda (x) (eq (cadr x) 'D)) seq)))))
   (if (null dims)
     (princ "\nCDS: chua chon Dim thang/aligned nao.")
     (progn
@@ -4713,8 +4780,10 @@
           (setq k (getreal (strcat "\nChieu cao chu trong bang <" (rtos h 2 2) ">: ")))
           (if k (setq h k))))
       (vla-StartUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))
-      (cds-run dims blks *CDS-Chia* h pt nskip)
+      (cds-run dims blks seq *CDS-Chia* h pt nskip)
       (vla-EndUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))))
+  (if (listp seq)
+    (foreach it seq (redraw (car it) 4)))
   (princ))
 ;; ==============================================================
 ;; T-KLHD: THONG KE KHOI LUONG HO DAN (BKL_CAP)
