@@ -4387,9 +4387,14 @@
 
 ;;; ============================================================
 ;;; CDS - CONG DIM: chon cac Dimension, cong tong va thong ke theo TEN tren dim.
-;;;  - Gia tri dim: so ghi de (text chi la so) -> lay so do; con lai -> gia tri do that (DXF 42).
+;;;  - Chi tinh dim thang (Rotated) va dim aligned; dim goc/ban kinh/toa do bi bo qua va bao ra.
+;;;  - Gia tri dim: so ghi de (vd "25", "25m", "L=25") -> lay so do;
+;;;    con lai -> gia tri do that (DXF 42) nhan DIMLFAC (dimstyle hoac override tren dim).
 ;;;  - TEN dim: tim "DSTA nn" trong text dim (gom tien to/hau to), neu khong co thi trong ten LAYER;
 ;;;    neu van khong co thi lay text ghi de, cuoi cung la ten layer.
+;;;  - CHON KEM BLOCK (TASK-0056): neu trong vung chon co Block thi moi dim duoc gan voi
+;;;    2 block gan 2 dau dim nhat -> bang liet ke TUNG DOAN: Tu block - Den block - chieu dai.
+;;;    Ten block = thuoc tinh TEN_COT/TENCOT/NAME/TEN neu co, khong thi ten block (EffectiveName).
 ;;;  - Don vi: dim do bang don vi ve; "he so chia ra met" mac dinh 1 (ve theo m), 1000 neu ve theo mm.
 ;;;  - Xong in ket qua + hoi diem dat BANG (Enter = khong ve bang). Khong sua dim.
 ;;; ============================================================
@@ -4405,6 +4410,15 @@
 
 (defun cds-str2num (s)
   (atof (vl-string-translate "," "." (vl-string-trim " " s))))
+
+;; So ghi de tren dim -> so, hoac nil neu khong phai so. Nhan "25", "25m", "L=25", "L = 25 m".
+(defun cds-numtext (s / p)
+  (setq s (vl-string-trim " " s))
+  (if (setq p (vl-string-search "=" s))
+    (setq s (vl-string-trim " " (substr s (+ p 2)))))
+  (if (and (> (strlen s) 1) (member (substr s (strlen s) 1) '("m" "M")))
+    (setq s (vl-string-trim " " (substr s 1 (1- (strlen s))))))
+  (if (cds-numstr-p s) (cds-str2num s)))
 
 (defun cds-sortkey (s / i c out run)
   (setq i 1 out "" run "")
@@ -4438,45 +4452,122 @@
        (strcase lay)
        (strcase nm)))))
 
-;; Tinh nhom: tra ve (list tong-dim danh-sach-nhom) ; nhom = (ten tong-m so-dim), da sap xep
 ;; Tien to/hau to (DIMPOST cua dimstyle, "<>" = vi tri so do) lay tu bang DIMSTYLE, khong can ActiveX.
 (defun cds-dimpost (ent / sty rec p)
   (setq sty (cdr (assoc 3 ent)) rec (if sty (tblsearch "DIMSTYLE" sty)) p (if rec (cdr (assoc 3 rec))))
   (if p p ""))
 
-(defun cds-collect (ss chia / i n ent txt1 full lay v nm cell groups all)
-  (setq i 0 n (sslength ss) groups nil all 0.0)
-  (while (< i n)
-    (setq ent (entget (ssname ss i))
-          txt1 (cdr (assoc 1 ent))
-          lay (cdr (assoc 8 ent)))
-    (if (null txt1) (setq txt1 ""))
-    (setq v (cond
-              ((or (= txt1 "") (vl-string-search "<>" txt1)) (cdr (assoc 42 ent)))
-              ((cds-numstr-p txt1) (cds-str2num txt1))
-              (t (cdr (assoc 42 ent)))))
-    (if (null v) (setq v 0.0))
-    (setq v (/ v chia))
-    (setq full (strcat (cds-dimpost ent) " " txt1)
-          nm (cds-dimname full lay)
+;; He so ty le do DIMLFAC: override tren dim (xdata ACAD DSTYLE, ma 144) uu tien hon dimstyle.
+(defun cds-dimlfac (ent / sty rec f lst)
+  (setq sty (cdr (assoc 3 ent))
+        rec (if sty (tblsearch "DIMSTYLE" sty))
+        f (if (and rec (assoc 144 rec)) (cdr (assoc 144 rec)) 1.0)
+        lst (cdr (assoc "ACAD" (cdr (assoc -3 (entget (cdr (assoc -1 ent)) '("ACAD")))))))
+  (while lst
+    (if (and (equal (car lst) '(1070 . 144)) (cadr lst) (numberp (cdr (cadr lst))))
+      (setq f (cdr (cadr lst)) lst nil)
+      (setq lst (cdr lst))))
+  (if (or (null f) (equal f 0.0 1e-12)) 1.0 (abs f)))
+
+;; Chi nhan dim thang (70 & 7 = 0) va dim aligned (70 & 7 = 1).
+(defun cds-linear-p (ent)
+  (member (logand (cond ((cdr (assoc 70 ent))) (0)) 7) '(0 1)))
+
+;; Gia tri 1 dim theo don vi ve (chua chia he so).
+(defun cds-value (ent / txt1 v)
+  (setq txt1 (cdr (assoc 1 ent)))
+  (if (null txt1) (setq txt1 ""))
+  (if (and (/= txt1 "") (not (vl-string-search "<>" txt1)))
+    (setq v (cds-numtext txt1)))
+  (if v
+    v
+    (* (cond ((cdr (assoc 42 ent))) (0.0)) (cds-dimlfac ent))))
+
+(defun cds-name-of (ent / txt1)
+  (setq txt1 (cond ((cdr (assoc 1 ent))) ("")))
+  (cds-dimname (strcat (cds-dimpost ent) " " txt1) (cdr (assoc 8 ent))))
+
+;; Tinh nhom: tra ve (list tong-dim danh-sach-nhom) ; nhom = (ten tong-m so-dim), da sap xep
+(defun cds-collect (dims chia / ent v nm cell groups all)
+  (setq groups nil all 0.0)
+  (foreach e dims
+    (setq ent (entget e)
+          v (/ (cds-value ent) chia)
+          nm (cds-name-of ent)
           cell (assoc nm groups))
     (if cell
       (setq groups (subst (list nm (+ (cadr cell) v) (1+ (caddr cell))) cell groups))
       (setq groups (cons (list nm v 1) groups)))
-    (setq all (+ all v) i (1+ i)))
+    (setq all (+ all v)))
   (list all
         (vl-sort groups '(lambda (a b) (< (cds-sortkey (car a)) (cds-sortkey (car b)))))))
-(defun cds-table (ss groups all n pt h / doc blk tbl r cnt)
-  (setq doc (vla-get-Document (vlax-ename->vla-object (ssname ss 0)))
-        blk (vla-get-Block (vla-get-ActiveLayout doc))
-        tbl (vla-AddTable blk (vlax-3d-point pt) (+ 3 (length groups)) 4 (* 2.2 h) (* 6.0 h)))
+
+;; Ten hien thi cua block: thuoc tinh TEN_COT/TENCOT/NAME/TEN, khong co thi ten block.
+(defun cds-blkname (en / obj nm atts)
+  (setq obj (vlax-ename->vla-object en) nm "")
+  (if (= (vla-get-HasAttributes obj) :vlax-true)
+    (progn
+      (setq atts (vl-catch-all-apply 'vlax-invoke (list obj 'GetAttributes)))
+      (if (not (vl-catch-all-error-p atts))
+        (foreach att atts
+          (if (and (= nm "")
+                   (member (strcase (vla-get-TagString att)) '("TEN_COT" "TENCOT" "NAME" "TEN")))
+            (setq nm (vl-string-trim " " (vla-get-TextString att))))))))
+  (if (= nm "")
+    (setq nm (vl-catch-all-apply 'vla-get-EffectiveName (list obj))))
+  (if (or (vl-catch-all-error-p nm) (null nm) (= nm ""))
+    (cdr (assoc 2 (entget en)))
+    nm))
+
+(defun cds-d2 (a b)
+  (distance (list (car a) (cadr a)) (list (car b) (cadr b))))
+
+;; Block gan diem p nhat: (ten khoang-cach) ; blks = list (ten diem-chen).
+(defun cds-nearblk (p blks / best bd d)
+  (foreach b blks
+    (setq d (cds-d2 p (cadr b)))
+    (if (or (null bd) (< d bd)) (setq bd d best b)))
+  (list (car best) bd))
+
+;; Tung doan: (list (tu den chieu-dai-m ten-dim) ...), sap xep theo Tu roi Den.
+;; Dau dim xa block gan nhat hon 1/2 chieu dai dim -> ghi "?" (khong ro block).
+(defun cds-segments (dims blks chia / ent v p1 p2 a b tol na nb tmp out)
+  (foreach e dims
+    (setq ent (entget e)
+          v (/ (cds-value ent) chia)
+          p1 (cdr (assoc 13 ent))
+          p2 (cdr (assoc 14 ent))
+          tol (max (* 0.5 (cds-d2 p1 p2)) 1e-6)
+          a (cds-nearblk p1 blks)
+          b (cds-nearblk p2 blks)
+          na (if (<= (cadr a) tol) (car a) "?")
+          nb (if (<= (cadr b) tol) (car b) "?"))
+    (if (> (cds-sortkey (strcase na)) (cds-sortkey (strcase nb)))
+      (setq tmp na na nb nb tmp))
+    (setq out (cons (list na nb v (cds-name-of ent)) out)))
+  (vl-sort out
+           '(lambda (x y)
+              (if (= (strcase (car x)) (strcase (car y)))
+                (< (cds-sortkey (strcase (cadr x))) (cds-sortkey (strcase (cadr y))))
+                (< (cds-sortkey (strcase (car x))) (cds-sortkey (strcase (car y))))))))
+
+(defun cds-newtable (nrow ncol pt h / doc blk tbl)
+  (setq doc (vla-get-ActiveDocument (vlax-get-acad-object))
+        blk (if (= (getvar "CVPORT") 1)
+              (vla-get-PaperSpace doc)
+              (vla-get-ModelSpace doc))
+        tbl (vla-AddTable blk (vlax-3d-point pt) nrow ncol (* 2.2 h) (* 6.0 h)))
   (if (and (boundp '*TK-TextStyle*) *TK-TextStyle*)
     (vl-catch-all-apply 'vla-SetTextStyle (list tbl 7 *TK-TextStyle*)))
+  (vla-SetTextHeight tbl 63 h)
+  tbl)
+
+(defun cds-table (groups all n pt h / tbl r cnt)
+  (setq tbl (cds-newtable (+ 3 (length groups)) 4 pt h))
   (vla-SetColumnWidth tbl 0 (* 3.0 h))
   (vla-SetColumnWidth tbl 1 (* 12.0 h))
   (vla-SetColumnWidth tbl 2 (* 5.0 h))
   (vla-SetColumnWidth tbl 3 (* 8.0 h))
-  (vla-SetTextHeight tbl 63 h)
   (vla-SetText tbl 0 0 "BANG THONG KE CHIEU DAI DIM")
   (vla-SetText tbl 1 0 "STT")
   (vla-SetText tbl 1 1 "TEN (THEO DIM)")
@@ -4495,36 +4586,91 @@
   (vla-SetText tbl r 3 (rtos all 2 2))
   tbl)
 
-;; Phan loi + in ket qua; pt = diem dat bang hoac nil. Tra ve T neu xong.
-(defun cds-run (ss chia h pt / res all groups msg tbl)
-  (setq res (cds-collect ss chia)
+;; Bang tung doan giua cac block: STT | TU BLOCK | DEN BLOCK | TEN (THEO DIM) | CHIEU DAI (m)
+(defun cds-segtable (segs all pt h / tbl r cnt)
+  (setq tbl (cds-newtable (+ 3 (length segs)) 5 pt h))
+  (vla-SetColumnWidth tbl 0 (* 3.0 h))
+  (vla-SetColumnWidth tbl 1 (* 8.0 h))
+  (vla-SetColumnWidth tbl 2 (* 8.0 h))
+  (vla-SetColumnWidth tbl 3 (* 10.0 h))
+  (vla-SetColumnWidth tbl 4 (* 8.0 h))
+  (vla-SetText tbl 0 0 "BANG THONG KE CHIEU DAI TUNG DOAN GIUA CAC BLOCK")
+  (vla-SetText tbl 1 0 "STT")
+  (vla-SetText tbl 1 1 "TU BLOCK")
+  (vla-SetText tbl 1 2 "DEN BLOCK")
+  (vla-SetText tbl 1 3 "TEN (THEO DIM)")
+  (vla-SetText tbl 1 4 "CHIEU DAI (m)")
+  (setq r 2 cnt 1)
+  (foreach s segs
+    (vla-SetText tbl r 0 (itoa cnt))
+    (vla-SetText tbl r 1 (nth 0 s))
+    (vla-SetText tbl r 2 (nth 1 s))
+    (vla-SetText tbl r 3 (nth 3 s))
+    (vla-SetText tbl r 4 (rtos (nth 2 s) 2 2))
+    (setq r (1+ r) cnt (1+ cnt)))
+  (vla-SetText tbl r 1 "TONG CONG")
+  (vla-SetText tbl r 4 (rtos all 2 2))
+  tbl)
+
+;; Phan loai + in ket qua; pt = diem dat bang hoac nil. Tra ve T neu xong.
+(defun cds-run (dims blks chia h pt nskip / res all groups segs msg tbl k)
+  (setq res (cds-collect dims chia)
         all (car res) groups (cadr res)
-        msg (strcat "Tong " (itoa (sslength ss)) " Dim = " (rtos all 2 2) " m"))
+        msg (strcat "Tong " (itoa (length dims)) " Dim = " (rtos all 2 2) " m"))
+  (if (> nskip 0)
+    (setq msg (strcat msg "\n(Bo qua " (itoa nskip) " dim khong phai dim thang/aligned)")))
   (princ (strcat "\nCDS: " msg))
-  (foreach g groups
-    (princ (strcat "\n   " (car g) " : " (rtos (cadr g) 2 2) " m (" (itoa (caddr g)) " dim)"))
-    (setq msg (strcat msg "\n" (car g) " : " (rtos (cadr g) 2 2) " m")))
+  (if blks
+    (progn
+      (setq segs (cds-segments dims blks chia) k 0)
+      (foreach s segs
+        (princ (strcat "\n   " (nth 0 s) " - " (nth 1 s) " : " (rtos (nth 2 s) 2 2) " m  [" (nth 3 s) "]"))
+        (setq k (1+ k))
+        (cond ((<= k 30)
+               (setq msg (strcat msg "\n" (nth 0 s) " - " (nth 1 s) " : " (rtos (nth 2 s) 2 2) " m")))
+              ((= k 31) (setq msg (strcat msg "\n... (xem them o dong lenh/bang)")))))
+      (if (vl-some '(lambda (s) (or (= (car s) "?") (= (cadr s) "?"))) segs)
+        (princ "\nCDS: dau dim ghi \"?\" la khong tim thay block gan dau dim (chon thieu block?).")))
+    (foreach g groups
+      (princ (strcat "\n   " (car g) " : " (rtos (cadr g) 2 2) " m (" (itoa (caddr g)) " dim)"))
+      (setq msg (strcat msg "\n" (car g) " : " (rtos (cadr g) 2 2) " m"))))
   (if pt
     (progn
-      (setq tbl (vl-catch-all-apply 'cds-table (list ss groups all (sslength ss) pt h)))
+      (setq tbl (if blks
+                  (vl-catch-all-apply 'cds-segtable (list segs all pt h))
+                  (vl-catch-all-apply 'cds-table (list groups all (length dims) pt h))))
       (if (vl-catch-all-error-p tbl)
         (princ (strcat "\nCDS: khong ve duoc bang: " (vl-catch-all-error-message tbl)))
         (princ "\nCDS: da ve bang thong ke."))))
   (alert msg)
   T)
 
-(defun c:CDS (/ ss k h pt)
+(defun c:CDS (/ ss i en ent dims blks nskip k h pt)
   (vl-load-com)
-  (prompt "\nChon cac Dim can cong: ")
-  (setq ss (ssget '((0 . "DIMENSION"))))
-  (if (null ss)
-    (princ "\nCDS: chua chon Dim nao.")
+  (prompt "\nChon cac Dim can cong (chon kem Block de thong ke tung doan giua cac block): ")
+  (setq ss (ssget '((-4 . "<OR") (0 . "DIMENSION") (0 . "INSERT") (-4 . "OR>")))
+        dims nil blks nil nskip 0)
+  (if ss
     (progn
+      (setq i 0)
+      (while (< i (sslength ss))
+        (setq en (ssname ss i) ent (entget en))
+        (cond
+          ((= (cdr (assoc 0 ent)) "INSERT")
+           (setq blks (cons (list (cds-blkname en) (cdr (assoc 10 ent))) blks)))
+          ((cds-linear-p ent) (setq dims (cons en dims)))
+          (t (setq nskip (1+ nskip))))
+        (setq i (1+ i)))
+      (setq dims (reverse dims))))
+  (if (null dims)
+    (princ "\nCDS: chua chon Dim thang/aligned nao.")
+    (progn
+      (if blks (princ (strcat "\nCDS: da chon " (itoa (length blks)) " block -> thong ke tung doan.")))
       (if (null *CDS-Chia*) (setq *CDS-Chia* 1.0))
       (initget 6)
       (setq k (getreal (strcat "\nHe so chia ra met (ve theo m = 1, theo mm = 1000) <" (rtos *CDS-Chia* 2 0) ">: ")))
       (if k (setq *CDS-Chia* k))
-      (setq pt (getpoint "\nClick diem dat BANG thong ke theo ten dim (Enter = khong ve bang): "))
+      (setq pt (getpoint "\nClick diem dat BANG thong ke (Enter = khong ve bang): "))
       (if pt
         (progn
           (setq h (* (getvar "DIMTXT") (if (> (getvar "DIMSCALE") 0.0) (getvar "DIMSCALE") 1.0)))
@@ -4533,7 +4679,7 @@
           (setq k (getreal (strcat "\nChieu cao chu trong bang <" (rtos h 2 2) ">: ")))
           (if k (setq h k))))
       (vla-StartUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))
-      (cds-run ss *CDS-Chia* h pt)
+      (cds-run dims blks *CDS-Chia* h pt nskip)
       (vla-EndUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))))
   (princ))
 ;; ==============================================================
