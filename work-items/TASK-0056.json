@@ -1,0 +1,82 @@
+{
+  "schema_version": "TUANPA-ENG-1",
+  "task_id": "TASK-0056",
+  "title": "CDS (cong DIM): chon kem block -> bang thong ke tung doan dim giua cac block",
+  "status": "READY_FOR_REVIEW",
+  "module": "electrical",
+  "risk": "medium",
+  "owner": "Phùng Anh Tuấn",
+  "writer": "Claude Opus 5.5 (cloud)",
+  "reviewer": "unassigned",
+  "base_commit": "c6cd3c70df73ee9bad09a45897b43809a99a9da1",
+  "branch": "claude/TASK-0056-cds-doan-block-20261218",
+  "classification": "Vừa",
+  "scope": [
+    "products/meps/release/TVXD.BG_V4/MEPS060/RouteStats076.lsp: lenh CDS"
+  ],
+  "out_of_scope": [
+    "Dong goi bo cai V38 (SHA256SUMS.json, zip) - lam sau khi nguoi dung thu dat",
+    "Cac lenh thong ke tuyen khac (T-THCS, T-KLHD)"
+  ],
+  "sources": [
+    "Yeu cau ducdq 18/12/2026: ban ve he m; chon block (hien ten block) + chon cac doan dim -> bang thong ke tung doan dim giua cac block"
+  ],
+  "missing_inputs": [
+    "Nguoi dung thu trong AutoCAD + Excel that"
+  ],
+  "acceptance_criteria": [
+    "Chon dim + block: bang co moi dong = 1 dim: STT, Tu block, Den block, Ten theo dim, Chieu dai (m), dong TONG CONG",
+    "Ten block = thuoc tinh TEN_COT/TENCOT/NAME/TEN neu co, khong thi ten block",
+    "Chi chon dim (khong block): giu bang cu theo TEN dim",
+    "Chi cong dim thang/aligned; dim goc/ban kinh/toa do bao bo qua",
+    "Gia tri do that nhan DIMLFAC; so ghi de dang 25 / 25m / L=25 duoc nhan",
+    "Moi dim duoc lam tron dung nhu so hien tren dim (DIMRND roi DIMDEC, ke ca override tren dim) truoc khi cong; bang in du so le de khong lam tron lai (ducdq 18/12)",
+    "Mac dinh bam tung Block/Dim theo thu tu: bang ghi dung thu tu bam; TU = block/diem truoc, DEN = block bam ngay sau, diem noi giua 2 dim ghi DIM1, DIM2... (ducdq 18/12). Go Q hoac chon truoc = quet vung nhu cu",
+    "Excel dang mo: hoi roi ghi vao o dang chon cong thuc =a+b+c (moi so 1 dim, theo thu tu chon, da lam tron, m); 1 dim thi =a (ducdq 18/12)",
+    "Rut gon (ducdq 18/12): he m khong hoi he so chia; luon dat bang chu 0.5 chi hoi diem; khong hop thong bao; cuoi lenh hoi Excel Co/Khong, Co thi bam sang o Excel la o do nhan =a+b+c (du phong Clipboard Ctrl+V)"
+  ],
+  "required_checks": [
+    "lisp_paren_balance",
+    "native_autocad"
+  ],
+  "evidence": [
+    "Kiem can bang ngoac toan tep: depth 0 (script python, khong co AutoLISP tren cloud)",
+    "Chua thu trong AutoCAD: can nguoi dung chay CDS tren ban ve that",
+    "Sau them lam tron: kiem can bang ngoac depth 0",
+    "ducdq 18/12 thu ban 8608064: TREO MAY. Nghi do vong cho o Excel (COM + DELAY) hoac htmlfile. Bo het COM Excel/htmlfile; chi chep Clipboard bang clip.exe (WScript.Shell Run an, khong cho), nguoi dung Ctrl+V"
+  ],
+  "review": {
+    "reviewer": "Claude subagent doc lap (general-purpose), doc ma",
+    "base": "200c143",
+    "result": "Khong co loi lam hong lenh; 3 diem da sua: doc DIMLFAC override theo cap ma/gia tri, trans diem chen block OCS->WCS, DIMLFAC am chi ap cho dim layout",
+    "open": [
+      "getpoint chua trans UCS->WCS khi dat bang (co tu truoc)",
+      "chua co *error* de dong undo mark (co tu truoc)"
+    ],
+    "round2": {
+      "reviewer": "Claude subagent doc lap, doc ma 8407cc5",
+      "result": "Khong co loi; da them *error* bo highlight/dong undo va giu chon truoc (ssget _I) theo gop y"
+    },
+    "round3": {
+      "reviewer": "Claude subagent doc lap, doc ma a1a4d9b",
+      "result": "Khong co loi chan; da sua dia chi o bo $, ghi Excel truoc hop thong bao"
+    },
+    "round4": {
+      "reviewer": "Claude subagent doc lap, doc ma 68d4658",
+      "result": "Khong co loi crash; da sua: Excel trong undo mark, CMDECHO tra sau khi ghi, gioi han vong cho bang bo dem, doc o goc co thu lai, bo qua phien Excel chay an, khoa o gom ca workbook"
+    }
+  },
+  "approval": null,
+  "release": null,
+  "checkpoint": {
+    "decisions": [
+      "Gan dim voi block gan 2 diem goc duong gióng (DXF 13/14) nhat theo khoang cach 2D toi diem chen block; xa hon 1/2 chieu dai dim -> '?'",
+      "Moi dim mot dong (khong gop cac dim trung cap block); cap block sap xep tu nhien C1, C2, C10"
+    ],
+    "limits": [
+      "Diem chen block doc theo DXF 10 (OCS); ban ve mat bang thuong OCS = WCS",
+      "Block nam trong xref/block long khong chon duoc"
+    ],
+    "next": "Nguoi dung thu trong AutoCAD; dat thi dong goi vao bo cai V38"
+  }
+}
