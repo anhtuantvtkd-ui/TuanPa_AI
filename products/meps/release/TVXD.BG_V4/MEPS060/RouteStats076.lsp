@@ -4390,6 +4390,7 @@
 ;;;  - Chi tinh dim thang (Rotated) va dim aligned; dim goc/ban kinh/toa do bi bo qua va bao ra.
 ;;;  - Gia tri dim: so ghi de (vd "25", "25m", "L=25") -> lay so do;
 ;;;    con lai -> gia tri do that (DXF 42) nhan DIMLFAC (dimstyle hoac override tren dim).
+;;;    va LAM TRON DUNG NHU SO HIEN TREN DIM (DIMRND roi DIMDEC) truoc khi cong.
 ;;;  - TEN dim: tim "DSTA nn" trong text dim (gom tien to/hau to), neu khong co thi trong ten LAYER;
 ;;;    neu van khong co thi lay text ghi de, cuoi cung la ten layer.
 ;;;  - CHON KEM BLOCK (TASK-0056): neu trong vung chon co Block thi moi dim duoc gan voi
@@ -4457,22 +4458,39 @@
   (setq sty (cdr (assoc 3 ent)) rec (if sty (tblsearch "DIMSTYLE" sty)) p (if rec (cdr (assoc 3 rec))))
   (if p p ""))
 
-;; He so ty le do DIMLFAC: override tren dim (xdata ACAD DSTYLE, cap ma 1070 . 144 + gia tri 1040)
-;; uu tien hon dimstyle. DIMLFAC am = chi ap dung cho dim trong layout (paper space).
-(defun cds-dimlfac (ent / sty rec f lst)
+;; Bien dim cua 1 dim: override tren dim (xdata ACAD DSTYLE, cap (1070 . ma) + gia tri)
+;; uu tien hon dimstyle; khong co thi lay gia tri mac dinh.
+(defun cds-dimvar (ent code def / sty rec v lst)
   (setq sty (cdr (assoc 3 ent))
         rec (if sty (tblsearch "DIMSTYLE" sty))
-        f (if (and rec (assoc 144 rec)) (cdr (assoc 144 rec)) 1.0)
+        v (if (and rec (assoc code rec)) (cdr (assoc code rec)) def)
         lst (cdr (assoc "ACAD" (cdr (assoc -3 (entget (cdr (assoc -1 ent)) '("ACAD")))))))
   (setq lst (cdr (member '(1002 . "{") lst)))
   (while (and lst (not (equal (car lst) '(1002 . "}"))))
-    (if (and (equal (car lst) '(1070 . 144)) (equal (car (cadr lst)) 1040))
-      (setq f (cdr (cadr lst)) lst nil)
+    (if (and (equal (car lst) (cons 1070 code)) (cadr lst) (numberp (cdr (cadr lst))))
+      (setq v (cdr (cadr lst)) lst nil)
       (setq lst (cddr lst))))
+  v)
+
+;; He so ty le do DIMLFAC (ma 144). DIMLFAC am = chi ap dung cho dim trong layout (paper space).
+(defun cds-dimlfac (ent / f)
+  (setq f (cds-dimvar ent 144 1.0))
   (cond ((or (null f) (equal f 0.0 1e-12)) 1.0)
         ((> f 0.0) f)
         ((equal (cdr (assoc 67 ent)) 1) (abs f))
         (t 1.0)))
+
+;; So chu so thap phan hien tren dim (DIMDEC, ma 271).
+(defun cds-dimdec (ent / d)
+  (setq d (cds-dimvar ent 271 4))
+  (if (and (numberp d) (>= d 0)) (fix d) 4))
+
+;; Lam tron dung nhu so hien tren dim: DIMRND (ma 45) roi DIMDEC.
+(defun cds-round-disp (ent v / rnd)
+  (setq rnd (cds-dimvar ent 45 0.0))
+  (if (and (numberp rnd) (> rnd 0.0))
+    (setq v (* rnd (atof (rtos (/ v rnd) 2 0)))))
+  (atof (rtos v 2 (cds-dimdec ent))))
 
 ;; Chi nhan dim thang (70 & 7 = 0) va dim aligned (70 & 7 = 1).
 (defun cds-linear-p (ent)
@@ -4486,7 +4504,7 @@
     (setq v (cds-numtext txt1)))
   (if v
     v
-    (* (cond ((cdr (assoc 42 ent))) (0.0)) (cds-dimlfac ent))))
+    (cds-round-disp ent (* (cond ((cdr (assoc 42 ent))) (0.0)) (cds-dimlfac ent)))))
 
 (defun cds-name-of (ent / txt1)
   (setq txt1 (cond ((cdr (assoc 1 ent))) ("")))
@@ -4583,12 +4601,12 @@
     (vla-SetText tbl r 0 (itoa cnt))
     (vla-SetText tbl r 1 (car g))
     (vla-SetText tbl r 2 (itoa (caddr g)))
-    (vla-SetText tbl r 3 (rtos (cadr g) 2 2))
+    (vla-SetText tbl r 3 (rtos (cadr g) 2 (cds-ndec)))
     (setq r (1+ r) cnt (1+ cnt)))
   (vla-SetText tbl r 0 "")
   (vla-SetText tbl r 1 "TONG CONG")
   (vla-SetText tbl r 2 (itoa n))
-  (vla-SetText tbl r 3 (rtos all 2 2))
+  (vla-SetText tbl r 3 (rtos all 2 (cds-ndec)))
   tbl)
 
 ;; Bang tung doan giua cac block: STT | TU BLOCK | DEN BLOCK | TEN (THEO DIM) | CHIEU DAI (m)
@@ -4611,17 +4629,28 @@
     (vla-SetText tbl r 1 (nth 0 s))
     (vla-SetText tbl r 2 (nth 1 s))
     (vla-SetText tbl r 3 (nth 3 s))
-    (vla-SetText tbl r 4 (rtos (nth 2 s) 2 2))
+    (vla-SetText tbl r 4 (rtos (nth 2 s) 2 (cds-ndec)))
     (setq r (1+ r) cnt (1+ cnt)))
   (vla-SetText tbl r 1 "TONG CONG")
-  (vla-SetText tbl r 4 (rtos all 2 2))
+  (vla-SetText tbl r 4 (rtos all 2 (cds-ndec)))
   tbl)
+
+;; So chu so thap phan khi in bang: lon nhat theo DIMDEC cac dim (doi them theo he so chia,
+;; vd mm -> m la +3), toi thieu 2. Nhu vay so trong bang khong bi lam tron lai lan nua.
+(defun cds-set-ndec (dims chia / mx sh)
+  (setq mx 0)
+  (foreach e dims (setq mx (max mx (cds-dimdec (entget e)))))
+  (setq sh (if (> chia 1.0) (fix (+ 0.5 (/ (log chia) (log 10.0)))) 0))
+  (setq *CDS-NDec* (min 8 (max 2 (+ mx sh)))))
+
+(defun cds-ndec () (if (numberp *CDS-NDec*) *CDS-NDec* 2))
 
 ;; Phan loai + in ket qua; pt = diem dat bang hoac nil. Tra ve T neu xong.
 (defun cds-run (dims blks chia h pt nskip / res all groups segs msg tbl k)
+  (cds-set-ndec dims chia)
   (setq res (cds-collect dims chia)
         all (car res) groups (cadr res)
-        msg (strcat "Tong " (itoa (length dims)) " Dim = " (rtos all 2 2) " m"))
+        msg (strcat "Tong " (itoa (length dims)) " Dim = " (rtos all 2 (cds-ndec)) " m"))
   (if (> nskip 0)
     (setq msg (strcat msg "\n(Bo qua " (itoa nskip) " dim khong phai dim thang/aligned)")))
   (princ (strcat "\nCDS: " msg))
@@ -4629,16 +4658,16 @@
     (progn
       (setq segs (cds-segments dims blks chia) k 0)
       (foreach s segs
-        (princ (strcat "\n   " (nth 0 s) " - " (nth 1 s) " : " (rtos (nth 2 s) 2 2) " m  [" (nth 3 s) "]"))
+        (princ (strcat "\n   " (nth 0 s) " - " (nth 1 s) " : " (rtos (nth 2 s) 2 (cds-ndec)) " m  [" (nth 3 s) "]"))
         (setq k (1+ k))
         (cond ((<= k 30)
-               (setq msg (strcat msg "\n" (nth 0 s) " - " (nth 1 s) " : " (rtos (nth 2 s) 2 2) " m")))
+               (setq msg (strcat msg "\n" (nth 0 s) " - " (nth 1 s) " : " (rtos (nth 2 s) 2 (cds-ndec)) " m")))
               ((= k 31) (setq msg (strcat msg "\n... (xem them o dong lenh/bang)")))))
       (if (vl-some '(lambda (s) (or (= (car s) "?") (= (cadr s) "?"))) segs)
         (princ "\nCDS: dau dim ghi \"?\" la khong tim thay block gan dau dim (chon thieu block?).")))
     (foreach g groups
-      (princ (strcat "\n   " (car g) " : " (rtos (cadr g) 2 2) " m (" (itoa (caddr g)) " dim)"))
-      (setq msg (strcat msg "\n" (car g) " : " (rtos (cadr g) 2 2) " m"))))
+      (princ (strcat "\n   " (car g) " : " (rtos (cadr g) 2 (cds-ndec)) " m (" (itoa (caddr g)) " dim)"))
+      (setq msg (strcat msg "\n" (car g) " : " (rtos (cadr g) 2 (cds-ndec)) " m"))))
   (if pt
     (progn
       (setq tbl (if blks

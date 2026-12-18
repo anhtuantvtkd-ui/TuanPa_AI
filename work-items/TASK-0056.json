@@ -29,7 +29,8 @@
     "Ten block = thuoc tinh TEN_COT/TENCOT/NAME/TEN neu co, khong thi ten block",
     "Chi chon dim (khong block): giu bang cu theo TEN dim",
     "Chi cong dim thang/aligned; dim goc/ban kinh/toa do bao bo qua",
-    "Gia tri do that nhan DIMLFAC; so ghi de dang 25 / 25m / L=25 duoc nhan"
+    "Gia tri do that nhan DIMLFAC; so ghi de dang 25 / 25m / L=25 duoc nhan",
+    "Moi dim duoc lam tron dung nhu so hien tren dim (DIMRND roi DIMDEC, ke ca override tren dim) truoc khi cong; bang in du so le de khong lam tron lai (ducdq 18/12)"
   ],
   "required_checks": [
     "lisp_paren_balance",
@@ -37,7 +38,8 @@
   ],
   "evidence": [
     "Kiem can bang ngoac toan tep: depth 0 (script python, khong co AutoLISP tren cloud)",
-    "Chua thu trong AutoCAD: can nguoi dung chay CDS tren ban ve that"
+    "Chua thu trong AutoCAD: can nguoi dung chay CDS tren ban ve that",
+    "Sau them lam tron: kiem can bang ngoac depth 0"
   ],
   "review": {
     "reviewer": "Claude subagent doc lap (general-purpose), doc ma",
