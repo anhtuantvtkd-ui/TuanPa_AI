@@ -32,7 +32,8 @@
     "Gia tri do that nhan DIMLFAC; so ghi de dang 25 / 25m / L=25 duoc nhan",
     "Moi dim duoc lam tron dung nhu so hien tren dim (DIMRND roi DIMDEC, ke ca override tren dim) truoc khi cong; bang in du so le de khong lam tron lai (ducdq 18/12)",
     "Mac dinh bam tung Block/Dim theo thu tu: bang ghi dung thu tu bam; TU = block/diem truoc, DEN = block bam ngay sau, diem noi giua 2 dim ghi DIM1, DIM2... (ducdq 18/12). Go Q hoac chon truoc = quet vung nhu cu",
-    "Excel dang mo: hoi roi ghi vao o dang chon cong thuc =a+b+c (moi so 1 dim, theo thu tu chon, da lam tron, m); 1 dim thi =a (ducdq 18/12)"
+    "Excel dang mo: hoi roi ghi vao o dang chon cong thuc =a+b+c (moi so 1 dim, theo thu tu chon, da lam tron, m); 1 dim thi =a (ducdq 18/12)",
+    "Rut gon (ducdq 18/12): he m khong hoi he so chia; luon dat bang chu 0.5 chi hoi diem; khong hop thong bao; cuoi lenh hoi Excel Co/Khong, Co thi bam sang o Excel la o do nhan =a+b+c (du phong Clipboard Ctrl+V)"
   ],
   "required_checks": [
     "lisp_paren_balance",
@@ -58,6 +59,10 @@
     "round3": {
       "reviewer": "Claude subagent doc lap, doc ma a1a4d9b",
       "result": "Khong co loi chan; da sua dia chi o bo $, ghi Excel truoc hop thong bao"
+    },
+    "round4": {
+      "reviewer": "Claude subagent doc lap, doc ma 68d4658",
+      "result": "Khong co loi crash; da sua: Excel trong undo mark, CMDECHO tra sau khi ghi, gioi han vong cho bang bo dem, doc o goc co thu lai, bo qua phien Excel chay an, khoa o gom ca workbook"
     }
   },
   "approval": null,
