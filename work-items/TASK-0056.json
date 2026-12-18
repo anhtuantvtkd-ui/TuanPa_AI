@@ -31,12 +31,23 @@
     "Chi cong dim thang/aligned; dim goc/ban kinh/toa do bao bo qua",
     "Gia tri do that nhan DIMLFAC; so ghi de dang 25 / 25m / L=25 duoc nhan"
   ],
-  "required_checks": ["lisp_paren_balance", "native_autocad"],
+  "required_checks": [
+    "lisp_paren_balance",
+    "native_autocad"
+  ],
   "evidence": [
     "Kiem can bang ngoac toan tep: depth 0 (script python, khong co AutoLISP tren cloud)",
     "Chua thu trong AutoCAD: can nguoi dung chay CDS tren ban ve that"
   ],
-  "review": null,
+  "review": {
+    "reviewer": "Claude subagent doc lap (general-purpose), doc ma",
+    "base": "200c143",
+    "result": "Khong co loi lam hong lenh; 3 diem da sua: doc DIMLFAC override theo cap ma/gia tri, trans diem chen block OCS->WCS, DIMLFAC am chi ap cho dim layout",
+    "open": [
+      "getpoint chua trans UCS->WCS khi dat bang (co tu truoc)",
+      "chua co *error* de dong undo mark (co tu truoc)"
+    ]
+  },
   "approval": null,
   "release": null,
   "checkpoint": {

@@ -4457,17 +4457,22 @@
   (setq sty (cdr (assoc 3 ent)) rec (if sty (tblsearch "DIMSTYLE" sty)) p (if rec (cdr (assoc 3 rec))))
   (if p p ""))
 
-;; He so ty le do DIMLFAC: override tren dim (xdata ACAD DSTYLE, ma 144) uu tien hon dimstyle.
+;; He so ty le do DIMLFAC: override tren dim (xdata ACAD DSTYLE, cap ma 1070 . 144 + gia tri 1040)
+;; uu tien hon dimstyle. DIMLFAC am = chi ap dung cho dim trong layout (paper space).
 (defun cds-dimlfac (ent / sty rec f lst)
   (setq sty (cdr (assoc 3 ent))
         rec (if sty (tblsearch "DIMSTYLE" sty))
         f (if (and rec (assoc 144 rec)) (cdr (assoc 144 rec)) 1.0)
         lst (cdr (assoc "ACAD" (cdr (assoc -3 (entget (cdr (assoc -1 ent)) '("ACAD")))))))
-  (while lst
-    (if (and (equal (car lst) '(1070 . 144)) (cadr lst) (numberp (cdr (cadr lst))))
+  (setq lst (cdr (member '(1002 . "{") lst)))
+  (while (and lst (not (equal (car lst) '(1002 . "}"))))
+    (if (and (equal (car lst) '(1070 . 144)) (equal (car (cadr lst)) 1040))
       (setq f (cdr (cadr lst)) lst nil)
-      (setq lst (cdr lst))))
-  (if (or (null f) (equal f 0.0 1e-12)) 1.0 (abs f)))
+      (setq lst (cddr lst))))
+  (cond ((or (null f) (equal f 0.0 1e-12)) 1.0)
+        ((> f 0.0) f)
+        ((equal (cdr (assoc 67 ent)) 1) (abs f))
+        (t 1.0)))
 
 ;; Chi nhan dim thang (70 & 7 = 0) va dim aligned (70 & 7 = 1).
 (defun cds-linear-p (ent)
@@ -4657,7 +4662,7 @@
         (setq en (ssname ss i) ent (entget en))
         (cond
           ((= (cdr (assoc 0 ent)) "INSERT")
-           (setq blks (cons (list (cds-blkname en) (cdr (assoc 10 ent))) blks)))
+           (setq blks (cons (list (cds-blkname en) (trans (cdr (assoc 10 ent)) en 0)) blks)))
           ((cds-linear-p ent) (setq dims (cons en dims)))
           (t (setq nskip (1+ nskip))))
         (setq i (1+ i)))
