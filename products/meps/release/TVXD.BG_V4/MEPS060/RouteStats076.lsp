@@ -4728,13 +4728,13 @@
        (progn
          (setq adr (vl-catch-all-apply 'vlax-get-property (list cell 'Address)))
          (princ (strcat "\nCDS: da ghi " f " vao o Excel "
-                        (if (= (type adr) 'STR) (vl-string-translate "$" " " adr) "dang chon")
+                        (if (= (type adr) 'STR) (vl-list->string (vl-remove 36 (vl-string->list adr))) "dang chon")
                         "."))))
      (vl-catch-all-apply 'vlax-release-object (list cell)))))
 
 ;; Phan loai + in ket qua; pt = diem dat bang hoac nil. Tra ve T neu xong.
 ;; seq = danh sach bam theo thu tu (uu tien); blks = block khi quet vung.
-(defun cds-run (dims blks seq chia h pt nskip / res all groups segs msg tbl k)
+(defun cds-run (dims blks seq chia h pt nskip xl / res all groups segs msg tbl k)
   (cds-set-ndec dims chia)
   (setq res (cds-collect dims chia)
         all (car res) groups (cadr res)
@@ -4764,6 +4764,9 @@
       (if (vl-catch-all-error-p tbl)
         (princ (strcat "\nCDS: khong ve duoc bang: " (vl-catch-all-error-message tbl)))
         (princ "\nCDS: da ve bang thong ke."))))
+  ;; Ghi Excel truoc hop thong bao, de o dang chon khong bi doi khi nguoi dung bam sang Excel.
+  (if xl
+    (cds-excel-write xl (mapcar '(lambda (e) (/ (cds-value (entget e)) chia)) dims)))
   (alert msg)
   T)
 
@@ -4812,7 +4815,7 @@
           (initget "Co Khong")
           (setq k (getkword (strcat "\nGhi cong thuc cong tung dim vao o Excel dang chon? [Co/Khong] <" *CDS-Excel* ">: ")))
           (if k (setq *CDS-Excel* k))
-          (if (= *CDS-Excel* "Khong") (progn (vlax-release-object xl) (setq xl nil)))))
+          (if (= *CDS-Excel* "Khong") (progn (vl-catch-all-apply 'vlax-release-object (list xl)) (setq xl nil)))))
       (setq pt (getpoint "\nClick diem dat BANG thong ke (Enter = khong ve bang): "))
       (if pt
         (progn
@@ -4822,10 +4825,9 @@
           (setq k (getreal (strcat "\nChieu cao chu trong bang <" (rtos h 2 2) ">: ")))
           (if k (setq h k))))
       (vla-StartUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))
-      (cds-run dims blks seq *CDS-Chia* h pt nskip)
+      (cds-run dims blks seq *CDS-Chia* h pt nskip xl)
       (if xl
         (progn
-          (cds-excel-write xl (mapcar '(lambda (e) (/ (cds-value (entget e)) *CDS-Chia*)) dims))
           (vl-catch-all-apply 'vlax-release-object (list xl))
           (setq xl nil)))
       (vla-EndUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))))
