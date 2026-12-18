@@ -4399,6 +4399,8 @@
 ;;;  - Go Q (Quet) o lan bam dau = quet vung nhu cu. Neu trong vung quet co Block thi moi dim duoc gan voi
 ;;;    2 block gan 2 dau dim nhat -> bang liet ke TUNG DOAN: Tu block - Den block - chieu dai.
 ;;;    Ten block = thuoc tinh TEN_COT/TENCOT/NAME/TEN neu co, khong thi ten block (EffectiveName).
+;;;  - EXCEL: neu Excel dang mo, hoi ghi vao O DANG CHON cong thuc "=a+b+c" (moi so la 1 dim,
+;;;    theo thu tu chon, da lam tron, don vi m). 1 dim thi "=a".
 ;;;  - Don vi: dim do bang don vi ve; "he so chia ra met" mac dinh 1 (ve theo m), 1000 neu ve theo mm.
 ;;;  - Xong in ket qua + hoi diem dat BANG (Enter = khong ve bang). Khong sua dim.
 ;;; ============================================================
@@ -4705,6 +4707,31 @@
           rows (cons (list prev (strcat "DIM" (itoa n)) (car pend) (cadr pend)) rows)))
   (reverse rows))
 
+;; Excel dang mo (lay phien dang chay, khong mo moi) hoac nil.
+(defun cds-excel-app (/ xl)
+  (setq xl (vl-catch-all-apply 'vlax-get-object (list "Excel.Application")))
+  (if (vl-catch-all-error-p xl) nil xl))
+
+;; Ghi cong thuc "=a+b+c" (tung dim theo thu tu, da lam tron, don vi m) vao o Excel dang chon.
+(defun cds-excel-write (xl vals / cell f r adr)
+  (setq cell (vl-catch-all-apply 'vlax-get-property (list xl 'ActiveCell)))
+  (cond
+    ((or (null cell) (vl-catch-all-error-p cell))
+     (princ "\nCDS: Excel chua co o nao dang chon (chua mo workbook?)."))
+    (t
+     (setq f "")
+     (foreach v vals
+       (setq f (strcat f (if (= f "") "=" "+") (rtos v 2 (cds-ndec)))))
+     (setq r (vl-catch-all-apply 'vlax-put-property (list cell 'Formula f)))
+     (if (vl-catch-all-error-p r)
+       (princ "\nCDS: khong ghi duoc vao Excel (o dang o che do sua? bam Enter/Esc ben Excel roi chay lai).")
+       (progn
+         (setq adr (vl-catch-all-apply 'vlax-get-property (list cell 'Address)))
+         (princ (strcat "\nCDS: da ghi " f " vao o Excel "
+                        (if (= (type adr) 'STR) (vl-string-translate "$" " " adr) "dang chon")
+                        "."))))
+     (vl-catch-all-apply 'vlax-release-object (list cell)))))
+
 ;; Phan loai + in ket qua; pt = diem dat bang hoac nil. Tra ve T neu xong.
 ;; seq = danh sach bam theo thu tu (uu tien); blks = block khi quet vung.
 (defun cds-run (dims blks seq chia h pt nskip / res all groups segs msg tbl k)
@@ -4740,10 +4767,11 @@
   (alert msg)
   T)
 
-(defun c:CDS (/ *error* ss i en ent dims blks seq nskip k h pt)
+(defun c:CDS (/ *error* ss i en ent dims blks seq nskip k h pt xl)
   (vl-load-com)
   (defun *error* (m)
     (if (listp seq) (foreach it seq (redraw (car it) 4)))
+    (if xl (vl-catch-all-apply 'vlax-release-object (list xl)))
     (vl-catch-all-apply 'vla-EndUndoMark (list (vla-get-ActiveDocument (vlax-get-acad-object))))
     (if (and m (not (wcmatch (strcase m) "*CANCEL*,*QUIT*,*BREAK*")))
       (princ (strcat "\nCDS loi: " m)))
@@ -4778,6 +4806,13 @@
       (initget 6)
       (setq k (getreal (strcat "\nHe so chia ra met (ve theo m = 1, theo mm = 1000) <" (rtos *CDS-Chia* 2 0) ">: ")))
       (if k (setq *CDS-Chia* k))
+      (if (setq xl (cds-excel-app))
+        (progn
+          (if (null *CDS-Excel*) (setq *CDS-Excel* "Co"))
+          (initget "Co Khong")
+          (setq k (getkword (strcat "\nGhi cong thuc cong tung dim vao o Excel dang chon? [Co/Khong] <" *CDS-Excel* ">: ")))
+          (if k (setq *CDS-Excel* k))
+          (if (= *CDS-Excel* "Khong") (progn (vlax-release-object xl) (setq xl nil)))))
       (setq pt (getpoint "\nClick diem dat BANG thong ke (Enter = khong ve bang): "))
       (if pt
         (progn
@@ -4788,6 +4823,11 @@
           (if k (setq h k))))
       (vla-StartUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))
       (cds-run dims blks seq *CDS-Chia* h pt nskip)
+      (if xl
+        (progn
+          (cds-excel-write xl (mapcar '(lambda (e) (/ (cds-value (entget e)) *CDS-Chia*)) dims))
+          (vl-catch-all-apply 'vlax-release-object (list xl))
+          (setq xl nil)))
       (vla-EndUndoMark (vla-get-ActiveDocument (vlax-get-acad-object)))))
   (if (listp seq)
     (foreach it seq (redraw (car it) 4)))
