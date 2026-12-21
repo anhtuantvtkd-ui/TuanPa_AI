@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Geometry;
 
 namespace Tvxd.Meps
 {
@@ -143,6 +144,56 @@ namespace Tvxd.Meps
             db.LoadLineTypeFile(ltName, linPath);
             if (table.Has(ltName)) return table[ltName];
             return ObjectId.Null;
+        }
+
+        // TASK-0060 (V50): Auto-project picked points with Z != 0 onto XY plane (Z = 0)
+        // in MEPS Wire draw so snapping to blocks/Xrefs at non-zero elevation never blocks drawing.
+        public static Point3d ProjectPointToXY(Point3d p)
+        {
+            if (!double.IsNaN(p.X) && !double.IsInfinity(p.X)
+                && !double.IsNaN(p.Y) && !double.IsInfinity(p.Y)
+                && !double.IsNaN(p.Z) && !double.IsInfinity(p.Z)
+                && p.Z != 0.0)
+            {
+                return new Point3d(p.X, p.Y, 0.0);
+            }
+            return p;
+        }
+
+        // TASK-0061 (V51): Lighting grid axis calculation with half-step lighting standard (a/2 - a - a/2)
+        // when margin m == 0.0 (auto mode), and fixed wall margin when m > 0.0.
+        public static double[] ComputeLightGridAxis(double p, double q, int n, double m, string ax)
+        {
+            double lo = Math.Min(p, q);
+            double hi = Math.Max(p, q);
+            double len = hi - lo;
+            if (!(len > 0.0) || double.IsInfinity(len))
+                throw new ArgumentException("Kich thuoc phong theo truc " + ax + " phai > 0 va huu han (hai goc khong duoc trung toa do).");
+            if (double.IsNaN(m) || double.IsInfinity(m) || m < 0.0)
+                throw new ArgumentException("Le theo truc " + ax + " phai la so huu han khong am.");
+            if (m > 0.0 && !(m < len / 2.0))
+                throw new ArgumentException("Le theo truc " + ax + " phai nho hon nua kich thuoc phong.");
+
+            double[] res = new double[n];
+            if (n == 1)
+            {
+                res[0] = lo + len / 2.0;
+                return res;
+            }
+            if (m == 0.0)
+            {
+                // Standard lighting half-step layout: wall margin = L/(2n), spacing = L/n
+                double step = len / n;
+                for (int i = 0; i < n; i++)
+                    res[i] = lo + step * (i + 0.5);
+                return res;
+            }
+            double start = lo + m;
+            double end = hi - m;
+            double stepFixed = (end - start) / (n - 1);
+            for (int i = 0; i < n; i++)
+                res[i] = (i == n - 1) ? end : (start + i * stepFixed);
+            return res;
         }
     }
 }

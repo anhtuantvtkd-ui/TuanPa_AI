@@ -1,0 +1,26 @@
+{
+  "task_id": "TASK-0058",
+  "title": "SDNL TỦ V48: Bỏ cả Kđ và cosφ trên khung tủ CAD (chỉ hiển thị Pđ, Ptt, Itt)",
+  "tier": "Nhẹ",
+  "branch": "task/TASK-0055-v45-wires-and-lights",
+  "base_commit": "dcb6b49",
+  "writer": "Gemini (Antigravity)",
+  "reviewer": "Pending independent review",
+  "status": "READY_FOR_OWNER_ACCEPTANCE",
+  "scope": [
+    "products/meps/release/TVXD.BG_V4/MEPS060/SDNL/MepsSdnl066.lsp",
+    "products/meps/release/TVXD.BG_V4/SHA256SUMS.json"
+  ],
+  "changes": [
+    "Cập nhật SDT:ptt-attrs trong MepsSdnl066.lsp: chỉ xuất dòng 'Pđ =<val>kW' (bỏ cả Kđ lẫn cosφ để tránh lệch làm tròn giữa các phòng/loại phụ tải), tương thích mọi định dạng SDNL_DATA cũ và mới ('6.296 kW / 0.9', '6.296 kW / cosφ=0.87', hoặc '6.296 kW').",
+    "Giữ nguyên tính năng tách thanh cái theo từng tầng (V46) và cân giữa thanh cái/aptomat tuyệt đối 0.000 (V47)."
+  ],
+  "verification": {
+    "accoreconsole_2021": "VERIFY_V48_SDNL_RESULT=PASS (V48_D1='Pđ =6.3kW', V48_D2='Pđ =6.3kW', V48_D3='Pđ =6.3kW', V48_D4='', V48_PTT='Ptt =4.59kW, Itt=24.1A', V48_BC_DELTA=0.000000)",
+    "manifest_hash": "MEPS060/SDNL/MepsSdnl066.lsp SHA256=f66959b6150d0d10ea89817519c0db0bac83dc5c71dc35865125214c43abd874; 300/300 missing=0 mismatch=0",
+    "output_package": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\51. TVXD.BG V48 - SDNL chi hien Pd Ptt Itt"
+  },
+  "limitations": [
+    "Chưa commit/push các thay đổi V46-V48 lên nhánh task/TASK-0055-v45-wires-and-lights; chờ chủ sở hữu nghiệm thu trên bản cài đặt V48."
+  ]
+}

@@ -876,3 +876,24 @@ Cập nhật lần cuối: 2026-11-22 23:12 | Quản lý: Gemini & Codex
   - Đặt mặc định `"pattern": "NÉT ĐỨT"`, `"scale": 50` cho toàn bộ 26 nét dây thuộc 3 nhóm `PVC`, `XLPE 2 lõi`, `XLPE 4 lõi` trong `MEPS060/LIBRARY/wire-menu.json` và fallback `ReloadCatalog061` (giữ nguyên 14 nét HTKT/Trung thế/Hạ thế/Thông tin).
 - **Kiểm chứng**: Build `TVXD.Meps.dll` (`SHA256: 364263459c69c4df7ff4ddd27a7fdf4dd495fc9fe7dd585449b4ccb81ea32afa`), chạy kiểm thử thật trên AutoCAD 2021 (`accoreconsole.exe` → `VERIFY_V45_WIRES_RESULT=PASS`).
 - **Bàn giao**: `D:\OneDrive\TuanPa_AI\OUTPUT\48. TVXD.BG V45 - Fix net 1.5-2.5 & mac dinh net dut ty le 50` (kiểm tra `SHA256SUMS.json`: `Unlisted=0, Mismatch=0`).
+
+## 2026-12-16 — TASK-0056 (TVXD.BG V46) — Tách thanh cái SDNL theo từng tầng (N tầng)
+- **Branch / Base**: `task/TASK-0055-v45-wires-and-lights` (`dcb6b49`)
+- **File sửa**: `products/meps/release/TVXD.BG_V4/MEPS060/SDNL/MepsSdnl066.lsp` (`SHA256: 5f3e9908569a38098f92747c4be8a056f781c02730a6cc3ea41bcbc4ad28e770`), `SHA256SUMS.json`
+- **Thay đổi**: Tự động tách thanh cái cho tủ tầng có nhánh cấp các tủ tầng khác (`TĐT-T2..TN` sang thanh cái trái, lộ riêng tầng 1 sang thanh cái phải kèm aptomat riêng `di2` và dây rẽ nhánh sau aptomat tổng), áp dụng tổng quát cho mọi số tầng (2, 3, 4, ..., N tầng), giữ tương thích `SDNLUPDATESET`.
+- **Kiểm chứng**: AutoCAD 2021 `accoreconsole.exe` → `VERIFY_V46_SDNL_RESULT=PASS`; Manifest 300/300 file `Unlisted=0, Mismatch=0`.
+- **Bàn giao**: `D:\OneDrive\TuanPa_AI\OUTPUT\49. TVXD.BG V46 - Tach thanh cai SDNL theo tung tang`
+
+## 2026-12-16 — TASK-0057 (TVXD.BG V47) — Cân giữa thanh cái/aptomat & Phương án 2 (Pđ / cosφ)
+- **Branch / Base**: `task/TASK-0055-v45-wires-and-lights` (`dcb6b49`)
+- **File sửa**: `products/meps/release/TVXD.BG_V4/MEPS060/SDNL/MepsSdnl066.lsp` (`SHA256: 79838a645bd149ba67f8aef1457b350b92026ee1fe143425533e52dfe986da5c`), `SHA256SUMS.json` + 4 file Excel dự án ngoài repo (`Nha_A/B/C/D.xlsm` trong `02_Calc_Output`).
+- **Kiểm chứng**: AutoCAD 2021 `accoreconsole.exe` → `VERIFY_V47_SDNL_RESULT=PASS` (lệch tâm = `0.000`); Output 300/300 `Missing=0, Mismatch=0`.
+- **Bàn giao**: `D:\OneDrive\TuanPa_AI\OUTPUT\50. TVXD.BG V47 - Can giua thanh cai & bo Kd dung cosPhi`
+
+## [2026-12-16 23:35] TASK-0058 — Gemini (Antigravity) — TVXD.BG V48 (SDNL chỉ hiện Pđ, Ptt, Itt)
+- **Branch / Base**: `task/TASK-0055-v45-wires-and-lights` / `dcb6b49`
+- **Thay đổi**:
+  - `products/meps/release/TVXD.BG_V4/MEPS060/SDNL/MepsSdnl066.lsp`: sửa `SDT:ptt-attrs` chỉ hiển thị `Pđ =<val>kW` (bỏ cả `Kđ` và `cosφ`), tương thích mọi bảng tính Excel cũ/mới; giữ nguyên tách thanh cái theo tầng (V46) và cân giữa thanh cái 0.000 (V47).
+  - `products/meps/release/TVXD.BG_V4/SHA256SUMS.json`: cập nhật SHA256 `f66959b6150d0d10ea89817519c0db0bac83dc5c71dc35865125214c43abd874` (`300/300` khớp).
+- **Kiểm chứng**: AutoCAD 2021 `accoreconsole.exe` → `VERIFY_V48_SDNL_RESULT=PASS`.
+- **Đóng gói**: `D:\OneDrive\TuanPa_AI\OUTPUT\51. TVXD.BG V48 - SDNL chi hien Pd Ptt Itt` (`300/300`, `missing=0`, `mismatch=0`).

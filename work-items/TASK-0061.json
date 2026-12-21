@@ -1,0 +1,31 @@
+{
+  "task_id": "TASK-0061",
+  "title": "Rải lưới đèn V51: Mặc định Biên X/Y = 0.00 tự chia đều chuẩn chiếu sáng nửa bước (a/2 - a - a/2)",
+  "tier": "Vừa",
+  "branch": "task/TASK-0055-v45-wires-and-lights",
+  "base_commit": "dcb6b49",
+  "writer": "Gemini (Antigravity)",
+  "reviewer": "OpenAI Codex (gpt-6.3-astra)",
+  "status": "READY_FOR_OWNER_ACCEPTANCE",
+  "scope": [
+    "products/meps/src/Modules/HtktWireFix027.cs",
+    "products/meps/tools/merge_toado.cs",
+    "products/meps/release/TVXD.BG_V4/MEPS060/TVXD.Meps.dll",
+    "products/meps/release/TVXD.BG_V4/SHA256SUMS.json"
+  ],
+  "changes": [
+    "Thêm HtktWireFix027.ComputeLightGridAxis(p, q, n, m, ax): khi m == 0.0 và n >= 2 tự động chia đều chuẩn chiếu sáng nửa bước (cách tường L/(2n), cách nhau L/n); khi m > 0.0 giữ nguyên biên cố định cách tường m; n == 1 đặt giữa phòng.",
+    "Thêm 2 IL hook trong merge_toado.cs: (1) giới hạn trong lớp Tvxd.Meps.LightGrid120 thay thân Axis bằng ComputeLightGridAxis; (2) trong CompactView06::LightingPanel120 đổi giá trị mặc định Biên X / Biên Y từ 500.00 sang 0.00."
+  ],
+  "review": {
+    "reviewer_model": "gpt-6.3-astra (codex-cli 0.179.0-alpha.5.1)",
+    "result": "FINDINGS_FIXED_AND_REBUILT",
+    "notes": "Codex xác nhận công thức và chữ ký IL PASS; góp ý giới hạn phạm vi lớp Tvxd.Meps.LightGrid120 trong merge_toado.cs trước khi khớp Axis(float64 p, → đã gia cố và build/verify lại sạch sẽ."
+  },
+  "verification": {
+    "build_v4": "PASS (LightGrid120 hooks: Axis=1, MarginDefault=2; DLL SHA256=f4b631823d46aba26423f46fcf2a6893c0c3eb9609df957b5f00bf7f44020e23)",
+    "accoreconsole_2021": "VERIFY_V51_LIGHTGRID_RESULT=PASS (8000x6000 3x4 auto: X=1000,3000,5000,7000 Y=1000,3000,5000; fixed 600: X=600,7400; JIT_PANEL=OK)",
+    "output_package": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\54. TVXD.BG V51 - Rai luoi den chuan nua buoc"
+  },
+  "next_action": "Chủ sở hữu đóng AutoCAD, chạy CAI_DAT.cmd trong 54. TVXD.BG V51 - Rai luoi den chuan nua buoc, mở lại AutoCAD kiểm tra rải lưới đèn (mặc định Biên X/Y = 0.00)."
+}

@@ -1,0 +1,33 @@
+{
+  "task_id": "TASK-0062",
+  "title": "Rải lưới đèn V52: Thêm nút CHỌN BLOCK RẢI cho phép chọn bất kỳ block nào trên bản vẽ để rải lưới",
+  "tier": "Vừa",
+  "branch": "task/TASK-0055-v45-wires-and-lights",
+  "base_commit": "dcb6b49",
+  "writer": "Gemini (Antigravity)",
+  "reviewer": "OpenAI Codex (gpt-6.3-astra)",
+  "status": "READY_FOR_OWNER_ACCEPTANCE",
+  "scope": [
+    "products/meps/src/Modules/LightGridPick062.cs",
+    "products/meps/tools/build_v4.cmd",
+    "products/meps/tools/merge_toado.cs",
+    "products/meps/release/TVXD.BG_V4/MEPS060/TVXD.Meps.dll",
+    "products/meps/release/TVXD.BG_V4/SHA256SUMS.json"
+  ],
+  "changes": [
+    "Tạo LightGridPick062.cs: thêm nút CHỌN BLOCK RẢI ngay cạnh nút RẢI LƯỚI ĐÈN trong khung Bố trí đèn, và lệnh AutoCAD TVXDLIGHTGRIDPICK cho phép chọn bất kỳ block nào trên bản vẽ (chặn Xref/Overlay và layer đang khóa) rồi chọn 2 góc phòng để rải lưới.",
+    "Dùng db.DeepCloneObjects để giữ nguyên 100% AttributeReference, Dynamic Block, Layer, Rotation, Scale của block mẫu; tính lưới theo hệ tọa độ UCS hiện hành (hỗ trợ cả UCS xoay) với công thức chuẩn nửa bước a/2-a-a/2 khi Biên = 0.",
+    "Cập nhật merge_toado.cs: hook LightGridPick062::AttachPickButton vào LightingPanel120 và sao chép đầy đủ mọi CommandClassAttribute từ BdgklInputTab.il vào TVXD.Meps.dll."
+  ],
+  "review": {
+    "reviewer_model": "gpt-6.3-astra (codex-cli 0.179.0-alpha.5.1)",
+    "result": "FINDINGS_FIXED_AND_VERIFIED",
+    "notes": "Đã khắc phục toàn bộ 3 góp ý của Codex (đổi Clone -> DeepCloneObjects, tính lưới theo UCS hỗ trợ xoay, kiểm tra layer khóa & dùng CurrentSpaceId) và lỗi CommandClassAttribute do test tự động phát hiện."
+  },
+  "verification": {
+    "build_v4": "PASS (LightGrid120 hooks: Axis=1, MarginDefault=2, PickBtn=1; DLL SHA256=dc8b7f52fb34133de779d0a46bea6decce82401ed39f4ccc2c6d4a33540bc61d)",
+    "accoreconsole_2021": "VERIFY_V52_PICKGRID_RESULT=PASS (USER_CUSTOM_LAMP COUNT=12 ATTS=12, X=1000,3000,5000,7000 Y=1000,3000,5000, CMDCLASS=True)",
+    "output_package": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\55. TVXD.BG V52 - Chon block bat ky rai luoi"
+  },
+  "next_action": "Chủ sở hữu đóng AutoCAD, chạy CAI_DAT.cmd trong 55. TVXD.BG V52 - Chon block bat ky rai luoi, mở lại AutoCAD kiểm tra nút CHỌN BLOCK RẢI trong khung Bố trí đèn."
+}

@@ -1,0 +1,27 @@
+{
+  "task_id": "TASK-0059",
+  "title": "SDNL TỦ V49: Sửa lỗi mất Pđ (bẫy AutoLISP or), tự tính Idm MCCB nhánh tầng & nén chữ không tràn khung",
+  "tier": "Nhẹ",
+  "branch": "task/TASK-0055-v45-wires-and-lights",
+  "base_commit": "dcb6b49",
+  "writer": "Gemini (Antigravity)",
+  "reviewer": "Pending independent review",
+  "status": "READY_FOR_OWNER_ACCEPTANCE",
+  "scope": [
+    "products/meps/release/TVXD.BG_V4/MEPS060/SDNL/MepsSdnl066.lsp",
+    "products/meps/release/TVXD.BG_V4/SHA256SUMS.json"
+  ],
+  "changes": [
+    "Khắc phục nguyên nhân gốc mất dòng Pđ trên bản V48: trong AutoLISP hàm (or ...) trả về T thay vì số dòng, khiến (SDT:xcell cells pdkdRow 2) trả về rỗng. Đã thay bằng chuỗi (if (null pdkdRow) ...) hỗ trợ cả 3 nhãn cột A: 'Pđ / Kđ', 'Pđ / cosφ' và 'Pđ'.",
+    "Đưa đầy đủ bản sửa SDT:calc-own-idm (tự tính dòng định mức Idm cho MCCB nhánh riêng từng tầng thay vì '...A') và SDT:fit-attr-width (tự nén WidthFactor/Height cho DONG_PD, DONG_PTT, KICH_THUOC chống tràn viền khung tủ) vào gói cài đặt V49."
+  ],
+  "verification": {
+    "accoreconsole_2021": "VERIFY_V49_SDNL_RESULT=PASS (V49_ERR=NONE, V49_P1_PD='Pđ =115.67kW', V49_P1_PTT='Ptt =85.02kW, Itt=149.22A', V49_P1_OWN_IDM='40A', V49_P2_PD='Pđ =6.3kW')",
+    "manifest_hash": "MEPS060/SDNL/MepsSdnl066.lsp SHA256=3ab05ac035dc0b5a23be19f2c7bd1e877119c5083ce5178e04476544002cf773; 300/300 Missing=0 Mismatch=0",
+    "output_package": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\52. TVXD.BG V49 - Fix mat Pd & tinh Idm MCCB nhanh tang"
+  },
+  "limitations": [
+    "Chưa commit/push lên nhánh task/TASK-0055-v45-wires-and-lights; chờ chủ sở hữu cài và nghiệm thu V49 trên AutoCAD."
+  ],
+  "next_action": "Chủ sở hữu đóng AutoCAD, chạy CAI_DAT.cmd trong bản 52. TVXD.BG V49, rồi mở lại bản vẽ nạp Nha_A.xlsm để kiểm tra dòng Pđ và dòng định mức MCCB nhánh tầng."
+}

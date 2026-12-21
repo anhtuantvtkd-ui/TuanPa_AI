@@ -1,0 +1,33 @@
+{
+  "task_id": "TASK-0060",
+  "title": "MEPS Nét dây V50: Tự động chiếu điểm bắt Z ≠ 0 về mặt phẳng XY (Z = 0) khi vẽ dây",
+  "tier": "Vừa",
+  "branch": "task/TASK-0055-v45-wires-and-lights",
+  "base_commit": "dcb6b49",
+  "writer": "Gemini (Antigravity)",
+  "reviewer": "OpenAI Codex (gpt-6.3-astra)",
+  "status": "READY_FOR_OWNER_ACCEPTANCE",
+  "scope": [
+    "products/meps/src/Modules/HtktWireFix027.cs",
+    "products/meps/tools/merge_toado.cs",
+    "products/meps/src/Modules/WirePlugin010.cs",
+    "products/meps/release/TVXD.BG_V4/MEPS060/TVXD.Meps.dll",
+    "products/meps/release/TVXD.BG_V4/SHA256SUMS.json"
+  ],
+  "changes": [
+    "Thêm HtktWireFix027.ProjectPointToXY(Point3d p): khi tọa độ hữu hạn và p.Z != 0.0 thì tự động chiếu về (p.X, p.Y, 0.0); giữ nguyên NaN/Infinity để validator từ chối điểm vô hiệu.",
+    "Thêm 2 IL hook trong merge_toado.cs ngay sau PromptPointResult::get_Value() trong WirePlugin010::Route018 (trước WireRoute018::PointIssue và WireRoute018::Add), giữ nguyên hoàn toàn hợp đồng database-level của WireRoute018.",
+    "Đồng bộ cùng logic vào WirePlugin010.cs (nhánh #if WIRECOMMIT018 và nhánh #else)."
+  ],
+  "review": {
+    "reviewer_model": "gpt-6.3-astra (codex-cli 0.179.0-alpha.5.1)",
+    "result": "FINDINGS_FIXED_AND_REBUILT",
+    "notes": "Codex xác nhận IL hook đúng 2 vị trí, bảo toàn stack, giữ nguyên NaN/Infinity/UCS/WireRoute018; bắt 1 ca biên nhỏ 0 < |Z| <= 1e-8 (đã sửa từ Math.Abs(Z) > 1e-8 sang Z != 0.0 theo đề xuất và build/verify lại)."
+  },
+  "verification": {
+    "build_v4": "PASS (WirePlugin010 ProjectPointToXY hooks: 2; DLL SHA256=52ff69d838f8253f06501da5f1da44c36668fcf831c128b9e436377216cc99a1)",
+    "accoreconsole_2021": "VERIFY_V50_WIREZ_RESULT=PASS (V50_P1=(123.4,567.8,0), V50_P2=(10,20,0), V50_JIT_ROUTE018=OK)",
+    "output_package": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\53. TVXD.BG V50 - Net day tu chieu Z=0"
+  },
+  "next_action": "Chủ sở hữu đóng AutoCAD, chạy CAI_DAT.cmd trong 53. TVXD.BG V50 - Net day tu chieu Z=0, rồi mở lại bản vẽ thử vẽ dây bắt trực tiếp vào block đèn chống ẩm."
+}

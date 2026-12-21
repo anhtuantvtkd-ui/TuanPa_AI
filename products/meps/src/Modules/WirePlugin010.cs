@@ -122,9 +122,9 @@ namespace Tvxd.Meps {
 #endif
     while(true){Context(r);var opt=new PromptPointOptions(points.Count==0?"\nĐiểm đầu (Esc huỷ): ":"\nĐiểm tiếp theo (Enter xong / Esc huỷ): "){AllowNone=points.Count>0};if(points.Count>0){opt.UseBasePoint=true;opt.BasePoint=points[points.Count-1];opt.UseDashedLine=false;}var got=r.doc.Editor.GetPoint(opt);
      if(got.Status==PromptStatus.Cancel){Message("Đã huỷ tuyến; không tạo nét nào.",false);return;}if(got.Status==PromptStatus.None){if(points.Count<2){Message("Cần hai điểm; chưa tạo nét.",false);return;}break;}if(got.Status!=PromptStatus.OK){Message("Đã dừng; chưa tạo nét.",true);return;}
-     // F4: re-prompt instead of discarding the route.
-     if(Math.Abs(got.Value.Z)>1e-8){Message("Điểm ngoài mặt phẳng XY (Z ≠ 0); chọn lại điểm khác (tuyến đang vẽ giữ nguyên).",true);continue;}
-     if(points.Count>0&&got.Value.DistanceTo(points[points.Count-1])<1e-8){Message("Điểm trùng; chọn điểm khác.",false);continue;}points.Add(got.Value);preview.Show(points);}
+     // Auto-project picked point to XY plane (Z = 0) so snapping to blocks/Xrefs with non-zero Z draws seamlessly.
+     var pt=(WireModel010.Finite(got.Value.X)&&WireModel010.Finite(got.Value.Y)&&WireModel010.Finite(got.Value.Z)&&got.Value.Z!=0.0)?new Point3d(got.Value.X,got.Value.Y,0.0):got.Value;
+     if(points.Count>0&&pt.DistanceTo(points[points.Count-1])<1e-8){Message("Điểm trùng; chọn điểm khác.",false);continue;}points.Add(pt);preview.Show(points);}
     preview.Dispose();preview=null;Context(r);
 #if STANDARDS012
     if(r.preset!=null){StandardsCad012.DrawPreset(r.doc.Database,r.preset,points,Settings(r.doc));Remember(r);Message("Đã vẽ "+(points.Count-1)+" đoạn nét chuẩn "+r.preset.layer+" (ByLayer, layer có sẵn hoặc vừa chuẩn bị). Undo để hoàn tác tuyến.",false);return;}
@@ -152,9 +152,10 @@ namespace Tvxd.Meps {
      if(got.Status==PromptStatus.Keyword){if(!string.Equals(got.StringResult,"U",StringComparison.OrdinalIgnoreCase))continue;
       try{Message(route.Undo(Settings(r.doc)),false);}catch(System.Exception ex){Message(WireRoute018.Retained(ex.Message,route.SegmentCount),true);return;}continue;}
      if(got.Status!=PromptStatus.OK){Message(WireRoute018.Retained("Đã dừng chọn điểm.",route.SegmentCount),true);return;}
-     // F4 and invalid/duplicate/limit points: re-prompt, nothing written.
-     string issue=route.PointIssue(got.Value);if(issue!=null){Message(issue,true);continue;}
-     try{route.Add(got.Value,Settings(r.doc));if(route.SegmentCount>0)Remember(r);}catch(ArgumentException ex){Message(ex.Message,true);continue;}catch(System.Exception ex){Message(WireRoute018.Retained(ex.Message,route.SegmentCount),true);return;}}
+     // Auto-project picked point to XY plane (Z = 0) when finite, so snapping to blocks/Xrefs with Z != 0 never blocks drawing.
+     var pt=(WireModel010.Finite(got.Value.X)&&WireModel010.Finite(got.Value.Y)&&WireModel010.Finite(got.Value.Z)&&got.Value.Z!=0.0)?new Point3d(got.Value.X,got.Value.Y,0.0):got.Value;
+     string issue=route.PointIssue(pt);if(issue!=null){Message(issue,true);continue;}
+     try{route.Add(pt,Settings(r.doc));if(route.SegmentCount>0)Remember(r);}catch(ArgumentException ex){Message(ex.Message,true);continue;}catch(System.Exception ex){Message(WireRoute018.Retained(ex.Message,route.SegmentCount),true);return;}}
     int saved=route.SegmentCount;
     Message(saved==0?"Đã dừng; không tạo nét nào.":"Đã dừng; giữ "+saved+" đoạn "+what+" (đã lưu từng đoạn). UNDO sau lệnh có thể hoàn tác cả tuyến; U trong lúc vẽ bỏ đoạn vừa vẽ.",false);}
    catch(System.Exception ex){Message(WireRoute018.Retained(ex.Message,route.SegmentCount),true);}finally{route.Finish();}}

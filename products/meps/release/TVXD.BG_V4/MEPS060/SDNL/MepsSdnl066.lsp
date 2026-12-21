@@ -43,6 +43,9 @@
       *NOIDAT* 1402.8
       *PTT_DX* 436.1
       *LO_DY* -1649.1
+      *SPLIT_GAP* 760.0
+      *SPLIT_DY* 1427.0
+      *SDT-ALL-TU-NAMES* nil
       *KICHTHUOC* "800x600x250"
       *KIEU* "Tuan_arial"
       *SDT-SHEET* "KHOI_A_DXF")
@@ -168,6 +171,34 @@
   (list
     (if (> (length a) 0) (SDT:num-clean (nth 0 a)) "")
     (if (> (length a) 1) (SDT:num-clean (nth 1 a)) "")))
+
+(defun SDT:extract-first-num (s / i len ch found out)
+  ;; Lay chuoi so dau tien o bat ky vi tri nao trong s (vi du "cosφ=0.87" -> "0.87")
+  (setq s (SDT:trim (if s s ""))
+        len (strlen s) i 1 found nil out "")
+  (while (<= i len)
+    (setq ch (substr s i 1))
+    (cond
+      ((vl-string-search ch "0123456789.,")
+        (setq found T out (strcat out ch)))
+      (found
+        (setq i len)))
+    (setq i (1+ i)))
+  (if (= out "") "" (SDT:num-clean out)))
+
+(defun SDT:parse-pd-cos (s / a pd raw2 eqp afterEq cosv)
+  ;; "6.296 kW / cos\U+03C6=0.87" -> ("6.3" "COS:0.87")
+  ;; "6.296 kW / 0.9" (file cu co Kd) -> ("6.3" "") (bo Kd gay hieu nham)
+  (setq a (SDT:split (if s s "") "/")
+        pd (if (> (length a) 0) (SDT:num-clean (nth 0 a)) "")
+        raw2 (if (> (length a) 1) (SDT:trim (nth 1 a)) ""))
+  (if (vl-string-search "COS" (strcase raw2))
+    (progn
+      (setq eqp (vl-string-search "=" raw2)
+            afterEq (if eqp (substr raw2 (+ eqp 2)) raw2)
+            cosv (SDT:extract-first-num afterEq))
+      (list pd (if (= cosv "") "" (strcat "COS:" cosv))))
+    (list pd "")))
 
 (defun SDT:reg-panel-app ()
   (if (not (tblsearch "APPID" *SDT-PANEL-APP*))
@@ -463,7 +494,7 @@
       (setq hit T)))
   hit)
 
-(defun SDT:read-one-panel (cells r1 r2 / matu nguon capnguon cbtong pdkd ptti kt
+(defun SDT:read-one-panel (cells r1 r2 / matu nguon capnguon cbtong pdkd pdkdRow ptti kt
                                       rlo rcb rcap rlap rpha rpt rpkw rid rows c lastc cb lo
                                       cbp pp qq ptype pcap dtu)
   (setq matu     (SDT:xcell cells r1 2)
@@ -478,15 +509,19 @@
   ;; Ghi nho hang ID MACH / LO RA cua tu de canh bao trung chi ra dung o Excel.
   (setq *SDC-PANEL-ROWS* (cons (list (SDT:trim matu) rid rlo) *SDC-PANEL-ROWS*))
 
+  (setq pdkdRow (SDT:find-row cells r1 r2 "P\\U+0111 / K\\U+0111"))
+  (if (null pdkdRow) (setq pdkdRow (SDT:find-row cells r1 r2 "P\\U+0111 / cos\\U+03C6")))
+  (if (null pdkdRow) (setq pdkdRow (SDT:find-row cells r1 r2 "P\\U+0111")))
+  (if (null pdkdRow) (setq pdkdRow (SDP:required-row cells r1 r2 "P\\U+0111 / K\\U+0111")))
   (setq nguon    (SDT:xcell cells (SDP:required-row cells r1 r2 "NGU\\U+1ED2N T\\U+1EEA") 2)
         capnguon (SDT:xcell cells (SDP:required-row cells r1 r2 "C\\U+00C1P C\\U+1EA4P NGU\\U+1ED2N") 2)
         cbtong   (SDT:xcell cells (SDP:required-row cells r1 r2 "APTOMAT T\\U+1ED4NG") 2)
-        pdkd     (SDT:xcell cells (SDP:required-row cells r1 r2 "P\\U+0111 / K\\U+0111") 2)
+        pdkd     (SDT:xcell cells pdkdRow 2)
         ptti     (SDT:xcell cells (SDP:required-row cells r1 r2 "Ptt / Itt") 2)
         kt       (SDT:xcell cells (SDP:required-row cells r1 r2 "K\\U+00CDCH TH\\U+01AF\\U+1EDAC T\\U+1EE6") 2))
 
   (setq cbp (SDT:parse-cb cbtong)
-        pp  (SDT:parse-pair pdkd)
+        pp  (SDT:parse-pd-cos pdkd)
         qq  (SDT:parse-pair ptti)
         ptype (if (vl-string-search "." matu) "TP" "TU")
         lo '())
@@ -609,14 +644,66 @@
       result)))
 
 
-(defun SDT:ve-khung (x0 y0 n / W r)
+(defun SDT:collect-tu-names (data / out one matu ptype)
+  (setq out '())
+  (foreach one data
+    (setq matu (car one)
+          ptype (strcase (SDT:fld (cadr one) 0)))
+    (if (and (= ptype "TU") (not (SDC:blank-p matu)))
+      (setq out (cons (SDC:norm matu) out))))
+  out)
+
+(defun SDT:is-floor-feeder-lo (matu r tuNames / ma pt maNorm)
+  (setq ma (SDT:trim (SDT:fld r 1))
+        pt (strcase (SDT:trim (SDT:fld r 2)))
+        maNorm (SDC:norm ma))
+  (cond
+    ((= maNorm "") nil)
+    ((= maNorm (SDC:norm matu)) nil)
+    ((and tuNames (member maNorm tuNames)) T)
+    ((and (null tuNames)
+          (not (vl-string-search "." ma))
+          (or (SDC:starts-with-ci ma "T\\U+0110T-T")
+              (SDC:starts-with-ci ma "TDT-T")
+              (SDC:starts-with-ci pt "T\\U+1EA6NG ")
+              (SDC:starts-with-ci pt "T\\U+1EE6 \\U+0110I\\U+1EC6N T\\U+1EA6NG")))
+      T)
+    (T nil)))
+
+(defun SDT:split-floor-los (matu dtu lo / ptype feeders own r)
+  ;; Tra ve (feeders own) neu tu tang (TU) vua co lo cap tu tang khac vua co lo rieng tang nay.
+  ;; Neu khong du 2 nhom thi tra ve nil (ve 1 thanh cai nhu cu).
+  (setq ptype (strcase (SDT:fld dtu 0))
+        feeders '()
+        own '())
+  (if (= ptype "TU")
+    (progn
+      (foreach r lo
+        (if (SDT:is-floor-feeder-lo matu r *SDT-ALL-TU-NAMES*)
+          (setq feeders (append feeders (list r)))
+          (setq own (append own (list r)))))
+      (if (and (> (length feeders) 0) (> (length own) 0))
+        (list feeders own)
+        nil))
+    nil))
+
+(defun SDT:busbar-center (xStart n)
+  ;; Tam truc cac lo ra: trung khit aptomat giua khi n le, can giua tuyet doi khi n chan.
+  (+ xStart *C1* (* (/ (float (1- (max n 1))) 2.0) *P*)))
+
+(defun SDT:busbar-len (n)
+  ;; Chieu dai thanh cai doi xung 2 dau (*C1* trai = *C1* phai) quanh n lo ra.
+  (+ *C1* (* (1- (max n 1)) *P*) *C1*))
+
+(defun SDT:ve-khung (x0 y0 n / W Wbus r)
   (setq W (max (+ *C1* (* (1- n) *P*) *LE*)
-               (+ *C1* (* 3 *P*) *LE*)))
+               (+ *C1* (* 3 *P*) *LE*))
+        Wbus (SDT:busbar-len n))
 
   (SDT:mk
     (list '(0 . "LWPOLYLINE") '(8 . "CDC-E-Equip") '(100 . "AcDbEntity")
           '(100 . "AcDbPolyline") '(90 . 2) '(70 . 0) (cons 43 *NET*)
-          (list 10 x0 y0) (list 10 (+ x0 W) y0)))
+          (list 10 x0 y0) (list 10 (+ x0 Wbus) y0)))
 
   (foreach r *Y_BANG*
     (SDT:L2 (- x0 16.5) (+ y0 r) (+ x0 W -83.9) (+ y0 r) "CCU-E-Note"))
@@ -650,10 +737,76 @@
   (SDT:TX2 "T\\U+1EE6 \\U+0110I\\U+1EC6N" (+ x0 -4202.8) (+ y0 -168.9) 1 "0" 90.0)
   W)
 
-(defun SDT:ve-tu (x0 y0 matu dtu lo / n W i r pcap motpha)
+(defun SDT:ve-khung-split (x0 y0 nL nR / WL WR WbusL WbusR xR0 W dy kTren r yr)
+  ;; Ve khung tu co 2 thanh cai tach biet:
+  ;;   - Thanh cai TRAI (WbusL): cac lo cap cho tu tang khac (T2, T3, T4, ... TN)
+  ;;   - Thanh cai PHAI (WbusR): cac lo rieng cua tang nay (co aptomat rieng phia tren)
+  (setq WL (+ *C1* (* (1- nL) *P*) *LE*)
+        WR (max (+ *C1* (* (1- nR) *P*) *LE*)
+                (+ *C1* (* 3 *P*) *LE*))
+        WbusL (SDT:busbar-len nL)
+        WbusR (SDT:busbar-len nR)
+        xR0 (+ x0 WL *SPLIT_GAP*)
+        W (+ WL *SPLIT_GAP* WR)
+        dy *SPLIT_DY*
+        kTren (+ *K_TREN* dy))
+
+  ;; 1) Thanh cai TRAI (nhanh cap cac tang khac - doi xung 2 dau quanh nL lo)
+  (SDT:mk
+    (list '(0 . "LWPOLYLINE") '(8 . "CDC-E-Equip") '(100 . "AcDbEntity")
+          '(100 . "AcDbPolyline") '(90 . 2) '(70 . 0) (cons 43 *NET*)
+          (list 10 x0 y0) (list 10 (+ x0 WbusL) y0)))
+
+  ;; 2) Thanh cai PHAI (nhanh rieng tang nay - doi xung 2 dau quanh nR lo)
+  (SDT:mk
+    (list '(0 . "LWPOLYLINE") '(8 . "CDC-E-Equip") '(100 . "AcDbEntity")
+          '(100 . "AcDbPolyline") '(90 . 2) '(70 . 0) (cons 43 *NET*)
+          (list 10 xR0 y0) (list 10 (+ xR0 WbusR) y0)))
+
+  ;; 3) Bang duoi tach 2 khoi tuong ung thanh cai TRAI va PHAI
+  (foreach r *Y_BANG*
+    (SDT:L2 (- x0 16.5) (+ y0 r) (+ x0 WL -83.9) (+ y0 r) "CCU-E-Note")
+    (SDT:L2 (- xR0 16.5) (+ y0 r) (+ xR0 WR -83.9) (+ y0 r) "CCU-E-Note"))
+  (SDT:L2 (+ x0 WL -83.9) (+ y0 -8944.7) (+ x0 WL -83.9) (+ y0 -14503.5) "CCU-E-Note")
+  (SDT:L2 (+ xR0 WR -83.9) (+ y0 -8944.7) (+ xR0 WR -83.9) (+ y0 -14503.5) "CCU-E-Note")
+
+  ;; 4) Vo tu chung bao quanh ca 2 thanh cai va 2 tang aptomat
+  (SDT:L2 (+ x0 *K_TRAI*) (+ y0 *K_DUOI*) (+ x0 W *K_PHAI*) (+ y0 *K_DUOI*) "CDC-E-Equip")
+  (SDT:L2 (+ x0 W *K_PHAI*) (+ y0 *K_DUOI*) (+ x0 W *K_PHAI*) (+ y0 kTren) "CDC-E-Equip")
+  (SDT:L2 (+ x0 W *K_PHAI*) (+ y0 kTren) (+ x0 *K_TRAI*) (+ y0 kTren) "CDC-E-Equip")
+  (SDT:L2 (+ x0 *K_TRAI*) (+ y0 kTren) (+ x0 *K_TRAI*) (+ y0 *K_DUOI*) "CDC-E-Equip")
+
+  ;; 5) O ten tu goc tren phai (nang len theo kTren)
+  (SDT:L2 (+ x0 W *TDT_R*) (+ y0 2531.9 dy) (+ x0 W *TDT_L*) (+ y0 2531.9 dy) "CDC-E-Equip")
+  (SDT:mk
+    (list '(0 . "LWPOLYLINE") '(8 . "CDC-E-Equip") '(100 . "AcDbEntity")
+          '(100 . "AcDbPolyline") '(90 . 3) '(70 . 0)
+          (list 10 (+ x0 W *TDT_R*) (+ y0 2010.0 dy))
+          (list 10 (+ x0 W *TDT_L*) (+ y0 2010.0 dy))
+          (list 10 (+ x0 W *TDT_L*) (+ y0 kTren))))
+
+  ;; 6) Ky hieu noi dat
+  (if (tblsearch "BLOCK" "A$C6A807301")
+    (SDT:mk
+      (list '(0 . "INSERT") '(8 . "CDC-E-Equip") '(2 . "A$C6A807301")
+            (list 10 (+ x0 W *NOIDAT*) (+ y0 -2814.4) 0.0)
+            '(41 . 0.91) '(42 . 0.91) '(43 . 0.91))))
+
+  ;; 7) Cot nhan ben trai (phan tren nang len theo dy de khop vo tu cao hon)
+  (foreach r *NHAN_NGANG*
+    (setq yr (if (> (car r) 1000.0) (+ (car r) dy) (car r)))
+    (SDT:L2 (+ x0 *NHAN_PHAI*) (+ y0 yr) (+ x0 (cadr r)) (+ y0 yr) "0"))
+  (SDT:L2 (+ x0 -4566.4) (+ y0 4231.3 dy) (+ x0 -4566.4) (+ y0 -14503.5) "0")
+  (SDT:L2 (+ x0 -3839.1) (+ y0 kTren) (+ x0 -3839.1) (+ y0 -2818.2) "0")
+  (foreach r *NHAN*
+    (setq yr (if (> (caddr r) 1000.0) (+ (caddr r) dy) (caddr r)))
+    (SDT:TX2 (car r) (+ x0 (cadr r)) (+ y0 yr) 0 "0" 0.0))
+  (SDT:TX2 "T\\U+1EE6 \\U+0110I\\U+1EC6N" (+ x0 -4202.8) (+ y0 -168.9) 1 "0" 90.0)
+  (list W WL WR xR0))
+
+(defun SDT:ve-tu (x0 y0 matu dtu lo / split feeders own nL nR geom W WL WR xR0 xMidL xMidR yTap n i r pcap motpha fcb fLoai fCuc fIdm fIcu)
   (setq *SDT-CURRENT-PANEL* matu)
-  (setq n (length lo)
-        W (SDT:ve-khung x0 y0 n))
+  (setq split (SDT:split-floor-los matu dtu lo))
 
   (setq pcap   (strcase (SDT:fld dtu 15))
         motpha (and (member (strcase (SDT:fld dtu 5)) '("1P" "1P+N" "2P"))
@@ -663,46 +816,87 @@
            (vl-some '(lambda (r) (not (= (strcase (SDT:fld r 9)) pcap))) lo))
     (princ (strcat "\n   [CANH BAO PHA] " matu " co lo khac pha cap " pcap)))
 
-  (SDT:chen
-    (if (= (strcase (SDT:fld dtu 0)) "TP") "SDNL_TU_PHONG" "SDNL_TU")
-    (+ x0 (/ W 2.0)) y0
-    (list
-      (cons "TIEU_DE" (strcat "S\\U+01A0 \\U+0110\\U+1ED2 NGUY\\U+00CAN L\\U+00DD " (SDT:fld dtu 2)))
-      (cons "ID_MACH" (strcat matu "-AT"))
-      (cons "AT_LOAI" (SDT:fld dtu 4))
-      (cons "AT_CUC"  (SDT:fld dtu 5))
-      (cons "AT_IDM"  (if (= (SDT:fld dtu 6) "") "" (strcat (SDT:fld dtu 6) "A")))
-      (cons "AT_ICU"  (SDT:fld dtu 7))
-      (cons "CAP_NGUON" (SDT:fld dtu 8))
-      (cons "NGUON_TU" (if (= (SDT:fld dtu 14) "")
-                          "T\\U+1EEA T\\U+1EE6 \\U+0110I\\U+1EC6N H\\U+1EA0 TH\\U+1EBE \\U+0110\\U+1EBEN"
-                          (strcat "T\\U+1EEA T\\U+1EE6 " (SDT:fld dtu 14) " \\U+0110\\U+1EBEN")))))
+  (if split
+    (progn
+      (setq feeders (car split)
+            own     (cadr split)
+            nL      (length feeders)
+            nR      (length own)
+            geom    (SDT:ve-khung-split x0 y0 nL nR)
+            W       (nth 0 geom)
+            WL      (nth 1 geom)
+            WR      (nth 2 geom)
+            xR0     (nth 3 geom)
+            xMidL   (SDT:busbar-center x0 nL)
+            xMidR   (SDT:busbar-center xR0 nR)
+            yTap    (+ y0 *SPLIT_DY* 273.0))
 
-  (SDT:chen "SDNL_PTT" (+ x0 W *PTT_DX*) y0
-    (list
-      (cons "TEN_TU" (SDT:fld dtu 2))
-      (cons "KICH_THUOC" (if (= (SDT:fld dtu 3) "") *KICHTHUOC* (SDT:fld dtu 3)))
-      (cons "DONG_PD" (if (= (SDT:fld dtu 9) "") ""
-                        (strcat "P\\U+0111 =" (SDT:lead-zero (SDT:trim (SDT:fld dtu 9))) "kW, K\\U+0111=" (SDT:lead-zero (SDT:trim (SDT:fld dtu 10))))))
-      (cons "DONG_PTT" (if (= (SDT:fld dtu 11) "") ""
-                         (strcat "Ptt =" (SDT:lead-zero (SDT:trim (SDT:fld dtu 11))) "kW, Itt=" (SDT:lead-zero (SDT:trim (SDT:fld dtu 12))) "A")))))
+      ;; Aptomat tong toan nha (block SDNL_TU giu nguyen attribute, dat tren truc thanh cai PHAI)
+      (SDT:chen "SDNL_TU" xMidR (+ y0 *SPLIT_DY*) (SDT:tu-attrs matu dtu))
 
-  (setq i 0)
-  (foreach r lo
-    (SDT:chen "SDNL_LO" (+ x0 *C1* (* i *P*)) (+ y0 *LO_DY*)
-      (list
-        (cons "MA_MACH" (SDT:fld r 1))
-        (cons "PHU_TAI" (SDT:fld r 2))
-        (cons "LOAI_AT" (SDT:fld r 3))
-        (cons "SO_CUC" (SDT:fld r 4))
-        (cons "IDM" (if (= (SDT:fld r 5) "") "" (strcat (SDT:fld r 5) "A")))
-        (cons "ICU" (SDT:fld r 6))
-        (cons "CAP" (SDT:fld r 7))
-        (cons "ONG" (SDT:fld r 8))
-        (cons "PHA" (SDT:fld r 9))
-        (cons "P_KW" (SDT:lead-zero (SDT:trim (SDT:fld r 10))))
-        (cons "ID_MACH" (SDT:fld r 11))))
-    (setq i (1+ i)))
+      ;; Nhanh re tu sau Aptomat tong sang thanh cai TRAI (cap cac tang khac)
+      (SDT:mk
+        (list '(0 . "LWPOLYLINE") '(8 . "CDC-E-Wire") '(100 . "AcDbEntity")
+              '(100 . "AcDbPolyline") '(90 . 3) '(70 . 0)
+              (list 10 xMidR yTap)
+              (list 10 xMidL yTap)
+              (list 10 xMidL y0)))
+      (SDT:mk
+        (list '(0 . "CIRCLE") '(8 . "CDC-E-Wire")
+              (list 10 xMidR yTap 0.0) '(40 . 60.0)))
+
+      ;; Aptomat rieng cho tang nay (dat giua diem re nhanh va thanh cai PHAI)
+      (if (tblsearch "BLOCK" "di2")
+        (SDT:mk
+          (list '(0 . "INSERT") '(8 . "CDC-E-Equip") '(2 . "di2")
+                (list 10 xMidR (+ y0 427.0) 0.0)
+                '(41 . 0.8) '(42 . 0.8) '(43 . 0.8))))
+      (SDT:mk
+        (list '(0 . "LWPOLYLINE") '(8 . "CDC-E-Wire") '(100 . "AcDbEntity")
+              '(100 . "AcDbPolyline") '(90 . 2) '(70 . 0)
+              (list 10 xMidR (+ y0 427.0))
+              (list 10 xMidR y0)))
+
+      ;; Nhan thong so Aptomat rieng tang nay (tu tinh Idm theo tong P cua cac lo tang nay, co the sua truc tiep tren CAD)
+      (setq fcb   (car feeders)
+            fLoai (if (/= (SDT:trim (SDT:fld fcb 3)) "") (SDT:trim (SDT:fld fcb 3)) (SDT:fld dtu 4))
+            fCuc  (if (/= (SDT:trim (SDT:fld dtu 5)) "") (SDT:trim (SDT:fld dtu 5)) "3P")
+            fIdm  (SDT:calc-own-idm dtu own)
+            fIcu  (if (/= (SDT:trim (SDT:fld fcb 6)) "") (SDT:trim (SDT:fld fcb 6)) (SDT:fld dtu 7)))
+      (SDT:TX2 (if (= fLoai "") "MCCB" fLoai) (+ xMidR 226.4) (+ y0 1327.0) 0 "CCU-E-Note" 0.0)
+      (SDT:TX2 fCuc                           (+ xMidR 226.4) (+ y0 993.7)  0 "CCU-E-Note" 0.0)
+      (SDT:TX2 (if (= fIdm "") "...A" (strcat fIdm "A")) (+ xMidR 226.4) (+ y0 660.3) 0 "CCU-E-Note" 0.0)
+      (SDT:TX2 (if (= fIcu "") "...kA" fIcu)  (+ xMidR 226.4) (+ y0 327.0)  0 "CCU-E-Note" 0.0)
+
+      ;; Block PTT goc tren phai
+      (SDT:chen "SDNL_PTT" (+ x0 W *PTT_DX*) (+ y0 *SPLIT_DY*) (SDT:ptt-attrs dtu))
+
+      ;; Cac lo cap cho tu tang khac tren thanh cai TRAI
+      (setq i 0)
+      (foreach r feeders
+        (SDT:chen "SDNL_LO" (+ x0 *C1* (* i *P*)) (+ y0 *LO_DY*) (SDT:lo-attrs r))
+        (setq i (1+ i)))
+
+      ;; Cac lo rieng tang nay tren thanh cai PHAI
+      (setq i 0)
+      (foreach r own
+        (SDT:chen "SDNL_LO" (+ xR0 *C1* (* i *P*)) (+ y0 *LO_DY*) (SDT:lo-attrs r))
+        (setq i (1+ i))))
+    (progn
+      (setq n (length lo)
+            W (SDT:ve-khung x0 y0 n))
+
+      (SDT:chen
+        (if (= (strcase (SDT:fld dtu 0)) "TP") "SDNL_TU_PHONG" "SDNL_TU")
+        (SDT:busbar-center x0 n) y0
+        (SDT:tu-attrs matu dtu))
+
+      (SDT:chen "SDNL_PTT" (+ x0 W *PTT_DX*) y0 (SDT:ptt-attrs dtu))
+
+      (setq i 0)
+      (foreach r lo
+        (SDT:chen "SDNL_LO" (+ x0 *C1* (* i *P*)) (+ y0 *LO_DY*) (SDT:lo-attrs r))
+        (setq i (1+ i)))))
   (setq *SDT-CURRENT-PANEL* nil)
   W)
 
@@ -717,6 +911,61 @@
           (setq hit (vla-get-TextString at))))))
   hit)
 
+(defun SDT:calc-own-idm (dtu own / pOwn maxLo r pv iv ptt itt iPerKw kd iOwn iReq mainIdm stds pick)
+  ;; Tinh dong dinh muc (A) cho Aptomat rieng nhanh tang hien tai (khi tach thanh cai)
+  ;; dua tren tong P(kW) cac lo rieng cua tang do va ti so Itt/Ptt cua tu.
+  (setq pOwn 0.0 maxLo 0.0)
+  (foreach r own
+    (setq pv (atof (vl-string-translate "," "." (SDT:trim (SDT:fld r 10))))
+          iv (atof (vl-string-translate "," "." (SDT:trim (SDT:fld r 5)))))
+    (if (> pv 0.0) (setq pOwn (+ pOwn pv)))
+    (if (> iv maxLo) (setq maxLo iv)))
+  (setq mainIdm (atof (vl-string-translate "," "." (SDT:trim (SDT:fld dtu 6)))))
+  (if (<= pOwn 0.0)
+    (if (> mainIdm 0.0) (itoa (fix (+ mainIdm 0.5))) "")
+    (progn
+      (setq ptt (atof (vl-string-translate "," "." (SDT:trim (SDT:fld dtu 11))))
+            itt (atof (vl-string-translate "," "." (SDT:trim (SDT:fld dtu 12))))
+            iPerKw (if (and (> ptt 0.0) (> itt 0.0))
+                     (/ itt ptt)
+                     (if (member (strcase (SDT:trim (SDT:fld dtu 5))) '("1P" "1P+N" "2P")) 5.348 1.786))
+            kd   (if (> (length own) 1) 0.8 1.0)
+            iOwn (* pOwn kd iPerKw)
+            iReq (max (* iOwn 1.3) maxLo)
+            stds '(10 16 20 25 32 40 50 63 75 100 125 150 160 200 225 250 300 315 350 400 500 630 800 1000 1250 1600)
+            pick nil)
+      (foreach s stds
+        (if (and (null pick) (>= (float s) iReq))
+          (setq pick s)))
+      (if (null pick) (setq pick (fix (+ iReq 0.99))))
+      (if (and (> mainIdm 0.0) (> (float pick) mainIdm))
+        (setq pick (fix (+ mainIdm 0.5))))
+      (itoa pick))))
+
+(defun SDT:fit-attr-width (at maxW baseScale baseH / pMin pMax curW curScale newScale newH)
+  ;; Tu dong nen WidthFactor (toi thieu 0.45) va neu van vuot thi giam Height de chu khong bao gio tran khung tu
+  (if (and at (> maxW 0.0))
+    (progn
+      (vl-catch-all-apply 'vla-put-ScaleFactor (list at baseScale))
+      (vl-catch-all-apply 'vla-put-Height (list at baseH))
+      (if (not (vl-catch-all-error-p
+                 (vl-catch-all-apply 'vla-GetBoundingBox (list at 'pMin 'pMax))))
+        (progn
+          (setq pMin (vlax-safearray->list pMin)
+                pMax (vlax-safearray->list pMax)
+                curW (- (car pMax) (car pMin)))
+          (if (> curW maxW)
+            (progn
+              (setq curScale (vla-get-ScaleFactor at)
+                    newScale (* curScale (/ maxW curW)))
+              (if (>= newScale 0.45)
+                (vl-catch-all-apply 'vla-put-ScaleFactor (list at newScale))
+                (progn
+                  (vl-catch-all-apply 'vla-put-ScaleFactor (list at 0.45))
+                  (setq newH (* baseH (/ newScale 0.45)))
+                  (if (< newH 100.0) (setq newH 100.0))
+                  (vl-catch-all-apply 'vla-put-Height (list at newH)))))))))))
+
 (defun SDT:set-attrs (obj alist / arr at tag v n)
   (setq n 0)
   (if (= :vlax-true (vla-get-HasAttributes obj))
@@ -728,6 +977,13 @@
         (if v
           (progn
             (vla-put-TextString at (if (= v "") " " v))
+            (cond
+              ((or (= tag "DONG_PD") (= tag "DONG_PTT"))
+                (SDT:fit-attr-width at 2360.0 0.8 200.0))
+              ((= tag "KICH_THUOC")
+                (SDT:fit-attr-width at 2280.0 0.8 200.0))
+              ((= tag "TEN_TU")
+                (SDT:fit-attr-width at 2280.0 1.0 280.0)))
             (setq n (1+ n)))))))
   n)
 
@@ -761,12 +1017,14 @@
                         "T\\U+1EEA T\\U+1EE6 \\U+0110I\\U+1EC6N H\\U+1EA0 TH\\U+1EBE \\U+0110\\U+1EBEN"
                         (strcat "T\\U+1EEA T\\U+1EE6 " (SDT:fld dtu 14) " \\U+0110\\U+1EBEN")))))
 
-(defun SDT:ptt-attrs (dtu)
+(defun SDT:ptt-attrs (dtu / pd dongPd)
+  ;; Chi hien thi Pd (bo Kd va cosPhi de tranh lech lam tron giua cac phong/loai phu tai)
+  (setq pd (SDT:lead-zero (SDT:trim (SDT:fld dtu 9))))
+  (setq dongPd (if (= pd "") "" (strcat "P\\U+0111 =" pd "kW")))
   (list
     (cons "TEN_TU" (SDT:fld dtu 2))
     (cons "KICH_THUOC" (if (= (SDT:fld dtu 3) "") *KICHTHUOC* (SDT:fld dtu 3)))
-    (cons "DONG_PD" (if (= (SDT:fld dtu 9) "") ""
-                      (strcat "P\\U+0111 =" (SDT:lead-zero (SDT:trim (SDT:fld dtu 9))) "kW, K\\U+0111=" (SDT:lead-zero (SDT:trim (SDT:fld dtu 10))))))
+    (cons "DONG_PD" dongPd)
     (cons "DONG_PTT" (if (= (SDT:fld dtu 11) "") ""
                        (strcat "Ptt =" (SDT:lead-zero (SDT:trim (SDT:fld dtu 11))) "kW, Itt=" (SDT:lead-zero (SDT:trim (SDT:fld dtu 12))) "A")))))
 
@@ -859,8 +1117,8 @@
   (max (+ *C1* (* (1- n) *P*) *LE*)
        (+ *C1* (* 3 *P*) *LE*)))
 
-(defun SDT:panel-main-info (objs / obj nm mainpt nlo W x0 y0)
-  (setq mainpt nil nlo 0)
+(defun SDT:panel-main-info (objs / obj nm mainpt minLoPt pt nlo W x0 y0)
+  (setq mainpt nil minLoPt nil nlo 0)
   (foreach obj objs
     (if (= (vla-get-ObjectName obj) "AcDbBlockReference")
       (progn
@@ -869,14 +1127,22 @@
           ((or (= nm "SDNL_TU") (= nm "SDNL_TU_PHONG"))
             (if (null mainpt) (setq mainpt (SDT:block-point obj))))
           ((= nm "SDNL_LO")
-            (setq nlo (1+ nlo)))))))
-  (if mainpt
-    (progn
+            (setq nlo (1+ nlo)
+                  pt (SDT:block-point obj))
+            (if (and pt (or (null minLoPt) (< (car pt) (car minLoPt))))
+              (setq minLoPt pt)))))))
+  (cond
+    (minLoPt
+      (setq W  (SDT:panel-width nlo)
+            x0 (- (car minLoPt) *C1*)
+            y0 (- (cadr minLoPt) *LO_DY*))
+      (list x0 y0 nlo W))
+    (mainpt
       (setq W  (SDT:panel-width nlo)
             x0 (- (car mainpt) (/ W 2.0))
             y0 (cadr mainpt))
       (list x0 y0 nlo W))
-    nil))
+    (T nil)))
 
 (defun SDT:update-one-panel-data (idx one / matu dtu los r key n np nt nl)
   (setq matu (car one)
@@ -1175,7 +1441,8 @@
     (T T)))
 
 (defun SDP:draw-data (data / org doc i one loaitu ok err xcur ycur step W tong hang failed)
-  (setq tong (length data))
+  (setq tong (length data)
+        *SDT-ALL-TU-NAMES* (SDT:collect-tu-names data))
   (if (= tong 0)
     (progn (princ "\n[DUNG] Excel khong co cum TU DIEN nao de ve.") nil)
     (progn
@@ -1397,9 +1664,11 @@
                       ": PANEL_ID " pid " xuat hien o vi tri khac -> nghi trung PANEL_ID."))))))))))
   (list inv errs))
 
-(defun SDP:excel-signature (one / out r)
-  (setq out '())
-  (foreach r (caddr one)
+(defun SDP:excel-signature (one / split ordered out r)
+  (setq split (SDT:split-floor-los (car one) (cadr one) (caddr one))
+        ordered (if split (append (car split) (cadr split)) (caddr one))
+        out '())
+  (foreach r ordered
     (setq out (append out (list (SDC:norm (SDT:fld r 11))))))
   out)
 
@@ -1426,6 +1695,7 @@
   hit)
 
 (defun SDP:check-integrity (inv scanErrs data fullScope / errs changes a panel ntu nptt nlo one expected cadSig xlsSig oneData)
+  (setq *SDT-ALL-TU-NAMES* (SDT:collect-tu-names data))
   (setq errs scanErrs changes '())
   (foreach a inv
     (setq panel (nth 1 a) ntu (nth 4 a) nptt (nth 5 a) nlo (nth 6 a)
@@ -1460,6 +1730,7 @@
   (list errs changes))
 
 (defun SDP:tasks-from-inventory (inv data / tasks a panel one objs info cadSig xlsSig state)
+  (setq *SDT-ALL-TU-NAMES* (SDT:collect-tu-names data))
   (setq tasks '())
   (foreach a inv
     (setq panel (nth 1 a) one (SDT:find-panel-data data panel) objs (reverse (nth 3 a))
@@ -1805,7 +2076,7 @@
   '(lambda ()
     (vla-Open dbx tvxd-template)
     (setq source (vla-get-Blocks dbx) blocks (vla-get-Blocks doc) missing nil)
-    (foreach b '("SDNL_LO" "SDNL_TU" "SDNL_TU_PHONG" "SDNL_PTT" "A$C6A807301")
+    (foreach b '("SDNL_LO" "SDNL_TU" "SDNL_TU_PHONG" "SDNL_PTT" "A$C6A807301" "di2")
      (if (not (tblsearch "BLOCK" b)) (setq missing (cons (vla-Item source b) missing))))
     (if missing
      (progn

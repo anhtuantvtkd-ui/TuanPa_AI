@@ -1,0 +1,31 @@
+{
+  "task_id": "TASK-0057",
+  "title": "SDNL TỦ V47: Cân giữa thanh cái/aptomat tuyệt đối (0.000) & Phương án 2 hiển thị Pđ / cosφ (bỏ Kđ)",
+  "tier": "Vừa",
+  "branch": "task/TASK-0055-v45-wires-and-lights",
+  "base_commit": "dcb6b49",
+  "writer": "Gemini (Antigravity)",
+  "reviewer": "Pending independent review",
+  "status": "READY_FOR_OWNER_ACCEPTANCE",
+  "scope": [
+    "products/meps/release/TVXD.BG_V4/MEPS060/SDNL/MepsSdnl066.lsp",
+    "products/meps/release/TVXD.BG_V4/SHA256SUMS.json",
+    "D:\\OneDrive\\Automatic_Electric\\04_Projects_DuLieuMoi\\01_Truong_Tieu_Hoc_Bac_Ly\\02_Calc_Output\\Nha_A.xlsm (external project file, not in repo)",
+    "D:\\OneDrive\\Automatic_Electric\\04_Projects_DuLieuMoi\\01_Truong_Tieu_Hoc_Bac_Ly\\02_Calc_Output\\Nha_B.xlsm (external project file, not in repo)",
+    "D:\\OneDrive\\Automatic_Electric\\04_Projects_DuLieuMoi\\01_Truong_Tieu_Hoc_Bac_Ly\\02_Calc_Output\\Nha_C.xlsm (external project file, not in repo)",
+    "D:\\OneDrive\\Automatic_Electric\\04_Projects_DuLieuMoi\\01_Truong_Tieu_Hoc_Bac_Ly\\02_Calc_Output\\Nha_D.xlsm (external project file, not in repo)"
+  ],
+  "changes": [
+    "Thêm SDT:busbar-center và SDT:busbar-len trong MepsSdnl066.lsp: thanh cái đối xứng 2 đầu (*C1* trái = *C1* phải = 623.5), trục dây cấp vào và Aptomat tổng trùng khít 0.000 vào aptomat giữa (khi số lộ lẻ) hoặc chính giữa 2 lộ giữa (khi số lộ chẵn) cho cả tủ thường, tủ phòng và cả 2 thanh cái tủ tách tầng.",
+    "Thêm SDT:parse-pd-cos và cập nhật SDT:ptt-attrs: hiển thị 'Pđ =...kW, cosφ=...' khi Excel có cosφ (giữ tên dòng 'Pđ / Kđ' để tương thích 100% SDNL_IMPORT.exe), và chỉ hiển thị 'Pđ =...kW' (bỏ Kđ gây hiểu nhầm) với file Excel cũ.",
+    "Cập nhật sheet SDNL_DATA của 4 file Nha_A/B/C/D.xlsm trong 02_Calc_Output lấy đúng cosφ từ 03_PHU_TAI (Nha_A 40/40, Nha_D 21/21, Nha_B 17/21, Nha_C 15/21)."
+  ],
+  "verification": {
+    "accoreconsole_2021": "VERIFY_V47_SDNL_RESULT=PASS (Left branch delta=0, Right tu1 delta=0, TDT-T2 delta=0, pttNew='Pđ =6.3kW, cosφ=0.87', pttOld='Pđ =6.3kW')",
+    "manifest_hash": "MEPS060/SDNL/MepsSdnl066.lsp SHA256=79838a645bd149ba67f8aef1457b350b92026ee1fe143425533e52dfe986da5c; 300/300 Missing=0 Mismatch=0",
+    "output_package": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\50. TVXD.BG V47 - Can giua thanh cai & bo Kd dung cosPhi"
+  },
+  "limitations": [
+    "Excel Trust Center đang tắt AccessVBOM nên không ghi tự động vào Module1 bên trong vbaProject.bin; giữ nguyên cấu trúc VBA hiện có và cung cấp dòng sửa ngắn nếu cần chạy lại macro."
+  ]
+}

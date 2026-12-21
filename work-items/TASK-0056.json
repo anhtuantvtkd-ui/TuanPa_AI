@@ -1,0 +1,31 @@
+{
+  "task_id": "TASK-0056",
+  "title": "SDNL TỦ: Tự động tách thanh cái cho tủ tầng có nhánh cấp các tầng khác (N tầng) kèm aptomat riêng tầng 1",
+  "tier": "Vừa",
+  "branch": "task/TASK-0055-v45-wires-and-lights",
+  "base_commit": "dcb6b49",
+  "writer": "Gemini (Antigravity)",
+  "reviewer": "Pending independent review",
+  "status": "READY_FOR_OWNER_ACCEPTANCE",
+  "scope": [
+    "products/meps/release/TVXD.BG_V4/MEPS060/SDNL/MepsSdnl066.lsp",
+    "products/meps/release/TVXD.BG_V4/SHA256SUMS.json"
+  ],
+  "changes": [
+    "Thêm SDT:collect-tu-names, SDT:is-floor-feeder-lo, SDT:split-floor-los để tự nhận diện tủ tầng (TU) vừa có lộ cấp các tủ tầng khác (TĐT-T2, TĐT-T3, ..., TĐT-TN) vừa có lộ riêng của tầng hiện tại.",
+    "Thêm SDT:ve-khung-split và cập nhật SDT:ve-tu: tách 2 thanh cái riêng biệt (trái = nhánh cấp các tầng trên, phải = lộ riêng tầng này) với khoảng hở 760, bảng dưới tách 2 khối, rẽ nhánh sau Aptomat tổng sang giữa thanh cái trái (có chấm nối), đặt Aptomat riêng tầng (block di2 + nhãn text chỉnh được) trên trục thanh cái phải.",
+    "Cập nhật SDT:panel-main-info, SDP:excel-signature, SDP:draw-data, SDP:check-integrity, SDP:tasks-from-inventory và TVXD:load-blocks (bổ sung di2) để SDNLUPDATESET đồng bộ đúng thứ tự lộ trái→phải và không lệch tọa độ trên tủ đã tách."
+  ],
+  "verification": {
+    "accoreconsole_2021": {
+      "command": "accoreconsole.exe /i SDNL_TEMPLATE.dwg /s verify_v46_sdnl.scr /l en-US",
+      "result": "VERIFY_V46_SDNL_RESULT=PASS (TDT-T1 4 tầng: busbars=2, wires=2, circles=1, di2s=1, los order=(TDT-T2 TDT-T3 TDT-T4 T1.1 T1.2 T1.3 L02), xlsSig khớp 100%; TDT-T2: busbars=1; 2 tầng: nL=1 nR=1)"
+    },
+    "manifest_hash": "MEPS060/SDNL/MepsSdnl066.lsp SHA256=5f3e9908569a38098f92747c4be8a056f781c02730a6cc3ea41bcbc4ad28e770; Unlisted=0, Mismatch=0",
+    "output_package": "D:\\OneDrive\\TuanPa_AI\\OUTPUT\\49. TVXD.BG V46 - Tach thanh cai SDNL theo tung tang"
+  },
+  "limitations": [
+    "Excel SDNL_DATA hiện chưa có dòng riêng cho dòng định mức (A) của aptomat nhánh tầng 1 nên nhãn dòng định mức đang đặt '...A' (text độc lập trên layer CCU-E-Note) để người dùng gõ trực tiếp trên CAD."
+  ],
+  "next_action": "Chủ sở hữu cài bản V46, chạy SDNL TỦ → Nạp Excel (Nha_A.xlsm) → Tạo thêm sơ đồ để nghiệm thu thực tế trên AutoCAD."
+}

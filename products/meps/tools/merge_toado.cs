@@ -147,12 +147,20 @@ class MergeMeps {
         int bdgklAssembly = Array.FindIndex(bdgklLines, line => line.StartsWith(".assembly BdgklInputTab"));
         if (bdgklClass < 0 || bdgklAssembly < 0)
             throw new InvalidDataException("BDGKL IL assembly or classes missing.");
-        int bdgklAttribute = Array.FindIndex(bdgklLines, bdgklAssembly, line => line.Contains("CommandClassAttribute"));
-        if (bdgklAttribute < 0 || bdgklAttribute >= bdgklClass)
+        var bdgklCommandAttrs = new System.Collections.Generic.List<string>();
+        int searchAttr = bdgklAssembly;
+        while (searchAttr < bdgklClass) {
+            int attrStart = Array.FindIndex(bdgklLines, searchAttr, bdgklClass - searchAttr, line => line.Contains("CommandClassAttribute"));
+            if (attrStart < 0) break;
+            int attrEnd = attrStart;
+            while (attrEnd < bdgklClass && !bdgklLines[attrEnd].Split(new[] { "//" }, StringSplitOptions.None)[0].Contains(" )"))
+                attrEnd++;
+            for (int i = attrStart; i <= attrEnd; i++)
+                bdgklCommandAttrs.Add(bdgklLines[i].Replace("[TVXD.Meps]Tvxd.Meps.", "Tvxd.Meps."));
+            searchAttr = attrEnd + 1;
+        }
+        if (bdgklCommandAttrs.Count == 0)
             throw new InvalidDataException("BDGKL command registration missing.");
-        int bdgklAttributeEnd = bdgklAttribute;
-        while (!bdgklLines[bdgklAttributeEnd].Split(new[] { "//" }, StringSplitOptions.None)[0].Contains(" )"))
-            bdgklAttributeEnd++;
 
         var extraAssemblyExterns = new StringBuilder();
         var knownExterns = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal) {
@@ -208,6 +216,10 @@ class MergeMeps {
         int patchedWireEnsure = 0;
         int patchedWireCheck = 0;
         int patchedWireStyle = 0;
+        int patchedWireProjectXY = 0;
+        int patchedLightGridAxis = 0;
+        int patchedLightGridMarginDefault = 0;
+        int patchedLightGridPickBtn = 0;
         int patchedBdgklTab = 0;
         int patchedFloorsUiTab = 0;
         int htktStandardHooks = 0;
@@ -243,6 +255,11 @@ class MergeMeps {
             bool insideEnsureType = false;
             bool insideWireCheckSettings = false;
             bool insideWireCatalogStyle = false;
+            bool insideWireRoute018 = false;
+            bool insideLightingPanel120 = false;
+            bool insideLightGrid120Class = false;
+            bool insideLightGridAxis = false;
+            bool skippingLightGridAxisBody = false;
 
             bool previousLoadsPipeTab = false;
             // The method-end marker identifies the return at the end of the target constructor.
@@ -681,13 +698,78 @@ class MergeMeps {
                     if (line.Contains("} // end of method WireCatalog061::Style")) insideWireCatalogStyle = false;
                 }
 
+                // 5. TASK-0060 (V50): Auto-project picked points to XY plane (Z = 0) in WirePlugin010::Route018
+                if (line.Contains("Route018(class Tvxd.Meps.WirePlugin010/Request r)")) insideWireRoute018 = true;
+                if (insideWireRoute018) {
+                    if (line.Contains("PromptPointResult::get_Value()")) {
+                        writer.WriteLine(line);
+                        writer.WriteLine("          call       valuetype [Acdbmgd]Autodesk.AutoCAD.Geometry.Point3d Tvxd.Meps.HtktWireFix027::ProjectPointToXY(valuetype [Acdbmgd]Autodesk.AutoCAD.Geometry.Point3d)");
+                        patchedWireProjectXY++;
+                        continue;
+                    }
+                    if (line.Contains("} // end of method WirePlugin010::Route018")) insideWireRoute018 = false;
+                }
+
+                // 6. TASK-0061 (V51): Default Bien X / Bien Y = 0.00 (auto half-step) in CompactView06::LightingPanel120
+                if (line.Contains("LightingPanel120() cil managed")) insideLightingPanel120 = true;
+                if (insideLightingPanel120) {
+                    if (line.Contains("IL_018a:  ldc.i4     0x1f4")) {
+                        writer.WriteLine("    IL_018a:  ldc.i4.0");
+                        patchedLightGridMarginDefault++;
+                        continue;
+                    }
+                    if (line.Contains("IL_01b2:  ldc.i4     0x1f4")) {
+                        writer.WriteLine("    IL_01b2:  ldc.i4.0");
+                        patchedLightGridMarginDefault++;
+                        continue;
+                    }
+                    if (line.Contains("IL_03eb:  ldloc.0")) {
+                        writer.WriteLine("    IL_03eb:  ldloc.0");
+                        writer.WriteLine("    call       void Tvxd.Meps.LightGridPick062::AttachPickButton(class [System.Windows.Forms]System.Windows.Forms.TableLayoutPanel)");
+                        writer.WriteLine("    ldloc.0");
+                        patchedLightGridPickBtn++;
+                        continue;
+                    }
+                    if (line.Contains("} // end of method CompactView06::LightingPanel120")) insideLightingPanel120 = false;
+                }
+
+                // 7. TASK-0061 (V51): Replace LightGrid120::Axis body with HtktWireFix027::ComputeLightGridAxis
+                if (line.StartsWith(".class ") && line.EndsWith(" Tvxd.Meps.LightGrid120")) insideLightGrid120Class = true;
+                if (insideLightGrid120Class && line.Contains("} // end of class Tvxd.Meps.LightGrid120")) insideLightGrid120Class = false;
+                if (insideLightGrid120Class && line.Contains("Axis(float64 p,") && !insideLightGridAxis) insideLightGridAxis = true;
+                if (insideLightGridAxis) {
+                    if (skippingLightGridAxisBody) {
+                        if (line.Contains("} // end of method LightGrid120::Axis")) {
+                            writer.WriteLine(line);
+                            skippingLightGridAxisBody = false;
+                            insideLightGridAxis = false;
+                        }
+                        continue;
+                    }
+                    if (line.Trim() == "{") {
+                        writer.WriteLine(line);
+                        writer.WriteLine("    .maxstack 6");
+                        writer.WriteLine("    ldarg.0");
+                        writer.WriteLine("    ldarg.1");
+                        writer.WriteLine("    ldarg.2");
+                        writer.WriteLine("    ldarg.3");
+                        writer.WriteLine("    ldarg.s ax");
+                        writer.WriteLine("    call float64[] Tvxd.Meps.HtktWireFix027::ComputeLightGridAxis(float64, float64, int32, float64, string)");
+                        writer.WriteLine("    ret");
+                        patchedLightGridAxis++;
+                        skippingLightGridAxisBody = true;
+                        continue;
+                    }
+                    if (line.Contains("} // end of method LightGrid120::Axis")) insideLightGridAxis = false;
+                }
+
                 if (line.StartsWith(".assembly TVXD.Meps")) {
                     if (extraAssemblyExterns.Length > 0)
                         writer.Write(extraAssemblyExterns.ToString());
                     writer.WriteLine(line);
                     writer.WriteLine(reader.ReadLine());
-                    for (int i = bdgklAttribute; i <= bdgklAttributeEnd; i++)
-                        writer.WriteLine(bdgklLines[i].Replace("[TVXD.Meps]Tvxd.Meps.", "Tvxd.Meps."));
+                    foreach (var attrLine in bdgklCommandAttrs)
+                        writer.WriteLine(attrLine);
                     continue;
                 }
 
@@ -814,6 +896,14 @@ class MergeMeps {
         }
         if (patchedHtktLayer != 1 || patchedHtktKnown != 1 || patchedWireEnsure != 1 || patchedWireCheck != 1 || patchedWireStyle != 1) {
             throw new Exception("Missing required Task-0027 IL hook!");
+        }
+        Console.WriteLine("WirePlugin010 ProjectPointToXY hooks: " + patchedWireProjectXY);
+        if (patchedWireProjectXY != 2) {
+            throw new InvalidDataException("Expected 2 WirePlugin010::Route018 ProjectPointToXY hooks, found " + patchedWireProjectXY + ".");
+        }
+        Console.WriteLine("LightGrid120 hooks: Axis=" + patchedLightGridAxis + ", MarginDefault=" + patchedLightGridMarginDefault + ", PickBtn=" + patchedLightGridPickBtn);
+        if (patchedLightGridAxis != 1 || patchedLightGridMarginDefault != 2 || patchedLightGridPickBtn != 1) {
+            throw new InvalidDataException("Unexpected LightGrid120 hook counts: Axis=" + patchedLightGridAxis + ", MarginDefault=" + patchedLightGridMarginDefault + ", PickBtn=" + patchedLightGridPickBtn);
         }
     }
 }
